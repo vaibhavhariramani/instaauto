@@ -24,7 +24,7 @@ const config: ExpoConfig = {
     },
   },
   ios: {
-    icon: './assets/expo.icon',
+    icon: './assets/images/icon.png',
     bundleIdentifier: 'com.vaibhavhariramani.instaauto',
     supportsTablet: false,
     usesAppleSignIn: true,
@@ -38,7 +38,7 @@ const config: ExpoConfig = {
   android: {
     package: 'com.vaibhavhariramani.instaauto',
     adaptiveIcon: {
-      backgroundColor: '#E6F4FE',
+      backgroundColor: '#F4502A',
       foregroundImage: './assets/images/android-icon-foreground.png',
       backgroundImage: './assets/images/android-icon-background.png',
       monochromeImage: './assets/images/android-icon-monochrome.png',
