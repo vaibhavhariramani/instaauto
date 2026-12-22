@@ -26,6 +26,9 @@ const config: ExpoConfig = {
   ios: {
     icon: './assets/images/icon.png',
     bundleIdentifier: 'com.vaibhavhariramani.instaauto',
+    // Builds 1 and 2 were uploaded in September 2026. App Store Connect refuses
+    // a repeated number, so raise this before every upload.
+    buildNumber: '3',
     supportsTablet: false,
     usesAppleSignIn: true,
     infoPlist: {
