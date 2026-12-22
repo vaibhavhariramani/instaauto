@@ -1,416 +1,216 @@
-<p align="center">
-  <img src="https://img.shields.io/github/stars/vaibhavhariramani/instaauto?style=for-the-badge&color=facc15" alt="GitHub stars" />
-  <img src="https://img.shields.io/badge/React-19-61DAFB?style=for-the-badge&logo=react" alt="React" />
-  <img src="https://img.shields.io/badge/Node.js-Express-339933?style=for-the-badge&logo=node.js" alt="Node.js" />
-  <img src="https://img.shields.io/badge/PostgreSQL-Prisma-4169E1?style=for-the-badge&logo=postgresql" alt="PostgreSQL" />
-  <img src="https://img.shields.io/badge/Firebase-Hosting%20%2B%20Functions-FFCA28?style=for-the-badge&logo=firebase" alt="Firebase" />
-  <img src="https://img.shields.io/badge/Instagram-Automation-E4405F?style=for-the-badge&logo=instagram" alt="Instagram automation" />
-  <img src="https://img.shields.io/badge/License-MIT-blue?style=for-the-badge" alt="MIT License" />
-</p>
+<div align="center">
 
-<h1 align="center">📸 InstaAuto</h1>
+<img src="docs/banner.jpg" alt="InstaAuto: comments in, DMs out. Three phones showing the inbox, automations and dashboard." />
 
-<p align="center">
-  <strong>Open-source Instagram comment-to-DM automation — a self-hosted ManyChat alternative built on the official Meta Graph API.</strong>
-</p>
+<h3>InstaAuto answers Instagram comments, story replies and DMs for you, the moment they arrive.</h3>
 
-<p align="center">
-  Automate Instagram DM replies when someone comments a trigger keyword on one of your Reels or posts —
-  no scraping, no unofficial endpoints, just the Instagram Messaging API and Webhooks Meta actually supports.
+<p>An open-source, self-hosted alternative to ManyChat, built only on Instagram's official API.</p>
+
+<p>
+  <a href="https://github.com/vaibhavhariramani/instaauto/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/vaibhavhariramani/instaauto/ci.yml?branch=main&label=CI&style=flat-square&labelColor=171410&color=F4502A" alt="CI status" /></a>
+  <a href="https://github.com/vaibhavhariramani/instaauto/releases/latest"><img src="https://img.shields.io/github/v/release/vaibhavhariramani/instaauto?label=release&style=flat-square&labelColor=171410&color=F4502A" alt="Latest release" /></a>
+  <a href="https://github.com/vaibhavhariramani/instaauto/releases"><img src="https://img.shields.io/github/downloads/vaibhavhariramani/instaauto/total?label=downloads&style=flat-square&labelColor=171410&color=FB923C" alt="Downloads" /></a>
+  <a href="https://github.com/vaibhavhariramani/instaauto/stargazers"><img src="https://img.shields.io/github/stars/vaibhavhariramani/instaauto?label=stars&style=flat-square&labelColor=171410&color=FB923C" alt="Stars" /></a>
   <br />
-  No monthly SaaS fees. No vendor lock-in. Your data stays in your own Postgres database.
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-F4502A?style=flat-square&labelColor=171410&color=F4502A" alt="MIT license" /></a>
+  <a href="apps/web"><img src="https://img.shields.io/badge/React-19-F4502A?logo=react&logoColor=white&style=flat-square&labelColor=171410&color=F4502A" alt="React 19" /></a>
+  <a href="apps/mobile"><img src="https://img.shields.io/badge/Expo-57-F4502A?logo=expo&logoColor=white&style=flat-square&labelColor=171410&color=F4502A" alt="Expo 57" /></a>
+  <a href="#-get-the-app"><img src="https://img.shields.io/badge/platforms-web%20%7C%20Android%20%7C%20iOS%20%7C%20Docker-FB923C?style=flat-square&labelColor=171410&color=FB923C" alt="Platforms: web, Android, iOS, Docker" /></a>
+  <a href="CONTRIBUTING.md"><img src="https://img.shields.io/badge/PRs-welcome-FB923C?style=flat-square&labelColor=171410&color=FB923C" alt="PRs welcome" /></a>
 </p>
 
-> Comment **"send me"** on a Reel → InstaAuto automatically sends:
-> _"Hey 👋 Thanks for commenting! Here is the guide you requested. https://your-link.com"_
-
-<p align="center">
-  <a href="#local-development"><strong>Quick Start</strong></a> ·
-  <a href="#-features"><strong>Features</strong></a> ·
-  <a href="#3-configure-environment"><strong>Env Setup</strong></a> ·
-  <a href="#going-live-with-real-instagram-automation"><strong>Going Live</strong></a> ·
-  <a href="#-faq"><strong>FAQ</strong></a> ·
-  <a href="#-roadmap"><strong>Roadmap</strong></a> ·
-  <a href="https://github.com/vaibhavhariramani/instaauto/discussions"><strong>Discussions</strong></a>
+<p>
+  <a href="https://vaibhavhariramani.github.io/instaauto/demo/"><img src="https://img.shields.io/badge/Try_the_web_demo-F4502A?style=for-the-badge&logo=googlechrome&logoColor=white" height="44" alt="Try the web demo" /></a>
+  <a href="https://github.com/vaibhavhariramani/instaauto/releases/latest/download/InstaAuto.apk"><img src="https://img.shields.io/badge/Download_APK-171410?style=for-the-badge&logo=android&logoColor=white" height="44" alt="Download APK" /></a>
+  <a href="#-docker-one-liner"><img src="https://img.shields.io/badge/Run_with_Docker-C2410C?style=for-the-badge&logo=docker&logoColor=white" height="44" alt="Run with Docker" /></a>
 </p>
 
-**Live demo app:** [instaautomation-1da00.web.app](https://instaautomation-1da00.web.app)
+</div>
 
----
-
-## 💡 Why not just use ManyChat?
-
-| Feature | ManyChat | InstaAuto |
-|---|---:|---:|
-| Open source | ❌ | ✅ |
-| Self-hosted | ❌ | ✅ |
-| Monthly SaaS fee | ✅ | ❌ (self-host) |
-| Own your database | ❌ | ✅ |
-| Official Meta Graph API only (no scraping) | ✅ | ✅ |
-| AES-256-GCM encrypted token storage | ❌ (opaque) | ✅ |
-| Built-in analytics dashboard | Paid tiers | ✅ |
-| Full source code access | ❌ | ✅ |
-
-**Positioning:** InstaAuto is not a drop-in clone of ManyChat — it's a smaller, focused, self-hosted base for comment-to-DM automation that you can run, audit, and extend yourself.
-
----
+> Someone comments **"guide"** on your Reel. Seconds later they have a DM:
+> _"Hey Nadia 👋 Tap below and I'll send it straight over."_
 
 ## ✨ Features
 
-- **Comment-to-DM automation** — trigger keywords on specific posts/Reels or globally, with dedupe so the same commenter isn't DMed twice
-- **Story and DM automations** — reply to every story reply (or one story), story mentions, and DM keywords
-- **Multi-step DMs** — ask for a follow, an email or a phone number before sending the link, then follow up if nobody taps it
-- **Automation builder** — create, edit, duplicate, and toggle automations with a live phone preview
-- **Leads** — collected emails and phone numbers in one list
-- **Live inbox** — view and manually reply to Instagram conversations
-- **Message templates** — reusable DM templates for automations and manual replies
-- **Analytics dashboard** — automation performance, messages sent, and daily/rolling rollups
-- **Notifications** — in-app alerts for automation activity
-- **Instagram connection management** — Instagram Login (Business/Creator accounts), token refresh, mock mode for demoing without a reviewed Meta App
-- **Stripe billing** — subscription tiers (Starter/Pro/Business, monthly/yearly) with a self-serve billing page
-- **Google Sign-In** — auth via Google OAuth, JWT sessions with rotating refresh tokens
+| | Feature | What it does for you |
+| :---: | --- | --- |
+| 💬 | **Comment to DM** | Sends your link to everyone who comments a keyword on a Reel, photo or carousel, including your next one. |
+| ⭕ | **Every story, answered** | Replies to story replies and story mentions automatically, with an optional ❤️. |
+| ⌨️ | **DM keywords** | Handles "price?" and "discount" in your inbox while you sleep. |
+| 🪜 | **Multi-step messages** | Asks for a follow, an email or a phone number before sending the link. |
+| ⏰ | **Follow-ups** | Sends one friendly nudge if nobody tapped the link, inside Instagram's 24-hour window. |
+| 📱 | **Live preview** | Shows the whole conversation on a phone while you write it. |
+| 📥 | **Inbox and leads** | Keeps every conversation and every collected contact in one place. |
+| 📊 | **Analytics** | Tells you which posts and keywords bring people in, and who tapped. |
+| 🧠 | **AI replies (optional)** | Understands comments without the exact keyword and answers questions from your notes, with the AI provider you choose. |
+| 🧪 | **Mock mode** | Lets you try everything with a pretend account, with no Meta app or approval needed. |
 
----
+## 📸 Screenshots
 
-## Screenshots
+<img src="docs/screenshots/desktop-builder.jpg" width="100%" alt="Automation editor with a live phone preview" />
 
-| Landing | Login |
-| --- | --- |
-| ![Landing page](docs/screenshots/landing.png) | ![Login page](docs/screenshots/login.png) |
+| Dashboard | Automations | Inbox | Analytics |
+| :---: | :---: | :---: | :---: |
+| <img src="docs/screenshots/phone-dashboard.jpg" width="200" alt="Dashboard" /> | <img src="docs/screenshots/phone-automations.jpg" width="200" alt="Automations" /> | <img src="docs/screenshots/phone-messages.jpg" width="200" alt="Inbox" /> | <img src="docs/screenshots/phone-analytics.jpg" width="200" alt="Analytics" /> |
 
-| Automations | Analytics |
-| --- | --- |
-| ![Automations list](docs/screenshots/automations.png) | ![Analytics dashboard](docs/screenshots/analytics.png) |
+<details>
+<summary><b>🌙 Dark mode</b></summary>
+<br />
 
----
+| Dashboard | Automations | Inbox | Analytics |
+| :---: | :---: | :---: | :---: |
+| <img src="docs/screenshots/phone-dashboard-dark.jpg" width="200" alt="Dashboard in dark mode" /> | <img src="docs/screenshots/phone-automations-dark.jpg" width="200" alt="Automations in dark mode" /> | <img src="docs/screenshots/phone-messages-dark.jpg" width="200" alt="Inbox in dark mode" /> | <img src="docs/screenshots/phone-analytics-dark.jpg" width="200" alt="Analytics in dark mode" /> |
 
-## Stack
+<img src="docs/screenshots/desktop-builder-dark.jpg" width="100%" alt="Automation editor in dark mode" />
 
-| Layer      | Tech                                                                                     |
-| ---------- | ----------------------------------------------------------------------------------------- |
-| Frontend   | React 19, TypeScript, Vite, Tailwind CSS, Framer Motion, React Router, React Query, Zustand, React Hook Form + Zod, shadcn/ui-style components, Recharts, Lucide |
-| Backend    | Node.js, Express, TypeScript, Prisma ORM, PostgreSQL, JWT auth, Google OAuth, Stripe       |
-| Deployment | Firebase Hosting (frontend) + Firebase Cloud Functions v2 (backend), GitHub Actions CI     |
+</details>
 
-## Monorepo layout
+<details>
+<summary><b>🖥 Desktop</b></summary>
+<br />
 
-```
-automation/
-├── apps/
-│   ├── web/                 # React + Vite frontend
-│   └── functions/           # Express API, wrapped as a Firebase Cloud Function
-├── packages/
-│   └── shared/              # Shared Zod schemas, enums, constants, DTO types
-├── firebase.json            # Hosting rewrites + Functions config
-└── .github/workflows/ci.yml
-```
+| Dashboard | Automations |
+| :---: | :---: |
+| <img src="docs/screenshots/desktop-dashboard.jpg" width="420" alt="Dashboard on desktop" /> | <img src="docs/screenshots/desktop-automations.jpg" width="420" alt="Automations on desktop" /> |
+| **Inbox** | **Analytics** |
+| <img src="docs/screenshots/desktop-messages.jpg" width="420" alt="Inbox on desktop" /> | <img src="docs/screenshots/desktop-analytics.jpg" width="420" alt="Analytics on desktop" /> |
 
----
+</details>
 
-## Why Instagram automation is built this way
+<sub>Taken from the running web app with its sample account. The people and messages are made up.</sub>
 
-Instagram does **not** allow arbitrary automated DMs from generic bots. InstaAuto only works
-within Meta's supported, compliant surface:
+## 📲 Get the app
 
-- Requires an **Instagram Professional (Business or Creator)** account, connected via **Instagram
-  Login** (no linked Facebook Page required).
-- Uses the **Instagram Webhooks** `comments` field to detect new comments in real time.
-- Replies via the **Private Replies API** (`POST /{ig-comment-id}/private_replies`) — the
-  endpoint Meta specifically built for "reply to this comment via DM," rather than the generic
-  Send API (which is restricted outside a 24-hour customer-service window).
-- Verifies every inbound webhook with the `X-Hub-Signature-256` HMAC signature before processing.
-- Never scrapes, automates a browser, or touches unofficial endpoints.
+| Platform | How to get it | Good to know |
+| --- | --- | --- |
+| 🌐 **Web demo** | [Open the demo](https://vaibhavhariramani.github.io/instaauto/demo/) | Sample data, no sign-up. Nothing leaves your browser. |
+| ☁️ **Hosted app** | [instaautomation-1da00.web.app](https://instaautomation-1da00.web.app) | Connects to real Instagram Business and Creator accounts. |
+| 🤖 **Android** | [Download the APK](https://github.com/vaibhavhariramani/instaauto/releases/latest/download/InstaAuto.apk) | Uses the hosted app's server. |
+| 🍎 **iOS** | [Build it from source](apps/mobile/README.md) | Needs a Mac with Xcode. |
+| 🐳 **Your own server** | [Docker](#-docker-one-liner) | Web app, API and database in one command. |
 
-Because a live Meta App requires App Review and a real Instagram Business account, the backend
-ships with an **`INSTAGRAM_MOCK_MODE`** (on by default) that fabricates a connected account and
-lets you fire synthetic comments through the *real* automation/matching/DM pipeline from the UI
-(Automations → **Simulate comment**). Flip it off once you have real Meta credentials.
-
-## Automation features
-
-- **What starts it**: a comment, a reply to one story or every story, a story mention, or a DM. It
-  can answer keywords or anything.
-- **Where it runs** (comments): one Reel, photo or carousel, the next one published, or everything on
-  the account. Instagram allows a single private reply per comment, so when several automations
-  match, the one set up for that exact post answers.
-- **Steps before the link**: an opening message with a button, a follow request that rechecks when
-  they tap, and questions for an email or mobile number (collected under Messages, Leads). The flow
-  lives in `flowService.ts`; `inboundService.ts` decides what each incoming message does.
-- **After the link**: one follow-up if they don't tap it, sent only inside Instagram's 24-hour window.
-- **AI coverage** (replies when no keyword was used) and **Conversation** (Pro, answers follow-up
-  questions from your notes) stay switched off until `AI_API_KEY`, `AI_BASE_URL` and `AI_MODEL` are
-  set. Any provider with an OpenAI-compatible chat-completions endpoint works.
-- **Link click counts**: link buttons can go out as `/api/r/<token>` redirects so taps show up on
-  the automation and in the CSV export.
-- **CSV export** of the automation log and leads (Business plan) and one-click **duplicate** of an automation.
-
-Meta retires Graph API versions after about two years. The version in use is
-`META_GRAPH_API_VERSION` in `packages/shared/src/constants.ts`; v25.0 works until 29 July 2028.
-
----
-
-## Local development
-
-### 1. Prerequisites
-
-- Node.js 20+
-- A Postgres database — create a free one on [Neon](https://neon.tech) or [Supabase](https://supabase.com)
-  and copy its connection string (used locally and in production, so no local Postgres install needed)
-
-### 2. Install
+## 🐳 Docker one-liner
 
 ```bash
-npm install
+curl -fsSL https://raw.githubusercontent.com/vaibhavhariramani/instaauto/main/docker-compose.yml | docker compose -f - up
 ```
 
-### 3. Configure environment
+Open <http://localhost:8080> and sign in with `demo@example.com` and `instaauto-demo`.
+
+It starts in mock mode with a sample account. Press **Simulate** on any automation to watch a pretend comment become a DM. When you're ready for real accounts, follow the [self-hosting guide](docs/self-hosting.md).
+
+## 🛠 Build from source
+
+You need [Node.js](https://nodejs.org) 20 or newer, and Docker for the database (or any Postgres you already have).
 
 ```bash
-cp apps/functions/.env.example apps/functions/.env
+git clone https://github.com/vaibhavhariramani/instaauto.git
+cd instaauto
+npm run setup
+
+# A local database
+docker run -d --name instaauto-db -p 5432:5432 -e POSTGRES_PASSWORD=postgres postgres:17-alpine
+
+# Settings, with fresh secrets
+cat > apps/functions/.env <<EOF
+DATABASE_URL=postgresql://postgres:postgres@localhost:5432/postgres
+DIRECT_URL=postgresql://postgres:postgres@localhost:5432/postgres
+JWT_ACCESS_SECRET=$(openssl rand -hex 48)
+JWT_REFRESH_SECRET=$(openssl rand -hex 48)
+ENCRYPTION_KEY=$(openssl rand -hex 32)
+GOOGLE_CLIENT_ID=not-configured
+INSTAGRAM_MOCK_MODE=true
+EOF
 cp apps/web/.env.example apps/web/.env
-```
 
-Generate the required secrets:
-
-```bash
-node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"   # JWT_ACCESS_SECRET
-node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"   # JWT_REFRESH_SECRET
-node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"   # ENCRYPTION_KEY (32 bytes)
-```
-
-Set `DATABASE_URL` in `apps/functions/.env` to your Neon/Supabase connection string.
-
-Set `GOOGLE_CLIENT_ID` (backend) and `VITE_GOOGLE_CLIENT_ID` (frontend) from a Google Cloud
-[OAuth 2.0 Client ID](https://console.cloud.google.com/apis/credentials) of type **Web application**.
-Leave `INSTAGRAM_MOCK_MODE=true` and the Meta/Stripe vars empty to run in demo mode.
-
-#### Full environment variable reference
-
-**Backend — `apps/functions/.env`** (see `apps/functions/.env.example` for inline setup notes):
-
-| Variable | Required | Description |
-|---|---:|---|
-| `NODE_ENV` | ✅ | `development` locally, `production` when deployed |
-| `PORT` | ✅ | API port (default `4000`) |
-| `FRONTEND_URL` | ✅ | Origin allowed by CORS (e.g. `http://localhost:5173`) |
-| `COOKIE_DOMAIN` | Optional | Domain scope for auth cookies in production |
-| `DATABASE_URL` | ✅ | Pooled Postgres connection string (Neon/Supabase) |
-| `DIRECT_URL` | ✅ | Direct (non-pooled) Postgres connection, used only by `prisma migrate` |
-| `JWT_ACCESS_SECRET` | ✅ | Random secret for signing access tokens — generate with the command above |
-| `JWT_REFRESH_SECRET` | ✅ | Random secret for signing refresh tokens |
-| `ENCRYPTION_KEY` | ✅ | 32-byte hex key used for AES-256-GCM encryption of stored Instagram tokens |
-| `GOOGLE_CLIENT_ID` | ✅ | Google OAuth Client ID (server-side verification) |
-| `INSTAGRAM_MOCK_MODE` | ✅ | `true` to demo the full pipeline without a reviewed Meta App; `false` for real Instagram |
-| `META_APP_ID` | Required for real IG | Instagram app ID from Meta Developer Console |
-| `META_APP_SECRET` | Required for real IG | Instagram app secret for token exchange |
-| `META_VERIFY_TOKEN` | Required for real IG | Any string you choose; must match the webhook subscription form |
-| `META_REDIRECT_URI` | Required for real IG | OAuth redirect URI, must match Meta app settings exactly |
-| `STRIPE_SECRET_KEY` | Optional | Enables billing; routes return `503` until set |
-| `STRIPE_WEBHOOK_SECRET` | Optional | Verifies incoming Stripe webhook signatures |
-| `STRIPE_PRICE_*` (6 vars) | Optional | Price IDs for Starter/Pro/Business × monthly/yearly |
-
-**Frontend — `apps/web/.env`** (see `apps/web/.env.example`):
-
-| Variable | Required | Description |
-|---|---:|---|
-| `VITE_GOOGLE_CLIENT_ID` | ✅ | Same Google OAuth Client ID as the backend |
-| `VITE_API_URL` | Optional | Override the API base URL; defaults to same-origin `/api` |
-| `VITE_INSTAGRAM_MOCK_MODE` | ✅ | Must match the backend's `INSTAGRAM_MOCK_MODE` — controls the "Simulate comment" demo affordance |
-
-**Security note:** never expose `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET`, `ENCRYPTION_KEY`, `META_APP_SECRET`, `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, or `DATABASE_URL` in client-side code or commit them anywhere — they belong only in `.env` files (gitignored) or your host's secret manager.
-
-### 4. Database
-
-```bash
-npm run prisma:generate -w apps/functions
-npm run prisma:migrate -w apps/functions
-npm run prisma:seed -w apps/functions
-```
-
-The seed script creates a demo user, a mock-connected Instagram account, sample templates,
-automations, messages, and 30 days of analytics so the dashboard isn't empty on first run.
-
-### 5. Run
-
-```bash
+# Tables, sample account, start
+npm run prisma:deploy -w apps/functions
+npm run prisma:seed
 npm run dev
 ```
 
-- Frontend: http://localhost:5173
-- API: http://localhost:4000 (proxied through Vite at `/api`)
+Open <http://localhost:5173> and sign in with the sample account above.
 
-Sign in with any Google account, complete onboarding, click **Connect Instagram** (instant in
-mock mode), create an automation, then use **Simulate comment** on the Automations page to watch
-a comment flow through matching → dedupe → DM send → Messages inbox → notification, end to end.
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Runs the web app and the API, and reloads on changes |
+| `npm run lint` · `npm run typecheck` · `npm run test` | The checks CI runs |
+| `npm run build` | Production build of the web app and the API |
+| `npm run build:demo` | The web demo that runs without a server |
 
----
+For the phone apps, see [apps/mobile](apps/mobile/README.md). For Firebase, see the [self-hosting guide](docs/self-hosting.md#deploy-to-firebase).
 
-## Going live with real Instagram automation
+## 🧭 How it works
 
-1. Create a [Meta App](https://developers.facebook.com/apps) with the **Instagram** product (API
-   with Instagram Login) and **Webhooks** added.
-2. Add scopes: `instagram_business_basic`, `instagram_business_manage_comments`,
-   `instagram_business_manage_messages`.
-3. Submit for **App Review** for the above permissions (required for anything beyond your own
-   test accounts).
-4. Set a webhook subscription (`comments`, `messages` and `messaging_postbacks` fields; the last one
-   delivers button taps, which every multi-step flow depends on; story replies and mentions arrive
-   through `messages`) pointing at
-   `https://<your-domain>/api/webhooks/instagram`, with a `META_VERIFY_TOKEN` of your choosing.
-5. Set in `apps/functions/.env`:
-   ```
-   INSTAGRAM_MOCK_MODE=false
-   META_APP_ID=...
-   META_APP_SECRET=...
-   META_VERIFY_TOKEN=...
-   META_REDIRECT_URI=https://<your-domain>/api/instagram/oauth/callback
-   ```
-   And set `VITE_INSTAGRAM_MOCK_MODE=false` in `apps/web/.env` too — the two flags are independent
-   and both must be `false` together, or the frontend's mock-only "Simulate comment" affordance can
-   still appear even though the backend is live.
-6. Connect an Instagram **Professional** account via Instagram Login from the app's Instagram
-   settings page.
-
-## Stripe billing (optional)
-
-1. Create products/prices in Stripe for each plan tier (Starter/Pro/Business × monthly/yearly).
-2. Set `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, and the six `STRIPE_PRICE_*` env vars.
-3. Point a Stripe webhook at `https://<your-domain>/api/webhooks/stripe` listening for
-   `checkout.session.completed`, `customer.subscription.updated`, `customer.subscription.deleted`.
-
-Until these are set, billing routes respond `503` with a clear message instead of crashing.
-
----
-
-## CI/CD
-
-`.github/workflows/ci.yml` runs on every push/PR: install → build shared package → lint →
-typecheck → Prisma generate/migrate against an ephemeral Postgres → test → build. On pushes to
-`main` that pass, a second `deploy` job applies Prisma migrations against the production
-database, builds the frontend, and deploys Hosting + Functions to
-[instaautomation-1da00.web.app](https://instaautomation-1da00.web.app) using a dedicated
-`github-actions-deploy` GCP service account (scoped to Firebase Hosting/Functions/Cloud Run/
-Artifact Registry — no broader project access) whose key is stored only as the
-`FIREBASE_SERVICE_ACCOUNT` GitHub Actions secret. Production env values live in the
-`FUNCTIONS_ENV_PRODUCTION` and `WEB_ENV_PRODUCTION` secrets and are written to the (gitignored)
-`.env` files the build expects right before building/deploying.
-
-## Deploying to Firebase manually
-
-```bash
-npm install -g firebase-tools
-firebase login
-firebase use --add          # select/create your Firebase project, update .firebaserc
+```mermaid
+flowchart LR
+    IG([Instagram]) -- signed webhook --> V{Check signature}
+    V -- comment --> M[Find the best automation]
+    V -- "story reply, mention, DM or button tap" --> F
+    M --> F[Work out the next step]
+    F --> Q["Follow? Email? Phone?"]
+    Q -- asks, then waits for the answer --> IG
+    F -- all done --> L[Send the link]
+    L --> IG
+    L -- not tapped --> N[Follow up once]
+    N --> IG
+    F <--> DB[(Postgres)]
+    L -- click counted --> DB
 ```
 
-Set production secrets on the Functions runtime (2nd-gen functions read `.env` files per
-codebase, or use `firebase functions:secrets:set` for sensitive values):
-
-```bash
-firebase functions:secrets:set JWT_ACCESS_SECRET
-firebase functions:secrets:set JWT_REFRESH_SECRET
-firebase functions:secrets:set ENCRYPTION_KEY
-firebase functions:secrets:set DATABASE_URL
-# ...repeat for GOOGLE_CLIENT_ID, META_*, STRIPE_* as needed
+```text
+instaauto/
+├── apps/
+│   ├── web/          React + Vite web app, and the browser-only demo
+│   ├── functions/    Express API, Prisma schema and scheduled jobs
+│   └── mobile/       Expo app for iOS and Android
+├── packages/
+│   └── shared/       Zod schemas and types used by all three
+├── docker/           Container start-up
+├── docs/             Project site, guides and screenshots
+└── scripts/          Records the demo data and takes the screenshots
 ```
 
-Then build and deploy:
+**The clever part:** Instagram allows exactly one private reply to a comment, and nothing more until that person writes back. So InstaAuto spends its single reply on a message with a button. The tap counts as their answer and opens a 24-hour window, which leaves room to check for a follow, ask for an email, send the link and follow up. Each person's place in that sequence is stored in Postgres, so the server can restart mid-conversation. Mock mode runs the same code and replaces only the final call to Instagram, so what you test is what goes live.
 
-```bash
-npm run build
-firebase deploy --only hosting,functions
-```
+## 🗺 Roadmap
 
-`firebase.json` rewrites `/api/**` to the `api` function and serves the SPA for everything else,
-so frontend and backend share one domain in production — no CORS configuration needed.
+- [x] Comment, story reply, story mention and DM triggers
+- [x] Follow, email and phone steps, with follow-ups
+- [x] Photos, carousels and "my next post"
+- [x] Docker image and browser demo
+- [ ] New triggers and steps in the mobile app
+- [ ] Let AI assistants manage automations through MCP
+- [ ] Starter questions when someone opens a chat
+- [ ] Live-video comment trigger
+- [ ] Ready-made automation templates
+- [ ] Shared workspaces for teams
 
-**Database**: Cloud Functions are stateless/serverless, so point `DATABASE_URL` at a
-connection-pooled managed Postgres (e.g. [Neon](https://neon.tech) or
-[Supabase](https://supabase.com)) rather than a self-managed instance — the same one you set up
-for local dev works fine, or create a separate production database. Run
-`npm run prisma:deploy -w apps/functions` against production before your first deploy.
-
----
-
-## Scripts (run from repo root)
-
-| Command                  | Description                                  |
-| ------------------------- | --------------------------------------------- |
-| `npm run dev`              | Run frontend + API concurrently in watch mode |
-| `npm run build`            | Build shared package, frontend, and API       |
-| `npm run lint`              | ESLint across both apps                        |
-| `npm run typecheck`         | Strict TypeScript project builds               |
-| `npm run test`              | Vitest for both apps (pipeline tests need a local Postgres, and skip otherwise) |
-| `npm run prisma:migrate`    | Create/apply a dev migration                   |
-| `npm run prisma:seed`       | Seed demo data                                 |
-
-## Security notes
-
-Helmet, scoped CORS, per-route rate limiting, Zod validation on every mutating endpoint,
-parameterized Prisma queries, AES-256-GCM encryption of stored Instagram access tokens, rotating
-JWT refresh sessions (revocable via the `Session` table), an `AuditLog` for sensitive actions, and
-signature verification (HMAC for Meta, Stripe SDK verification for Stripe) before any webhook
-payload is processed.
-
----
-
-## 🗺️ Roadmap
-
-- [ ] Multi-account workspace support
-- [ ] Automation templates library (pre-built keyword flows)
-- [ ] Webhook event debugger in the dashboard
-- [ ] Export/import automations
-- [ ] One-click deploy button (Firebase/Render)
-- [ ] Docker Compose setup for local dev
-
-Have an idea? Open a [Discussion](https://github.com/vaibhavhariramani/instaauto/discussions) or an [Issue](https://github.com/vaibhavhariramani/instaauto/issues).
-
----
-
-## ❓ FAQ
-
-### Is there a free, self-hosted alternative to ManyChat for Instagram?
-
-Yes — InstaAuto is open source under the MIT license. Self-host it on Firebase (or any Node host) with your own Postgres database and Meta app, and you get comment-to-DM automation, a live inbox, templates, and analytics without a recurring SaaS fee.
-
-### Is this allowed by Instagram / Meta?
-
-Yes — InstaAuto only uses the official Instagram Graph API, Instagram Login, and the Private Replies API that Meta built specifically for comment-to-DM flows. It doesn't scrape, automate a browser, or bypass Meta's messaging window rules. You still need to complete Meta's App Review for `instagram_business_manage_comments` and `instagram_business_manage_messages` before using it on real (non-tester) accounts.
-
-### Do I need to pay for anything to self-host it?
-
-No — a Neon/Supabase free-tier Postgres database and Firebase's free Spark/Blaze usage tier comfortably run a single creator or small-business account. Stripe billing is only needed if you want to charge your own users for access.
-
-### What is `INSTAGRAM_MOCK_MODE` for?
-
-Getting a Meta App through review takes time. Mock mode fabricates a connected Instagram account so you can exercise the full automation → matching → DM → inbox pipeline from the UI (Automations → **Simulate comment**) before you have real Meta credentials.
-
-### Can I use a different database or hosting provider?
-
-The backend is a standard Express app behind Prisma/Postgres, so it can run on any Node host (Render, Railway, Fly.io, a VPS, etc.) instead of Firebase Cloud Functions — you'd just skip the `firebase.json` rewrites and serve the frontend build separately or behind your own reverse proxy.
-
----
+Missing something? [Suggest it](https://github.com/vaibhavhariramani/instaauto/issues/new/choose).
 
 ## 🤝 Contributing
 
-Contributions are welcome — bug fixes, docs improvements, and new automation features.
+Bug reports, fixes and ideas are welcome. [CONTRIBUTING.md](CONTRIBUTING.md) gets you from clone to pull request, and mock mode means you don't need an Instagram account to help. Everyone here follows the [Code of Conduct](CODE_OF_CONDUCT.md). Changes are listed in the [changelog](CHANGELOG.md).
 
-- Open an [Issue](https://github.com/vaibhavhariramani/instaauto/issues) for bugs or feature requests
-- Start a [Discussion](https://github.com/vaibhavhariramani/instaauto/discussions) for questions or ideas
-- Good first issues: improve setup docs, add Docker support, add tests for API routes, improve webhook logging, roadmap items above
+## 🔐 Privacy & security
 
----
+- **Official API only.** No scraping, no browser automation, and no Instagram password.
+- **Your data stays with you.** A self-hosted copy talks to Instagram, plus only the services you switch on (Google sign-in, Stripe, an AI provider). There's no tracking.
+- **Tokens are encrypted** with AES-256-GCM, and webhooks are checked against Meta's signature.
 
-## ❤️ Sponsors
-
-No sponsors yet — if InstaAuto saves you money over a paid automation tool, consider sponsoring the project via [GitHub Sponsors](https://github.com/sponsors/vaibhavhariramani).
-
-## ⭐ Support
-
-If this project is useful to you, please star the repo — it helps other developers find a free, self-hosted alternative to paid Instagram automation tools.
-
----
+Found a problem? Please [report it privately](https://github.com/vaibhavhariramani/instaauto/security/advisories/new). More in [SECURITY.md](SECURITY.md).
 
 ## 📄 License
 
-[MIT](LICENSE) — use it, fork it, self-host it, customize it, and build on top of it.
+[MIT](LICENSE). Use it, change it, host it, build on it.
+
+InstaAuto isn't affiliated with Instagram or Meta.
+
+<div align="center">
+<br />
+
+**If InstaAuto saves you time, please ⭐ the repo. It helps other people find it.**
+
+<a href="https://github.com/vaibhavhariramani/instaauto/stargazers"><img src="https://img.shields.io/github/stars/vaibhavhariramani/instaauto?style=for-the-badge&logo=github&label=Star%20InstaAuto&labelColor=171410&color=F4502A" alt="Star InstaAuto on GitHub" /></a>
+
+</div>
