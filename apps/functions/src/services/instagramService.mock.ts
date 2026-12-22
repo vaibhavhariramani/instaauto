@@ -1,3 +1,4 @@
+import { sampleImage } from '../demo/sampleImage';
 import { logger } from '../lib/logger';
 import type {
   FacebookPage,
@@ -53,7 +54,7 @@ class MockInstagramService implements InstagramService {
       igUserId,
       username: 'demo.creator',
       name: 'Demo Creator',
-      profilePictureUrl: 'https://api.dicebear.com/9.x/notionists/svg?seed=demo-creator-ig',
+      profilePictureUrl: sampleImage('avatar'),
       followersCount: 24831,
     };
   }
@@ -74,7 +75,7 @@ class MockInstagramService implements InstagramService {
     const reels: MediaSummary[] = reelCaptions.map((caption, i) => ({
       id: `mock-reel-1800000000000000${i + 1}`,
       mediaType: 'REEL',
-      thumbnailUrl: `https://picsum.photos/seed/reel${i + 1}/400/700`,
+      thumbnailUrl: sampleImage(`reel${i + 1}`),
       permalink: `https://instagram.com/reel/mock${i + 1}`,
       caption,
       commentsCount: 50 + i * 37,
@@ -89,7 +90,7 @@ class MockInstagramService implements InstagramService {
     const carousels: MediaSummary[] = carouselCaptions.map((caption, i) => ({
       id: `mock-carousel-1800000000000000${i + 1}`,
       mediaType: 'CAROUSEL',
-      thumbnailUrl: `https://picsum.photos/seed/carousel${i + 1}/500/500`,
+      thumbnailUrl: sampleImage(`carousel${i + 1}`),
       permalink: `https://instagram.com/p/mockcarousel${i + 1}`,
       caption,
       commentsCount: 30 + i * 22,
@@ -104,7 +105,7 @@ class MockInstagramService implements InstagramService {
     const posts: MediaSummary[] = postCaptions.map((caption, i) => ({
       id: `mock-post-1800000000000000${i + 1}`,
       mediaType: 'POST',
-      thumbnailUrl: `https://picsum.photos/seed/post${i + 1}/500/500`,
+      thumbnailUrl: sampleImage(`post${i + 1}`),
       permalink: `https://instagram.com/p/mockpost${i + 1}`,
       caption,
       commentsCount: 15 + i * 9,
@@ -119,7 +120,7 @@ class MockInstagramService implements InstagramService {
     await wait(150);
     return [1, 2, 3].map((n) => ({
       id: `mock-story-${n}`,
-      thumbnailUrl: `https://picsum.photos/seed/story${n}/400/700`,
+      thumbnailUrl: sampleImage(`story${n}`),
       permalink: `https://instagram.com/stories/demo.creator/${n}`,
       timestamp: new Date(Date.now() - n * 3_600_000).toISOString(),
     }));
@@ -153,12 +154,12 @@ class MockInstagramService implements InstagramService {
       {
         id: 'mock-reel-18000000000000001',
         permalink: 'https://instagram.com/reel/mock1',
-        thumbnailUrl: 'https://picsum.photos/seed/reel1/400/700',
+        thumbnailUrl: sampleImage('reel1'),
       },
       {
         id: 'mock-reel-18000000000000002',
         permalink: 'https://instagram.com/reel/mock2',
-        thumbnailUrl: 'https://picsum.photos/seed/reel2/400/700',
+        thumbnailUrl: sampleImage('reel2'),
       },
     ];
     return Array.from({ length: limit }, (_, i) => {

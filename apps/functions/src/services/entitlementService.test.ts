@@ -1,7 +1,19 @@
 import { describe, expect, it } from 'vitest';
+import { config } from '../config/env';
 import { getEffectivePlan, getEffectiveTier } from './entitlementService';
 
 describe('getEffectivePlan', () => {
+  it('gives everyone BUSINESS on a self-hosted server', () => {
+    config.SELF_HOSTED = true;
+    try {
+      expect(getEffectivePlan({ subscriptionPlan: 'STARTER', subscriptionStatus: 'NONE' })).toBe(
+        'BUSINESS',
+      );
+    } finally {
+      config.SELF_HOSTED = false;
+    }
+  });
+
   it('returns STARTER for a never-upgraded default account', () => {
     expect(getEffectivePlan({ subscriptionPlan: 'STARTER', subscriptionStatus: 'NONE' })).toBe(
       'STARTER',

@@ -4,8 +4,23 @@ import '@fontsource-variable/geist';
 import './styles/globals.css';
 import App from './App';
 
-createRoot(document.getElementById('root')!).render(
-  <StrictMode>
-    <App />
-  </StrictMode>,
-);
+async function start() {
+  let banner = null;
+  if (import.meta.env.VITE_DEMO_MODE === 'true') {
+    const [{ installDemo }, { DemoBanner }] = await Promise.all([
+      import('./demo/install'),
+      import('./demo/DemoBanner'),
+    ]);
+    installDemo();
+    banner = <DemoBanner />;
+  }
+
+  createRoot(document.getElementById('root')!).render(
+    <StrictMode>
+      <App />
+      {banner}
+    </StrictMode>,
+  );
+}
+
+void start();

@@ -1,5 +1,6 @@
 node_modules/
 dist/
+dist-demo/
 build/
 apps/functions/lib/
 *.tgz
@@ -8,6 +9,7 @@ apps/functions/lib/
 .env
 .env.*
 !.env.example
+!apps/web/.env.demo
 
 # Credentials / secrets that should never be committed
 credentials.txt
@@ -31,8 +33,10 @@ apps/functions/prisma/*.db
 .vite/
 .turbo/
 
-# Claude Code local workspace config — never public, not part of the app
-.claude/
+# Local tool settings. Hidden folders at the top level are ignored unless listed here.
+/.*/
+!/.github/
+!/.husky/
 
 # Internal security/billing audit notes — documents a (fixed) vulnerability's root cause
 # in detail; kept locally for reference, never published in the public repo
