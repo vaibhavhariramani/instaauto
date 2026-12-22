@@ -1,5 +1,11 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import type { InstagramAccountDto, ReelDto, RecentCommentDto } from '@instaauto/shared';
+import type {
+  InstagramAccountDto,
+  PostMediaDto,
+  ReelDto,
+  RecentCommentDto,
+  StoryDto,
+} from '@instaauto/shared';
 import { apiClient } from './client';
 import { queryKeys } from '@/constants/queryKeys';
 
@@ -57,6 +63,31 @@ export function useReels(accountId: string | undefined) {
     },
     enabled: Boolean(accountId),
     staleTime: 5 * 60_000,
+  });
+}
+
+export function usePosts(accountId: string | undefined, enabled = true) {
+  return useQuery({
+    queryKey: queryKeys.posts(accountId ?? ''),
+    queryFn: async () => {
+      const { data } = await apiClient.get<PostMediaDto[]>(`/instagram/${accountId}/posts`);
+      return data;
+    },
+    enabled: Boolean(accountId) && enabled,
+    staleTime: 5 * 60_000,
+  });
+}
+
+/** Stories that are live right now. */
+export function useStories(accountId: string | undefined, enabled = true) {
+  return useQuery({
+    queryKey: queryKeys.stories(accountId ?? ''),
+    queryFn: async () => {
+      const { data } = await apiClient.get<StoryDto[]>(`/instagram/${accountId}/stories`);
+      return data;
+    },
+    enabled: Boolean(accountId) && enabled,
+    staleTime: 60_000,
   });
 }
 

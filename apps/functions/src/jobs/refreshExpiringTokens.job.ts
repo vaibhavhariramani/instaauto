@@ -5,6 +5,27 @@ import { decryptAccountToken } from '../services/instagramConnectService';
 import { instagramService } from '../services/instagramService';
 import { logger } from '../lib/logger';
 
+/**
+ * Re-applies the webhook subscription on every connected account. Subscribing is idempotent and
+ * otherwise only happens on connect, so accounts connected before a field was added to the list
+ * would never start receiving it.
+ */
+async function resubscribeConnectedAccounts(): Promise<void> {
+  const accounts = await prisma.instagramAccount.findMany({
+    where: { status: InstagramAccountStatus.CONNECTED },
+  });
+  for (const account of accounts) {
+    try {
+      await instagramService.subscribePageToWebhooks(
+        account.instagramBusinessId,
+        decryptAccountToken(account),
+      );
+    } catch (err) {
+      logger.warn({ err, accountId: account.id }, 'Failed to renew webhook subscription');
+    }
+  }
+}
+
 /** Refreshes long-lived Instagram tokens that will expire within the next 7 days. */
 export async function runRefreshExpiringTokens(): Promise<void> {
   const soon = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
@@ -33,5 +54,6 @@ export async function runRefreshExpiringTokens(): Promise<void> {
       });
     }
   }
+  await resubscribeConnectedAccounts();
   logger.info({ checked: accounts.length, refreshed }, 'refreshExpiringTokens job complete');
 }

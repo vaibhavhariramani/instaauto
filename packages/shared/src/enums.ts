@@ -7,6 +7,14 @@ export const InstagramAccountStatus = {
 export type InstagramAccountStatus =
   (typeof InstagramAccountStatus)[keyof typeof InstagramAccountStatus];
 
+export const TriggerType = {
+  COMMENT: 'COMMENT',
+  STORY_REPLY: 'STORY_REPLY',
+  STORY_MENTION: 'STORY_MENTION',
+  DM: 'DM',
+} as const;
+export type TriggerType = (typeof TriggerType)[keyof typeof TriggerType];
+
 export const MatchType = {
   EXACT: 'EXACT',
   CONTAINS: 'CONTAINS',
@@ -71,3 +79,20 @@ export const Theme = {
   SYSTEM: 'SYSTEM',
 } as const;
 export type Theme = (typeof Theme)[keyof typeof Theme];
+
+// CAROUSEL and POST both come from Instagram's regular feed (media_product_type 'FEED'),
+// distinguished by media_type (CAROUSEL_ALBUM vs IMAGE/VIDEO) - REEL is media_product_type
+// 'REELS'. See instagramService.real.ts getMedia for the Graph API mapping. ANY watches every post
+// and Reel on the account, including ones published after the automation was created.
+export const PostType = {
+  REEL: 'REEL',
+  CAROUSEL: 'CAROUSEL',
+  POST: 'POST',
+  ANY: 'ANY',
+  // The first post or Reel published after the automation was set up. Replaced by the real media
+  // type and id as soon as that post is known.
+  NEXT: 'NEXT',
+  // One specific story, for story-reply automations.
+  STORY: 'STORY',
+} as const;
+export type PostType = (typeof PostType)[keyof typeof PostType];

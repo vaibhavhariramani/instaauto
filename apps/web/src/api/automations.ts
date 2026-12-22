@@ -1,5 +1,11 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import type { AutomationDto, AutomationInput, UpdateAutomationInput } from '@instaauto/shared';
+import type {
+  AutomationCapabilitiesDto,
+  AutomationDto,
+  AutomationInput,
+  AutomationInsightsDto,
+  UpdateAutomationInput,
+} from '@instaauto/shared';
 import { apiClient } from './client';
 import { queryKeys } from '@/constants/queryKeys';
 
@@ -18,6 +24,28 @@ export function useAutomation(id: string | undefined) {
     queryKey: queryKeys.automation(id ?? ''),
     queryFn: async () => {
       const { data } = await apiClient.get<AutomationDto>(`/automation/${id}`);
+      return data;
+    },
+    enabled: Boolean(id),
+  });
+}
+
+/** Which optional steps this server and plan support. */
+export function useAutomationCapabilities() {
+  return useQuery({
+    queryKey: queryKeys.automationCapabilities,
+    queryFn: async () => {
+      const { data } = await apiClient.get<AutomationCapabilitiesDto>('/automation/capabilities');
+      return data;
+    },
+  });
+}
+
+export function useAutomationInsights(id: string | undefined) {
+  return useQuery({
+    queryKey: queryKeys.automationInsights(id ?? ''),
+    queryFn: async () => {
+      const { data } = await apiClient.get<AutomationInsightsDto>(`/automation/${id}/insights`);
       return data;
     },
     enabled: Boolean(id),
@@ -46,6 +74,17 @@ export function useUpdateAutomation(id: string) {
       queryClient.invalidateQueries({ queryKey: queryKeys.automations });
       queryClient.invalidateQueries({ queryKey: queryKeys.automation(id) });
     },
+  });
+}
+
+export function useDuplicateAutomation() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (id: string) => {
+      const { data } = await apiClient.post<AutomationDto>(`/automation/${id}/duplicate`);
+      return data;
+    },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: queryKeys.automations }),
   });
 }
 

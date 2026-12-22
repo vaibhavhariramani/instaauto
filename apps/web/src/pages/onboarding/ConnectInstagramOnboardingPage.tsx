@@ -72,7 +72,7 @@ export default function ConnectInstagramOnboardingPage() {
           </div>
         ) : (
           <div className="flex flex-col items-center gap-4">
-            <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-violet-600 to-fuchsia-500 text-white">
+            <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-primary to-orange-400 text-white">
               <Instagram className="h-6 w-6" />
             </span>
             <Button variant="gradient" onClick={handleConnect} loading={connect.isPending}>
@@ -89,7 +89,12 @@ export default function ConnectInstagramOnboardingPage() {
           </Button>
         )}
         {connectedAccount && (
-          <Button variant="gradient" className="w-full" onClick={handleFinish} loading={completeOnboarding.isPending}>
+          <Button
+            variant="gradient"
+            className="w-full"
+            onClick={handleFinish}
+            loading={completeOnboarding.isPending}
+          >
             Go to dashboard
           </Button>
         )}

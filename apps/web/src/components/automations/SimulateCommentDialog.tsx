@@ -23,7 +23,13 @@ interface Props {
   onOpenChange: (open: boolean) => void;
 }
 
-export function SimulateCommentDialog({ automationId, automationName, suggestedKeyword, open, onOpenChange }: Props) {
+export function SimulateCommentDialog({
+  automationId,
+  automationName,
+  suggestedKeyword,
+  open,
+  onOpenChange,
+}: Props) {
   const [username, setUsername] = useState('curious_follower');
   const [text, setText] = useState(suggestedKeyword);
   const simulate = useSimulateComment();
@@ -31,7 +37,7 @@ export function SimulateCommentDialog({ automationId, automationName, suggestedK
   const handleSubmit = async () => {
     try {
       await simulate.mutateAsync({ automationId, commenterUsername: username, commentText: text });
-      toast.success(`Simulated comment processed for "${automationName}" — check Messages for the result.`);
+      toast.success(`"${automationName}" ran. Check Messages for the result.`);
       onOpenChange(false);
     } catch (err) {
       toast.error(extractErrorMessage(err));
@@ -43,20 +49,24 @@ export function SimulateCommentDialog({ automationId, automationName, suggestedK
       <DialogContent>
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <FlaskConical className="h-4 w-4 text-primary" /> Simulate a comment
+            <FlaskConical className="h-4 w-4 text-primary" /> Try this automation
           </DialogTitle>
           <DialogDescription>
-            Mock mode is on, so this fires a synthetic comment through the real automation pipeline — no live
-            Instagram account required.
+            Mock mode is on, so this runs a pretend comment, story reply or DM through the real
+            pipeline. Nothing is sent to Instagram.
           </DialogDescription>
         </DialogHeader>
         <div className="space-y-4">
           <div className="space-y-2">
-            <Label htmlFor="sim-username">Commenter username</Label>
-            <Input id="sim-username" value={username} onChange={(e) => setUsername(e.target.value)} />
+            <Label htmlFor="sim-username">Their username</Label>
+            <Input
+              id="sim-username"
+              value={username}
+              onChange={(e) => setUsername(e.target.value)}
+            />
           </div>
           <div className="space-y-2">
-            <Label htmlFor="sim-text">Comment text</Label>
+            <Label htmlFor="sim-text">What they write</Label>
             <Input id="sim-text" value={text} onChange={(e) => setText(e.target.value)} />
           </div>
         </div>
@@ -65,7 +75,7 @@ export function SimulateCommentDialog({ automationId, automationName, suggestedK
             Cancel
           </Button>
           <Button variant="gradient" loading={simulate.isPending} onClick={handleSubmit}>
-            Fire comment
+            Send
           </Button>
         </DialogFooter>
       </DialogContent>

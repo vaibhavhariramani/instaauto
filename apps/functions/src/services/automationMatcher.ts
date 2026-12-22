@@ -15,12 +15,22 @@ function tokenize(text: string): string[] {
  * Returns the first keyword that matches `text` under `matchType`, or null if none match.
  * Pure function — kept dependency-free so it's cheap to unit test.
  */
-export function matchKeyword(text: string, keywords: string[], matchType: MatchType): string | null {
+export function matchKeyword(
+  text: string,
+  keywords: string[],
+  matchType: MatchType,
+): string | null {
   const normalizedText = normalize(text);
   const normalizedKeywords = keywords.map(normalize).filter(Boolean);
 
   if (matchType === MatchType.EXACT) {
-    return normalizedKeywords.find((k) => normalizedText === k) ?? null;
+    // "Guide!" and "guide 🙏" are still the whole comment as far as the person is concerned.
+    const bare = tokenize(text).join(' ');
+    return (
+      normalizedKeywords.find(
+        (k) => normalizedText === k || (bare !== '' && bare === tokenize(k).join(' ')),
+      ) ?? null
+    );
   }
 
   if (matchType === MatchType.CONTAINS) {

@@ -4,10 +4,12 @@ import type {
   MessageDirection,
   MessageStatus,
   NotificationType,
+  PostType,
   SubscriptionPlan,
   SubscriptionStatus,
   TemplateCategory,
   Theme,
+  TriggerType,
 } from './enums.js';
 
 export interface ApiErrorBody {
@@ -66,6 +68,18 @@ export interface ReelDto {
   timestamp: string;
 }
 
+/** Carousel/single-image feed posts, fetched separately from Reels for post automations. */
+export interface PostMediaDto {
+  id: string;
+  postType: Extract<PostType, 'CAROUSEL' | 'POST'>;
+  thumbnailUrl: string;
+  permalink: string;
+  caption: string;
+  commentsCount: number;
+  likeCount: number;
+  timestamp: string;
+}
+
 export interface RecentCommentDto {
   id: string;
   text: string;
@@ -80,29 +94,88 @@ export interface AutomationDto {
   id: string;
   name: string;
   instagramAccountId: string;
+  triggerType: TriggerType;
+  postType: PostType;
   reelId: string;
   reelThumbnailUrl: string | null;
   reelPermalink: string | null;
   reelCaption: string | null;
   triggerKeywords: string[];
   matchType: MatchType;
+  triggerOnAny: boolean;
+  aiCoverage: boolean;
+  reactWithHeart: boolean;
   replyMessage: string;
   templateId: string | null;
   publicReplyEnabled: boolean;
   publicReplyMessages: string[];
   requireFollowBeforeCta: boolean;
+  openingEnabled: boolean;
   followGateMessage: string | null;
+  followAskMessage: string | null;
+  askEmail: boolean;
+  emailPrompt: string | null;
+  askPhone: boolean;
+  phonePrompt: string | null;
+  followUpEnabled: boolean;
+  followUpMessage: string | null;
+  followUpDelayMinutes: number;
+  conversationEnabled: boolean;
+  conversationNotes: string | null;
   followButtonLabel: string | null;
   sendCtaIfNeverFollows: boolean;
   openingButtonLabel: string | null;
   ctaLinkButtons: { label: string; url: string }[];
+  trackLinkClicks: boolean;
   dmOncePerUser: boolean;
   ignoreCreatorComments: boolean;
   isActive: boolean;
   totalTriggers: number;
   totalDMsSent: number;
+  /** Taps on tracked link buttons - only counted while trackLinkClicks is on. */
+  totalLinkClicks: number;
   createdAt: string;
   updatedAt: string;
+}
+
+/** Numbers behind the Stats and Deliverability tabs of the automation editor. */
+export interface AutomationInsightsDto {
+  triggers: number;
+  dmsSent: number;
+  peopleReached: number;
+  linkClicks: number;
+  leads: number;
+  waiting: number; // people part-way through the flow
+  accountConnected: boolean;
+  tokenExpiresAt: string | null;
+  sentLast7Days: number;
+  failedLast7Days: number;
+  lastError: string | null;
+  dmsUsedThisPeriod: number;
+  dmLimit: number; // -1 means unlimited
+}
+
+export interface AutomationCapabilitiesDto {
+  /** AI coverage and Conversation need an AI provider configured on the server. */
+  aiAvailable: boolean;
+  /** Conversation is a paid-plan feature. */
+  conversationIncluded: boolean;
+}
+
+export interface StoryDto {
+  id: string;
+  thumbnailUrl: string;
+  permalink: string;
+  timestamp: string;
+}
+
+export interface LeadDto {
+  id: string;
+  username: string;
+  email: string | null;
+  phone: string | null;
+  automationName: string | null;
+  createdAt: string;
 }
 
 export interface TemplateDto {

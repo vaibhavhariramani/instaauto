@@ -25,7 +25,7 @@ export function PublicNavbar() {
     >
       <div className="glass mx-auto mt-3 flex max-w-6xl items-center justify-between rounded-2xl px-4 py-3 shadow-sm sm:px-6">
         <Link to={ROUTES.home} className="flex items-center gap-2 font-semibold">
-          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-violet-600 to-fuchsia-500 text-white">
+          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-primary to-orange-400 text-white">
             <Sparkles className="h-4 w-4" />
           </span>
           <span className="text-lg tracking-tight">InstaAuto</span>
@@ -33,7 +33,11 @@ export function PublicNavbar() {
 
         <nav className="hidden items-center gap-8 md:flex">
           {LINKS.map((link) => (
-            <a key={link.href} href={link.href} className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground">
+            <a
+              key={link.href}
+              href={link.href}
+              className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
+            >
               {link.label}
             </a>
           ))}
@@ -62,7 +66,12 @@ export function PublicNavbar() {
           className="glass mx-3 mt-2 flex flex-col gap-3 rounded-2xl p-4 md:hidden"
         >
           {LINKS.map((link) => (
-            <a key={link.href} href={link.href} onClick={() => setOpen(false)} className="text-sm font-medium">
+            <a
+              key={link.href}
+              href={link.href}
+              onClick={() => setOpen(false)}
+              className="text-sm font-medium"
+            >
               {link.label}
             </a>
           ))}

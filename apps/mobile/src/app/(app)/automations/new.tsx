@@ -102,6 +102,7 @@ export default function NewAutomationScreen() {
       await create.mutateAsync({
         name: name.trim(),
         instagramAccountId: activeAccountId,
+        postType: 'REEL',
         reelId: selectedReel.id,
         reelThumbnailUrl: selectedReel.thumbnailUrl,
         reelPermalink: selectedReel.permalink,
@@ -117,6 +118,7 @@ export default function NewAutomationScreen() {
         sendCtaIfNeverFollows,
         openingButtonLabel: openingButtonLabel.trim() || null,
         ctaLinkButtons: trimmedLinkButtons,
+        trackLinkClicks: false,
         dmOncePerUser: true,
         ignoreCreatorComments: true,
         isActive: true,

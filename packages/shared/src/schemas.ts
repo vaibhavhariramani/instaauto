@@ -1,5 +1,14 @@
 import { z } from 'zod';
-import { MatchType, SubscriptionPlan, TemplateCategory, Theme } from './enums.js';
+import {
+  MatchType,
+  PostType,
+  SubscriptionPlan,
+  TemplateCategory,
+  Theme,
+  TriggerType,
+} from './enums.js';
+import { FOLLOW_UP_MAX_MINUTES, FOLLOW_UP_MIN_MINUTES } from './constants.js';
+import { dmTextProblem } from './dmText.js';
 
 export const paginationQuerySchema = z.object({
   page: z.coerce.number().int().min(1).default(1),
@@ -102,17 +111,26 @@ const keywordSchema = z
   .max(60, 'Keyword is too long')
   .toLowerCase();
 
+// Texts sent on their own or with buttons - the lower button limit covers both.
+const stepMessageSchema = z.string().trim().max(640, 'Message is too long (max 640 characters)');
+
 const automationBaseSchema = z.object({
   name: z.string().trim().min(1, 'Name is required').max(120),
   instagramAccountId: z.string().min(1, 'Select an Instagram account'),
-  reelId: z.string().min(1, 'Select a Reel'),
+  triggerType: z.nativeEnum(TriggerType).default(TriggerType.COMMENT),
+  postType: z.nativeEnum(PostType).default(PostType.REEL),
+  // Ignored for ANY and NEXT, which have no single post.
+  reelId: z.string().min(1, 'Select a Reel or post'),
   reelThumbnailUrl: z.string().url().optional().nullable(),
   reelPermalink: z.string().url().optional().nullable(),
   reelCaption: z.string().max(2200).optional().nullable(),
-  triggerKeywords: z
-    .array(keywordSchema)
-    .min(1, 'Add at least one trigger keyword')
-    .max(20, 'Too many keywords'),
+  triggerKeywords: z.array(keywordSchema).max(20, 'Too many keywords'),
+  // Reply to everything, ignoring triggerKeywords.
+  triggerOnAny: z.boolean().default(false),
+  // When no keyword matches, let the AI decide whether the person is asking for the same thing.
+  aiCoverage: z.boolean().default(false),
+  // Heart the story reply or DM that triggered the automation.
+  reactWithHeart: z.boolean().default(false),
   matchType: z.nativeEnum(MatchType).default(MatchType.CONTAINS),
   replyMessage: z
     .string()
@@ -126,6 +144,9 @@ const automationBaseSchema = z.object({
     .max(10, 'Too many variations')
     .default([]),
   requireFollowBeforeCta: z.boolean().default(false),
+  // Sent before anything else, with a button whose tap lets us message them again. Always on when
+  // a follow, email or phone step needs an answer. The text itself is followGateMessage.
+  openingEnabled: z.boolean().default(false),
   followGateMessage: z
     .string()
     .trim()
@@ -140,6 +161,23 @@ const automationBaseSchema = z.object({
     .max(20, 'Button label is too long (max 20 characters)')
     .optional()
     .nullable(),
+  followAskMessage: stepMessageSchema.optional().nullable(),
+  askEmail: z.boolean().default(false),
+  emailPrompt: stepMessageSchema.optional().nullable(),
+  askPhone: z.boolean().default(false),
+  phonePrompt: stepMessageSchema.optional().nullable(),
+  // One reminder if nobody tapped the link. Needs click counting, which the server switches on.
+  followUpEnabled: z.boolean().default(false),
+  followUpMessage: stepMessageSchema.optional().nullable(),
+  followUpDelayMinutes: z
+    .number()
+    .int()
+    .min(FOLLOW_UP_MIN_MINUTES)
+    .max(FOLLOW_UP_MAX_MINUTES)
+    .default(60),
+  // Keep answering after the link was sent, using conversationNotes as the only source of facts.
+  conversationEnabled: z.boolean().default(false),
+  conversationNotes: z.string().trim().max(4000, 'Notes are too long').optional().nullable(),
   // "Send the link anyway" (true) after 24h vs "Only followers get the link" (false, waits
   // indefinitely) - see the scheduled resolveStaleFollowGates sweep.
   sendCtaIfNeverFollows: z.boolean().default(true),
@@ -156,11 +194,18 @@ const automationBaseSchema = z.object({
     .array(
       z.object({
         label: z.string().trim().min(1).max(20, 'Button label is too long (max 20 characters)'),
-        url: z.string().trim().url('Enter a valid URL'),
+        // .url() alone also accepts schemes like javascript: and ftp:.
+        url: z
+          .string()
+          .trim()
+          .url('Enter a valid URL')
+          .regex(/^https?:\/\//i, 'Links must start with https:// or http://'),
       }),
     )
     .max(3, 'Up to 3 link buttons')
     .default([]),
+  // Sends link buttons through InstaAuto's redirect so taps can be counted per automation.
+  trackLinkClicks: z.boolean().default(false),
   dmOncePerUser: z.boolean().default(true),
   ignoreCreatorComments: z.boolean().default(true),
   isActive: z.boolean().default(true),
@@ -195,14 +240,56 @@ const followGateRefinement = {
   path: ['followGateMessage'],
 };
 
+// Partial updates only carry the changed fields, so each text is checked when it is present.
+function checkDmTextLimits(
+  data: {
+    replyMessage?: string;
+    followGateMessage?: string | null;
+    requireFollowBeforeCta?: boolean;
+    openingButtonLabel?: string | null;
+    ctaLinkButtons?: unknown[];
+  },
+  ctx: z.RefinementCtx,
+) {
+  if (data.replyMessage) {
+    const hasButtons =
+      Boolean(data.ctaLinkButtons?.length) ||
+      Boolean(data.openingButtonLabel && !data.requireFollowBeforeCta);
+    const problem = dmTextProblem(data.replyMessage, hasButtons);
+    if (problem) {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, message: problem, path: ['replyMessage'] });
+    }
+  }
+  if (data.followGateMessage) {
+    // The opening message always carries a button.
+    const problem = dmTextProblem(data.followGateMessage, true);
+    if (problem) {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, message: problem, path: ['followGateMessage'] });
+    }
+  }
+}
+
+// Only on create: a partial update may leave out triggerOnAny, so the server checks the merged row.
+function requireKeywords(data: { triggerKeywords: string[]; triggerOnAny: boolean }) {
+  return data.triggerOnAny || data.triggerKeywords.length > 0;
+}
+
 export const automationSchema = automationBaseSchema
+  .refine(requireKeywords, {
+    message: 'Add at least one trigger keyword',
+    path: ['triggerKeywords'],
+  })
   .refine(requirePublicReplyMessageWhenEnabled, publicReplyRefinement)
-  .refine(requireFollowGateMessageWhenEnabled, followGateRefinement);
+  .refine(requireFollowGateMessageWhenEnabled, followGateRefinement)
+  .superRefine(checkDmTextLimits);
 export type AutomationInput = z.infer<typeof automationSchema>;
+/** What a client has to send: everything with a default is optional. */
+export type AutomationCreateInput = z.input<typeof automationSchema>;
 export const updateAutomationSchema = automationBaseSchema
   .partial()
   .refine(requirePublicReplyMessageWhenEnabled, publicReplyRefinement)
-  .refine(requireFollowGateMessageWhenEnabled, followGateRefinement);
+  .refine(requireFollowGateMessageWhenEnabled, followGateRefinement)
+  .superRefine(checkDmTextLimits);
 export type UpdateAutomationInput = z.infer<typeof updateAutomationSchema>;
 
 export const templateSchema = z.object({
@@ -220,6 +307,9 @@ export const messagesQuerySchema = paginationQuerySchema.extend({
   automationId: z.string().optional(),
 });
 export type MessagesQuery = z.infer<typeof messagesQuerySchema>;
+
+export const messagesExportQuerySchema = messagesQuerySchema.omit({ page: true, pageSize: true });
+export type MessagesExportQuery = z.infer<typeof messagesExportQuerySchema>;
 
 export const analyticsQuerySchema = z.object({
   range: z.enum(['daily', 'weekly', 'monthly']).default('daily'),
