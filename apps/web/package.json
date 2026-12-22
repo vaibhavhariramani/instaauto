@@ -12,6 +12,7 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@fontsource-variable/geist": "^5.3.1",
     "@hookform/resolvers": "^3.9.1",
     "@instaauto/shared": "*",
     "@radix-ui/react-accordion": "^1.2.2",

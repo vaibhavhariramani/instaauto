@@ -15,7 +15,9 @@ export default function AutomationsListPage() {
       <div className="flex items-center justify-between">
         <div>
           <h2 className="text-xl font-semibold tracking-tight">Automations</h2>
-          <p className="text-sm text-muted-foreground">Reply to Reel comments automatically, per keyword.</p>
+          <p className="text-sm text-muted-foreground">
+            Answer comments, story replies, mentions and DMs automatically.
+          </p>
         </div>
         <Button variant="gradient" asChild>
           <Link to={ROUTES.automationNew}>
@@ -36,13 +38,21 @@ export default function AutomationsListPage() {
         <EmptyState
           icon={Zap}
           title="No automations yet"
-          description="Create your first automation to start turning Reel comments into DMs."
+          description="Start with one of these. You can change everything later."
           action={
-            <Button variant="gradient" asChild>
-              <Link to={ROUTES.automationNew}>
-                <Plus className="h-4 w-4" /> Create automation
-              </Link>
-            </Button>
+            <div className="flex flex-wrap justify-center gap-2">
+              <Button variant="gradient" asChild>
+                <Link to={ROUTES.automationNew}>Comments to DM</Link>
+              </Button>
+              <Button variant="outline" asChild>
+                <Link to={`${ROUTES.automationNew}?trigger=STORY_REPLY`}>
+                  Reply to every story reply
+                </Link>
+              </Button>
+              <Button variant="outline" asChild>
+                <Link to={`${ROUTES.automationNew}?trigger=DM`}>DM keyword</Link>
+              </Button>
+            </div>
           }
         />
       )}

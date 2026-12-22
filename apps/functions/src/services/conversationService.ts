@@ -1,26 +1,27 @@
 import { InstagramAccountStatus, MessageDirection } from '@prisma/client';
 import { prisma } from '../lib/prisma';
 import { instagramService } from './instagramService';
+import { decryptAccountToken } from './instagramConnectService';
+import { handleInboundMessage, type InboundSource } from './inboundService';
+import { upsertConversationMessage } from './conversationUpsert';
 import { ApiError } from '../middleware/errors';
 
 interface MessagingEventInput {
   instagramAccountId: string; // internal InstagramAccount.id
+  accountUsername: string;
   otherPartyIgUserId: string;
   direction: MessageDirection;
   content: string;
   externalMessageId: string;
   timestamp: Date;
   accessToken: string;
+  /** What kind of message this is. Plain text when left out. */
+  source?: InboundSource;
 }
 
 /** Upserts the conversation thread and appends one message, deduping by Instagram's own message id. */
 export async function processMessagingEvent(event: MessagingEventInput): Promise<void> {
-  const existing = await prisma.directMessage.findUnique({
-    where: { externalMessageId: event.externalMessageId },
-  });
-  if (existing) return;
-
-  let conversation = await prisma.conversation.findUnique({
+  const existingConversation = await prisma.conversation.findUnique({
     where: {
       instagramAccountId_participantIgUserId: {
         instagramAccountId: event.instagramAccountId,
@@ -29,36 +30,34 @@ export async function processMessagingEvent(event: MessagingEventInput): Promise
     },
   });
 
-  const preview = event.content.slice(0, 200);
+  // Only spend a Graph API call on a username lookup the first time we see this participant -
+  // on every later message we already have it on the existing conversation row.
+  const participantUsername = existingConversation
+    ? existingConversation.participantUsername
+    : (await instagramService.getUserProfileByIgsid(event.otherPartyIgUserId, event.accessToken))
+        .username;
 
-  if (!conversation) {
-    const profile = await instagramService.getUserProfileByIgsid(event.otherPartyIgUserId, event.accessToken);
-    conversation = await prisma.conversation.create({
-      data: {
-        instagramAccountId: event.instagramAccountId,
-        participantIgUserId: event.otherPartyIgUserId,
-        participantUsername: profile.username,
-        lastMessageAt: event.timestamp,
-        lastMessagePreview: preview,
-        lastMessageDirection: event.direction,
-      },
-    });
-  } else {
-    conversation = await prisma.conversation.update({
-      where: { id: conversation.id },
-      data: { lastMessageAt: event.timestamp, lastMessagePreview: preview, lastMessageDirection: event.direction },
-    });
-  }
-
-  await prisma.directMessage.create({
-    data: {
-      conversationId: conversation.id,
-      direction: event.direction,
-      content: event.content,
-      externalMessageId: event.externalMessageId,
-      createdAt: event.timestamp,
-    },
+  const inserted = await upsertConversationMessage({
+    instagramAccountId: event.instagramAccountId,
+    participantIgUserId: event.otherPartyIgUserId,
+    participantUsername,
+    direction: event.direction,
+    content: event.content,
+    externalMessageId: event.externalMessageId,
+    timestamp: event.timestamp,
   });
+  // A redelivered webhook (Meta retries on timeout) must not trigger anything twice.
+  if (!inserted) return;
+
+  if (event.direction === MessageDirection.INBOUND) {
+    await handleInboundMessage(
+      event.instagramAccountId,
+      { igUserId: event.otherPartyIgUserId, username: participantUsername },
+      event.content,
+      event.externalMessageId,
+      event.source ?? { kind: 'text' },
+    );
+  }
 }
 
 async function requireConnectedAccount(userId: string, instagramAccountId: string) {
@@ -94,4 +93,42 @@ export async function listMessagesForConversation(
   });
 
   return { conversation, messages };
+}
+
+export async function sendMessageToConversation(
+  userId: string,
+  instagramAccountId: string,
+  conversationId: string,
+  content: string,
+) {
+  const account = await requireConnectedAccount(userId, instagramAccountId);
+  const conversation = await prisma.conversation.findFirst({
+    where: { id: conversationId, instagramAccountId },
+  });
+  if (!conversation) throw ApiError.notFound('Conversation not found');
+
+  const token = decryptAccountToken(account);
+  const sent = await instagramService.sendMessage(conversation.participantIgUserId, content, token);
+
+  const [message] = await prisma.$transaction([
+    prisma.directMessage.create({
+      data: {
+        conversationId,
+        direction: MessageDirection.OUTBOUND,
+        content,
+        externalMessageId: sent.externalMessageId,
+        createdAt: new Date(),
+      },
+    }),
+    prisma.conversation.update({
+      where: { id: conversationId },
+      data: {
+        lastMessageAt: new Date(),
+        lastMessagePreview: content.slice(0, 200),
+        lastMessageDirection: MessageDirection.OUTBOUND,
+      },
+    }),
+  ]);
+
+  return message;
 }

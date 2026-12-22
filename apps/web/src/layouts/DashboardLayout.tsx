@@ -15,6 +15,7 @@ const TITLES: Record<string, string> = {
   [ROUTES.instagram]: 'Instagram',
   [ROUTES.settings]: 'Settings',
   [ROUTES.billing]: 'Billing',
+  [ROUTES.admin]: 'Admin',
 };
 
 function resolveTitle(pathname: string): string {
@@ -27,7 +28,7 @@ export function DashboardLayout() {
   const location = useLocation();
 
   return (
-    <div className="flex min-h-screen bg-muted/20">
+    <div className="flex min-h-screen bg-background">
       <Sidebar />
       <div className="flex min-w-0 flex-1 flex-col">
         <Topbar title={resolveTitle(location.pathname)} />

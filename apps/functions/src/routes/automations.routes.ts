@@ -9,11 +9,18 @@ export const automationsRouter = Router();
 automationsRouter.use(requireAuth);
 
 automationsRouter.get('/', asyncHandler(automationsController.list));
+automationsRouter.get('/capabilities', asyncHandler(automationsController.capabilities));
 automationsRouter.get('/:id', asyncHandler(automationsController.getOne));
-automationsRouter.post('/', validateRequest({ body: automationSchema }), asyncHandler(automationsController.create));
+automationsRouter.get('/:id/insights', asyncHandler(automationsController.insights));
+automationsRouter.post(
+  '/',
+  validateRequest({ body: automationSchema }),
+  asyncHandler(automationsController.create),
+);
 automationsRouter.put(
   '/:id',
   validateRequest({ body: updateAutomationSchema }),
   asyncHandler(automationsController.update),
 );
+automationsRouter.post('/:id/duplicate', asyncHandler(automationsController.duplicate));
 automationsRouter.delete('/:id', asyncHandler(automationsController.remove));

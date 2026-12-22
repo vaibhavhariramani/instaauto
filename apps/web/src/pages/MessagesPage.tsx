@@ -1,17 +1,36 @@
 import { useState } from 'react';
 import { toast } from 'sonner';
-import { Inbox, RefreshCw, Search } from 'lucide-react';
+import { Download, Inbox, RefreshCw, Search } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table';
 import { Skeleton } from '@/components/ui/skeleton';
 import { EmptyState } from '@/components/shared/EmptyState';
 import { Pagination } from '@/components/shared/Pagination';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { MessageStatusBadge } from '@/components/messages/MessageStatusBadge';
+import { LeadsPanel } from '@/components/messages/LeadsPanel';
 import { InboxPanel } from '@/components/messages/InboxPanel';
-import { useMessages, useRetryMessage, type MessagesFilters } from '@/api/messages';
+import {
+  useExportMessages,
+  useMessages,
+  useRetryMessage,
+  type MessagesFilters,
+} from '@/api/messages';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
 import { extractErrorMessage } from '@/api/client';
 import { timeAgo } from '@/utils/format';
@@ -24,13 +43,27 @@ function AutomationLog() {
   const [page, setPage] = useState(1);
   const debouncedSearch = useDebouncedValue(search, 300);
 
-  const { data, isLoading, isFetching } = useMessages({ page, pageSize: 20, status, search: debouncedSearch || undefined });
+  const { data, isLoading, isFetching } = useMessages({
+    page,
+    pageSize: 20,
+    status,
+    search: debouncedSearch || undefined,
+  });
   const retryMessage = useRetryMessage();
+
+  const exportMessages = useExportMessages();
+  const handleExport = async () => {
+    try {
+      await exportMessages.mutateAsync({ status, search: debouncedSearch || undefined });
+    } catch (err) {
+      toast.error(extractErrorMessage(err));
+    }
+  };
 
   const handleRetry = async (id: string) => {
     try {
       await retryMessage.mutateAsync(id);
-      toast.success('Retry queued');
+      toast.success('Message sent');
     } catch (err) {
       toast.error(extractErrorMessage(err));
     }
@@ -69,12 +102,19 @@ function AutomationLog() {
             ))}
           </SelectContent>
         </Select>
+        <Button variant="outline" onClick={handleExport} loading={exportMessages.isPending}>
+          <Download className="h-4 w-4" /> Export CSV
+        </Button>
       </div>
 
       {isLoading ? (
         <Skeleton className="h-96 w-full" />
       ) : data && data.items.length === 0 ? (
-        <EmptyState icon={Inbox} title="No messages found" description="Once automations start replying, they'll show up here." />
+        <EmptyState
+          icon={Inbox}
+          title="No messages found"
+          description="Once automations start replying, they'll show up here."
+        />
       ) : (
         <div className="rounded-2xl border border-border">
           <Table>
@@ -93,18 +133,26 @@ function AutomationLog() {
                 <TableRow key={message.id}>
                   <TableCell className="font-medium">@{message.recipientUsername}</TableCell>
                   <TableCell className="text-muted-foreground">{message.automationName}</TableCell>
-                  <TableCell className="max-w-xs truncate text-muted-foreground" title={message.content}>
+                  <TableCell
+                    className="max-w-xs truncate text-muted-foreground"
+                    title={message.content}
+                  >
                     {message.content}
                   </TableCell>
                   <TableCell>
                     <MessageStatusBadge status={message.status} />
                     {message.errorMessage && (
-                      <p className="mt-1 max-w-[200px] truncate text-xs text-destructive" title={message.errorMessage}>
+                      <p
+                        className="mt-1 max-w-[200px] truncate text-xs text-destructive"
+                        title={message.errorMessage}
+                      >
                         {message.errorMessage}
                       </p>
                     )}
                   </TableCell>
-                  <TableCell className="text-muted-foreground">{timeAgo(message.createdAt)}</TableCell>
+                  <TableCell className="text-muted-foreground">
+                    {timeAgo(message.createdAt)}
+                  </TableCell>
                   <TableCell className="text-right">
                     {(message.status === 'FAILED' || message.status === 'RETRYING') && (
                       <Button
@@ -122,7 +170,11 @@ function AutomationLog() {
             </TableBody>
           </Table>
           <div className="p-4">
-            <Pagination page={data?.page ?? 1} totalPages={data?.totalPages ?? 1} onPageChange={setPage} />
+            <Pagination
+              page={data?.page ?? 1}
+              totalPages={data?.totalPages ?? 1}
+              onPageChange={setPage}
+            />
           </div>
         </div>
       )}
@@ -145,12 +197,16 @@ export default function MessagesPage() {
         <TabsList>
           <TabsTrigger value="inbox">Inbox</TabsTrigger>
           <TabsTrigger value="log">Automation Log</TabsTrigger>
+          <TabsTrigger value="leads">Leads</TabsTrigger>
         </TabsList>
         <TabsContent value="inbox" className="mt-6">
           <InboxPanel />
         </TabsContent>
         <TabsContent value="log" className="mt-6">
           <AutomationLog />
+        </TabsContent>
+        <TabsContent value="leads" className="mt-6">
+          <LeadsPanel />
         </TabsContent>
       </Tabs>
     </div>

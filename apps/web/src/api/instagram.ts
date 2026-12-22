@@ -1,5 +1,11 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import type { InstagramAccountDto, ReelDto, RecentCommentDto } from '@instaauto/shared';
+import type {
+  InstagramAccountDto,
+  PostMediaDto,
+  ReelDto,
+  RecentCommentDto,
+  StoryDto,
+} from '@instaauto/shared';
 import { apiClient } from './client';
 import { queryKeys } from '@/constants/queryKeys';
 
@@ -19,11 +25,13 @@ interface ConnectResponse {
   authUrl?: string;
 }
 
-export function useConnectInstagram() {
+export function useConnectInstagram(returnTo: 'onboarding' | 'settings' = 'onboarding') {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async () => {
-      const { data } = await apiClient.post<ConnectResponse>('/instagram/connect');
+      const { data } = await apiClient.post<ConnectResponse>(
+        `/instagram/connect?returnTo=${returnTo}`,
+      );
       return data;
     },
     onSuccess: (data) => {
@@ -58,6 +66,31 @@ export function useReels(accountId: string | undefined) {
   });
 }
 
+export function usePosts(accountId: string | undefined, enabled = true) {
+  return useQuery({
+    queryKey: queryKeys.posts(accountId ?? ''),
+    queryFn: async () => {
+      const { data } = await apiClient.get<PostMediaDto[]>(`/instagram/${accountId}/posts`);
+      return data;
+    },
+    enabled: Boolean(accountId) && enabled,
+    staleTime: 5 * 60_000,
+  });
+}
+
+/** Stories that are live right now. */
+export function useStories(accountId: string | undefined, enabled = true) {
+  return useQuery({
+    queryKey: queryKeys.stories(accountId ?? ''),
+    queryFn: async () => {
+      const { data } = await apiClient.get<StoryDto[]>(`/instagram/${accountId}/stories`);
+      return data;
+    },
+    enabled: Boolean(accountId) && enabled,
+    staleTime: 60_000,
+  });
+}
+
 export function useRecentComments(accountId: string | undefined) {
   return useQuery({
     queryKey: queryKeys.recentComments(accountId ?? ''),
@@ -73,11 +106,14 @@ export function useReplyToComment(accountId: string | undefined) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async ({ commentId, message }: { commentId: string; message: string }) => {
-      const { data } = await apiClient.post(`/instagram/${accountId}/comments/${commentId}/reply`, { message });
+      const { data } = await apiClient.post(`/instagram/${accountId}/comments/${commentId}/reply`, {
+        message,
+      });
       return data;
     },
     onSuccess: () => {
-      if (accountId) queryClient.invalidateQueries({ queryKey: queryKeys.recentComments(accountId) });
+      if (accountId)
+        queryClient.invalidateQueries({ queryKey: queryKeys.recentComments(accountId) });
     },
   });
 }

@@ -12,7 +12,7 @@ export function CtaSection() {
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true }}
         transition={{ duration: 0.5 }}
-        className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-violet-600 via-fuchsia-600 to-indigo-700 px-8 py-16 text-center text-white sm:px-16"
+        className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-primary via-orange-600 to-rose-600 px-8 py-16 text-center text-white sm:px-16"
       >
         <div className="pointer-events-none absolute inset-0 opacity-30">
           <div className="absolute -left-10 -top-10 h-64 w-64 rounded-full bg-white/20 blur-3xl animate-blob" />
@@ -22,7 +22,8 @@ export function CtaSection() {
           Ready to automate your Instagram DMs?
         </h2>
         <p className="relative mx-auto mt-4 max-w-xl text-white/80">
-          Connect your Instagram Business account and launch your first automation in under five minutes.
+          Connect your Instagram Business account and launch your first automation in under five
+          minutes.
         </p>
         <Button size="lg" variant="secondary" className="relative mt-8" asChild>
           <Link to={ROUTES.login}>

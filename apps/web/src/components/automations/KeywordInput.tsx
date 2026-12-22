@@ -26,6 +26,7 @@ export function KeywordInput({ value, onChange }: KeywordInputProps) {
 
   return (
     <div className="space-y-3">
+      <KeywordChips keywords={value} onRemove={removeKeyword} />
       <Input
         value={draft}
         onChange={(e) => setDraft(e.target.value)}
@@ -35,12 +36,12 @@ export function KeywordInput({ value, onChange }: KeywordInputProps) {
             addKeyword(draft);
           }
         }}
-        placeholder='Type a keyword and press Enter (e.g. "send me")'
+        onBlur={() => addKeyword(draft)}
+        placeholder="Type a keyword and press Enter"
       />
-      <KeywordChips keywords={value} onRemove={removeKeyword} />
       {availableSuggestions.length > 0 && (
         <div className="flex flex-wrap items-center gap-1.5">
-          <span className="text-xs text-muted-foreground">Suggestions:</span>
+          <span className="text-xs text-muted-foreground">Common on Instagram:</span>
           {availableSuggestions.map((s) => (
             <Badge
               key={s}

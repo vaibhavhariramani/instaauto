@@ -19,6 +19,33 @@ enum Theme {
   SYSTEM
 }
 
+// CAROUSEL and POST both come from Instagram's regular feed (media_product_type 'FEED'),
+// distinguished by media_type (CAROUSEL_ALBUM vs IMAGE/VIDEO) - REEL is media_product_type
+// 'REELS'. See instagramService.real.ts getMedia for the Graph API mapping.
+// ANY watches every post and Reel on the account (reelId is then the literal 'ANY').
+enum PostType {
+  REEL
+  CAROUSEL
+  POST
+  ANY
+  NEXT
+  STORY
+}
+
+enum TriggerType {
+  COMMENT
+  STORY_REPLY
+  STORY_MENTION
+  DM
+}
+
+// Where someone is in an automation's DM flow - see flowService.ts.
+enum FlowStage {
+  OPENING
+  EMAIL
+  PHONE
+}
+
 enum SubscriptionPlan {
   STARTER
   PRO
@@ -85,81 +112,118 @@ enum WebhookSource {
 // ─── Core models ─────────────────────────────────────────────────────────
 
 model User {
-  id                 String   @id @default(cuid())
-  email              String   @unique
-  name               String
-  avatarUrl          String?
-  googleId           String?  @unique
-  passwordHash       String?
-  timezone           String   @default("UTC")
-  theme              Theme    @default(SYSTEM)
+  id                  String  @id @default(cuid())
+  email               String  @unique
+  name                String
+  avatarUrl           String?
+  googleId            String? @unique
+  appleId             String? @unique
+  passwordHash        String?
+  timezone            String  @default("UTC")
+  theme               Theme   @default(SYSTEM)
   onboardingCompleted Boolean @default(false)
 
-  emailOnDmFailed    Boolean  @default(true)
-  emailOnDisconnect  Boolean  @default(true)
-  emailWeeklyDigest  Boolean  @default(false)
+  emailOnDmFailed   Boolean @default(true)
+  emailOnDisconnect Boolean @default(true)
+  emailWeeklyDigest Boolean @default(false)
 
-  stripeCustomerId              String?             @unique
-  subscriptionPlan              SubscriptionPlan     @default(STARTER)
-  subscriptionStatus            SubscriptionStatus   @default(NONE)
-  subscriptionCurrentPeriodEnd  DateTime?
+  // Expo push tokens - an array since the same account can be signed in on
+  // multiple devices; each token gets its own push message.
+  pushTokens String[] @default([])
+
+  stripeCustomerId               String?            @unique
+  subscriptionPlan               SubscriptionPlan   @default(STARTER)
+  subscriptionStatus             SubscriptionStatus @default(NONE)
+  subscriptionCurrentPeriodStart DateTime?
+  subscriptionCurrentPeriodEnd   DateTime?
+
+  // Never set from client input or any mass-assignable update path - only via the one-time admin
+  // bootstrap script (scripts/bootstrapAdmin.ts) or by an existing admin through the audited admin
+  // mutation endpoints. See middleware/requireAdmin.ts.
+  isAdmin Boolean @default(false)
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  instagramAccounts InstagramAccount[]
-  automations       Automation[]
-  templates         Template[]
-  messages          Message[]
-  sessions          Session[]
-  notifications     Notification[]
-  auditLogs         AuditLog[]
-  analyticsDaily    AnalyticsDaily[]
+  instagramAccounts     InstagramAccount[]
+  automations           Automation[]
+  templates             Template[]
+  messages              Message[]
+  sessions              Session[]
+  notifications         Notification[]
+  auditLogs             AuditLog[]
+  analyticsDaily        AnalyticsDaily[]
+  adminActionsPerformed AdminActionLog[]   @relation("AdminActionActor")
+  adminActionsReceived  AdminActionLog[]   @relation("AdminActionTarget")
 
   @@index([email])
 }
 
+// Every admin mutation (e.g. a manual plan override) writes one of these - actor, target, a
+// required human-readable reason, and the before/after state. Read-only admin endpoints don't
+// write here; only state-changing ones do. See middleware/requireAdmin.ts and
+// controllers/admin.controller.ts.
+model AdminActionLog {
+  id      String @id @default(cuid())
+  actorId String
+  actor   User   @relation("AdminActionActor", fields: [actorId], references: [id], onDelete: Cascade)
+
+  targetUserId String?
+  targetUser   User?   @relation("AdminActionTarget", fields: [targetUserId], references: [id], onDelete: SetNull)
+
+  action String
+  reason String
+  before Json?
+  after  Json?
+
+  createdAt DateTime @default(now())
+
+  @@index([actorId, createdAt])
+  @@index([targetUserId, createdAt])
+}
+
 model InstagramAccount {
-  id                    String                  @id @default(cuid())
-  userId                String
-  user                  User                    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  id     String @id @default(cuid())
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  instagramBusinessId   String                  @unique
-  facebookPageId        String
-  username              String
-  name                  String
-  profilePictureUrl     String?
-  followersCount        Int                     @default(0)
+  instagramBusinessId String  @unique
+  facebookPageId      String
+  username            String
+  name                String
+  profilePictureUrl   String?
+  followersCount      Int     @default(0)
 
-  accessTokenEncrypted  String
-  tokenExpiresAt        DateTime?
+  accessTokenEncrypted String
+  tokenExpiresAt       DateTime?
 
-  status                InstagramAccountStatus  @default(CONNECTED)
-  connectedAt           DateTime                @default(now())
-  lastSyncedAt          DateTime?
-  disconnectedAt        DateTime?
+  status         InstagramAccountStatus @default(CONNECTED)
+  connectedAt    DateTime               @default(now())
+  lastSyncedAt   DateTime?
+  disconnectedAt DateTime?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  automations Automation[]
-  messages    Message[]
+  automations   Automation[]
+  messages      Message[]
   conversations Conversation[]
+  leads         Lead[]
 
   @@index([userId])
 }
 
 model Conversation {
-  id                    String   @id @default(cuid())
-  instagramAccountId    String
-  instagramAccount      InstagramAccount @relation(fields: [instagramAccountId], references: [id], onDelete: Cascade)
+  id                 String           @id @default(cuid())
+  instagramAccountId String
+  instagramAccount   InstagramAccount @relation(fields: [instagramAccountId], references: [id], onDelete: Cascade)
 
-  participantIgUserId   String
-  participantUsername   String
+  participantIgUserId String
+  participantUsername String
 
-  lastMessageAt         DateTime
-  lastMessagePreview    String?
-  lastMessageDirection  MessageDirection?
+  lastMessageAt        DateTime
+  lastMessagePreview   String?
+  lastMessageDirection MessageDirection?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -171,13 +235,13 @@ model Conversation {
 }
 
 model DirectMessage {
-  id                   String   @id @default(cuid())
-  conversationId       String
-  conversation         Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  id             String       @id @default(cuid())
+  conversationId String
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
 
-  direction            MessageDirection
-  content              String
-  externalMessageId    String?  @unique
+  direction         MessageDirection
+  content           String
+  externalMessageId String?          @unique
 
   createdAt DateTime @default(now())
 
@@ -185,54 +249,149 @@ model DirectMessage {
 }
 
 model Automation {
-  id                   String   @id @default(cuid())
-  userId               String
-  user                 User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  instagramAccountId   String
-  instagramAccount     InstagramAccount @relation(fields: [instagramAccountId], references: [id], onDelete: Cascade)
+  id                 String           @id @default(cuid())
+  userId             String
+  user               User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  instagramAccountId String
+  instagramAccount   InstagramAccount @relation(fields: [instagramAccountId], references: [id], onDelete: Cascade)
 
-  name                 String
-  reelId               String
-  reelThumbnailUrl     String?
-  reelPermalink        String?
-  reelCaption          String?
+  name             String
+  // "reel" naming is historical - this field now holds any Instagram media id (Reel, carousel,
+  // or single post) once postType is anything other than REEL. See getMedia in
+  // instagramService.real.ts for how the three types are distinguished.
+  triggerType      TriggerType @default(COMMENT)
+  postType         PostType    @default(REEL)
+  reelId           String
+  reelThumbnailUrl String?
+  reelPermalink    String?
+  reelCaption      String?
 
-  triggerKeywords      String[]
-  matchType            MatchType @default(CONTAINS)
-  replyMessage         String
-  templateId           String?
-  template             Template? @relation(fields: [templateId], references: [id], onDelete: SetNull)
+  triggerKeywords String[]
+  matchType       MatchType @default(CONTAINS)
+  triggerOnAny    Boolean   @default(false)
+  aiCoverage      Boolean   @default(false)
+  reactWithHeart  Boolean   @default(false)
+  // Set when postType becomes NEXT: only media published after this moment counts.
+  nextPostSince   DateTime?
+  replyMessage    String
+  templateId      String?
+  template        Template? @relation(fields: [templateId], references: [id], onDelete: SetNull)
 
-  publicReplyEnabled   Boolean  @default(false)
-  publicReplyMessage   String?
+  publicReplyEnabled  Boolean  @default(false)
+  // A pool of variations instead of one fixed string - posting the exact same public comment
+  // every time a keyword matches reads as spam (and Instagram has been known to suppress
+  // visibly-repeated comments). One is picked at random per trigger in dmService.
+  publicReplyMessages String[] @default([])
 
-  dmOncePerUser        Boolean  @default(true)
+  // Instagram only allows looking up is_user_follow_business once the recipient has sent at
+  // least one inbound DM - a comment or our own private reply doesn't establish that consent
+  // window. So the CTA can never be gated at comment-time; followGateMessage goes out first,
+  // and the real check only runs once they message back (immediately) or after the 24h sweep
+  // (resolveStaleFollowGates) if sendCtaIfNeverFollows is on.
+  requireFollowBeforeCta Boolean @default(false)
+  // The opening message, for historical reasons named after the follow gate that first needed it.
+  followGateMessage      String?
+  openingEnabled         Boolean @default(false)
+  followAskMessage       String?
+  askEmail               Boolean @default(false)
+  emailPrompt            String?
+  askPhone               Boolean @default(false)
+  phonePrompt            String?
+  followUpEnabled        Boolean @default(false)
+  followUpMessage        String?
+  followUpDelayMinutes   Int     @default(60)
+  conversationEnabled    Boolean @default(false)
+  conversationNotes      String?
+  // A single web_url button on the follow-ask message, opening the creator's own Instagram
+  // profile - e.g. "Follow me". Tapping it doesn't send a reply (it's a link, not a quick
+  // reply), so the gate resolves on whatever message they send next, or the 24h sweep.
+  followButtonLabel      String?
+  // "Send the link anyway" (true, the default) vs "Only followers get the link" (false) - see
+  // the scheduled resolveStaleFollowGates sweep, which only force-resolves gates when true.
+  sendCtaIfNeverFollows  Boolean @default(true)
+
+  // When set, the opening DM (the direct CTA, or the opening ask if gated) is sent as an
+  // Instagram quick-reply button with this label instead of plain text - tapping it both
+  // satisfies the inbound-message requirement above and reads more like a real app flow
+  // ("Send me the link") than a wall of text.
+  openingButtonLabel String?
+  // Up to 3 { label, url } pairs shown as real clickable link buttons under the final CTA
+  // message, instead of (or alongside) a bare URL pasted into the text. See dmService.ts.
+  ctaLinkButtons     Json    @default("[]")
+  // When on, link buttons go out as /api/r/<token> redirects so taps can be counted (TrackedLink).
+  trackLinkClicks    Boolean @default(false)
+
+  dmOncePerUser         Boolean @default(true)
   ignoreCreatorComments Boolean @default(true)
-  isActive             Boolean  @default(true)
+  isActive              Boolean @default(true)
 
-  totalTriggers        Int      @default(0)
-  totalDMsSent         Int      @default(0)
+  totalTriggers   Int @default(0)
+  totalDMsSent    Int @default(0)
+  totalLinkClicks Int @default(0)
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  comments Comment[]
-  messages Message[]
+  comments         Comment[]
+  messages         Message[]
+  followGateStates FollowGateState[]
+  leads            Lead[]
 
   @@index([userId])
   @@index([instagramAccountId, reelId])
 }
 
+// Tracks an in-progress "please follow before I send the CTA" gate for one (account,
+// participant, automation) triple. Deleted once the gate resolves (they follow, or the
+// retry cap is hit and the CTA goes out anyway).
+model FollowGateState {
+  id                  String     @id @default(cuid())
+  instagramAccountId  String
+  participantIgUserId String
+  automationId        String
+  automation          Automation @relation(fields: [automationId], references: [id], onDelete: Cascade)
+
+  stage          FlowStage @default(OPENING)
+  asksSent       Int       @default(1)
+  // Unusable answers to the current email or phone question.
+  invalidAnswers Int       @default(0)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([instagramAccountId, participantIgUserId, automationId])
+}
+
+// Contact details people typed when an automation asked for them. One row per person per account.
+model Lead {
+  id                 String           @id @default(cuid())
+  instagramAccountId String
+  instagramAccount   InstagramAccount @relation(fields: [instagramAccountId], references: [id], onDelete: Cascade)
+  automationId       String?
+  automation         Automation?      @relation(fields: [automationId], references: [id], onDelete: SetNull)
+
+  participantIgUserId String
+  username            String
+  email               String?
+  phone               String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([instagramAccountId, participantIgUserId])
+  @@index([instagramAccountId, createdAt])
+}
+
 model Template {
-  id         String            @id @default(cuid())
-  userId     String
-  user       User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  id     String @id @default(cuid())
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   name       String
-  category   TemplateCategory  @default(CUSTOM)
+  category   TemplateCategory @default(CUSTOM)
   content    String
-  isFavorite Boolean           @default(false)
-  usageCount Int               @default(0)
+  isFavorite Boolean          @default(false)
+  usageCount Int              @default(0)
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -243,18 +402,18 @@ model Template {
 }
 
 model Comment {
-  id                    String   @id @default(cuid())
-  automationId          String
-  automation            Automation @relation(fields: [automationId], references: [id], onDelete: Cascade)
+  id           String     @id @default(cuid())
+  automationId String
+  automation   Automation @relation(fields: [automationId], references: [id], onDelete: Cascade)
 
-  instagramCommentId    String   @unique
-  commenterIgUserId     String
-  commenterUsername     String
-  text                  String
-  matchedKeyword        String?
-  isCreatorComment      Boolean  @default(false)
-  isDuplicate           Boolean  @default(false)
-  processedAt           DateTime?
+  instagramCommentId String    @unique
+  commenterIgUserId  String
+  commenterUsername  String
+  text               String
+  matchedKeyword     String?
+  isCreatorComment   Boolean   @default(false)
+  isDuplicate        Boolean   @default(false)
+  processedAt        DateTime?
 
   createdAt DateTime @default(now())
 
@@ -265,26 +424,31 @@ model Comment {
 }
 
 model Message {
-  id                   String   @id @default(cuid())
-  userId               String
-  user                 User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  automationId         String
-  automation           Automation @relation(fields: [automationId], references: [id], onDelete: Cascade)
-  commentId            String?
-  comment              Comment? @relation(fields: [commentId], references: [id], onDelete: SetNull)
-  instagramAccountId   String
-  instagramAccount     InstagramAccount @relation(fields: [instagramAccountId], references: [id], onDelete: Cascade)
+  id                 String           @id @default(cuid())
+  userId             String
+  user               User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  automationId       String
+  automation         Automation       @relation(fields: [automationId], references: [id], onDelete: Cascade)
+  commentId          String?
+  comment            Comment?         @relation(fields: [commentId], references: [id], onDelete: SetNull)
+  instagramAccountId String
+  instagramAccount   InstagramAccount @relation(fields: [instagramAccountId], references: [id], onDelete: Cascade)
 
-  recipientIgUserId    String
-  recipientUsername    String
-  content              String
-  status               MessageStatus @default(PENDING)
-  errorMessage         String?
-  retryCount           Int      @default(0)
-  nextRetryAt          DateTime?
+  recipientIgUserId String
+  recipientUsername String
+  content           String
+  status            MessageStatus @default(PENDING)
+  errorMessage      String?
+  retryCount        Int           @default(0)
+  nextRetryAt       DateTime?
 
   sentAt      DateTime?
   deliveredAt DateTime?
+
+  // When to check whether the link was tapped, and send the reminder if not. Null once handled.
+  followUpDueAt DateTime?
+
+  trackedLinks TrackedLink[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -292,18 +456,37 @@ model Message {
   @@index([userId, status])
   @@index([automationId])
   @@index([recipientIgUserId])
+  @@index([followUpDueAt])
+}
+
+// One row per link button per DM, so clicks can be tied back to the person who got the message.
+// The id is an unguessable random token because it is the public part of the redirect URL.
+model TrackedLink {
+  id             String    @id
+  messageId      String
+  message        Message   @relation(fields: [messageId], references: [id], onDelete: Cascade)
+  position       Int
+  label          String
+  url            String
+  clicks         Int       @default(0)
+  firstClickedAt DateTime?
+  lastClickedAt  DateTime?
+
+  createdAt DateTime @default(now())
+
+  @@unique([messageId, position])
 }
 
 model AnalyticsDaily {
-  id                String   @id @default(cuid())
-  userId            String
-  user              User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  date              DateTime @db.Date
+  id     String   @id @default(cuid())
+  userId String
+  user   User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  date   DateTime @db.Date
 
-  commentsDetected  Int      @default(0)
-  dmsSent           Int      @default(0)
-  dmsFailed         Int      @default(0)
-  uniqueUsersReached Int     @default(0)
+  commentsDetected   Int @default(0)
+  dmsSent            Int @default(0)
+  dmsFailed          Int @default(0)
+  uniqueUsersReached Int @default(0)
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -313,15 +496,15 @@ model AnalyticsDaily {
 }
 
 model Notification {
-  id        String           @id @default(cuid())
-  userId    String
-  user      User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  id     String @id @default(cuid())
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  type      NotificationType
-  title     String
-  message   String
-  isRead    Boolean          @default(false)
-  metadata  Json?
+  type     NotificationType
+  title    String
+  message  String
+  isRead   Boolean          @default(false)
+  metadata Json?
 
   createdAt DateTime @default(now())
 
@@ -344,15 +527,15 @@ model WebhookLog {
 }
 
 model Session {
-  id                String    @id @default(cuid())
-  userId            String
-  user              User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  id     String @id @default(cuid())
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  refreshTokenHash  String    @unique
-  userAgent         String?
-  ip                String?
-  expiresAt         DateTime
-  revokedAt         DateTime?
+  refreshTokenHash String    @unique
+  userAgent        String?
+  ip               String?
+  expiresAt        DateTime
+  revokedAt        DateTime?
 
   createdAt DateTime @default(now())
 
@@ -360,13 +543,13 @@ model Session {
 }
 
 model AuditLog {
-  id        String   @id @default(cuid())
-  userId    String
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  id     String @id @default(cuid())
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  action    String
-  metadata  Json?
-  ip        String?
+  action   String
+  metadata Json?
+  ip       String?
 
   createdAt DateTime @default(now())
 

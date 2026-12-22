@@ -4,7 +4,7 @@
   "private": true,
   "main": "lib/index.js",
   "engines": {
-    "node": "20"
+    "node": "24"
   },
   "scripts": {
     "gcp-build": "node node_modules/prisma/build/index.js generate",
@@ -18,11 +18,13 @@
     "prisma:migrate": "prisma migrate dev",
     "prisma:deploy": "prisma migrate deploy",
     "prisma:seed": "tsx prisma/seed.ts",
-    "prisma:studio": "prisma studio"
+    "prisma:studio": "prisma studio",
+    "admin:bootstrap": "tsx scripts/bootstrapAdmin.ts"
   },
   "dependencies": {
     "@instaauto/shared": "file:instaauto-shared-1.0.0.tgz",
     "@prisma/client": "^5.22.0",
+    "apple-signin-auth": "^2.1.0",
     "axios": "^1.7.9",
     "bcryptjs": "^2.4.3",
     "cookie-parser": "^1.4.7",

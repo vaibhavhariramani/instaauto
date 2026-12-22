@@ -6,6 +6,12 @@ on:
   pull_request:
     branches: [main]
 
+# Least-privilege default for every job in this workflow - only the GITHUB_TOKEN scope each job
+# actually needs. Neither job here needs to write to the repo, comment on PRs, or touch packages,
+# so read-only contents access is sufficient for both.
+permissions:
+  contents: read
+
 jobs:
   lint-typecheck-test-build:
     runs-on: ubuntu-latest
@@ -34,11 +40,11 @@ jobs:
           --health-retries 10
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
-          node-version: '20'
+          node-version: '24'
           cache: 'npm'
 
       # apps/functions depends on @instaauto/shared via a packed tarball (Firebase Functions
@@ -75,12 +81,17 @@ jobs:
     needs: lint-typecheck-test-build
     if: github.ref == 'refs/heads/main' && github.event_name == 'push'
     runs-on: ubuntu-latest
+    # Ties this job to a GitHub Environment named "production" - on its own this is a no-op, but
+    # once the environment exists (Settings -> Environments -> New environment -> "production")
+    # with required reviewers configured, every run of this job pauses for manual approval before
+    # the production secrets below become available to it. See the CI/CD hardening checklist.
+    environment: production
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
-          node-version: '20'
+          node-version: '24'
           cache: 'npm'
 
       - name: Bootstrap @instaauto/shared tarball
@@ -101,11 +112,22 @@ jobs:
       - name: Write production env files
         run: |
           printf '%s\n' "$FUNCTIONS_ENV" > apps/functions/.env.instaautomation-1da00
+          # The installed iOS app verifies Google sign-in against this audience (an OAuth client ID,
+          # not a secret). It can't be rebuilt on demand, so a missing value must fail the deploy
+          # loudly rather than silently break mobile sign-in.
+          if [ -n "$GOOGLE_MOBILE_CLIENT_ID" ]; then
+            printf 'GOOGLE_MOBILE_CLIENT_ID=%s\n' "$GOOGLE_MOBILE_CLIENT_ID" >> apps/functions/.env.instaautomation-1da00
+          fi
+          if ! grep -q '^GOOGLE_MOBILE_CLIENT_ID=.' apps/functions/.env.instaautomation-1da00; then
+            echo "::error::GOOGLE_MOBILE_CLIENT_ID is not set (repo variable or FUNCTIONS_ENV_PRODUCTION) - deploying would break Google sign-in for the installed mobile app."
+            exit 1
+          fi
           cp apps/functions/.env.instaautomation-1da00 apps/functions/.env
           printf '%s\n' "$WEB_ENV" > apps/web/.env
         env:
           FUNCTIONS_ENV: ${{ secrets.FUNCTIONS_ENV_PRODUCTION }}
           WEB_ENV: ${{ secrets.WEB_ENV_PRODUCTION }}
+          GOOGLE_MOBILE_CLIENT_ID: ${{ vars.GOOGLE_MOBILE_CLIENT_ID }}
 
       - name: Apply database migrations
         # Values (e.g. DATABASE_URL) can contain unescaped shell metacharacters like `&`, so
@@ -126,8 +148,13 @@ jobs:
         env:
           FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
 
+      # Scoped to explicit function names rather than a blanket `functions`, so a stray function
+      # that exists in the cloud but not in this source can never abort (non-interactive mode can't
+      # confirm deletions) or be silently deleted by a deploy. Keep this list in sync with the
+      # `export const ...` names in apps/functions/src/index.ts - add a new one here when you add
+      # one there.
       - name: Deploy to Firebase (Hosting + Functions)
-        run: npx firebase-tools deploy --only hosting,functions --project instaautomation-1da00 --non-interactive
+        run: npx firebase-tools deploy --only hosting,functions:api,functions:refreshExpiringTokens,functions:retryFailedMessages,functions:resolveStaleFollowGates --project instaautomation-1da00 --non-interactive
         env:
           GOOGLE_APPLICATION_CREDENTIALS: ${{ runner.temp }}/gcp-key.json
 

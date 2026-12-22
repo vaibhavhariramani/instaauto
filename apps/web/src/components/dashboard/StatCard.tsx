@@ -7,18 +7,24 @@ interface StatCardProps {
   label: string;
   value: string;
   icon: LucideIcon;
-  accent?: 'violet' | 'emerald' | 'amber' | 'blue';
+  accent?: 'primary' | 'emerald' | 'amber' | 'blue';
   delay?: number;
 }
 
 const ACCENTS: Record<NonNullable<StatCardProps['accent']>, string> = {
-  violet: 'from-violet-600 to-fuchsia-500',
+  primary: 'from-primary to-orange-400',
   emerald: 'from-emerald-500 to-teal-500',
   amber: 'from-amber-500 to-orange-500',
-  blue: 'from-blue-500 to-indigo-500',
+  blue: 'from-sky-500 to-blue-500',
 };
 
-export function StatCard({ label, value, icon: Icon, accent = 'violet', delay = 0 }: StatCardProps) {
+export function StatCard({
+  label,
+  value,
+  icon: Icon,
+  accent = 'primary',
+  delay = 0,
+}: StatCardProps) {
   return (
     <motion.div
       initial={{ opacity: 0, y: 12 }}
