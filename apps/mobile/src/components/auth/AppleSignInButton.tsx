@@ -4,9 +4,11 @@ import * as AppleAuthentication from 'expo-apple-authentication';
 
 import { useAppleLogin } from '@/api/auth';
 import { extractErrorMessage } from '@/api/client';
+import { useColorScheme } from '@/hooks/use-color-scheme';
 
 export function AppleSignInButton({ onSuccess }: { onSuccess?: () => void }) {
   const appleLogin = useAppleLogin();
+  const colorScheme = useColorScheme();
   const [available, setAvailable] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -44,7 +46,13 @@ export function AppleSignInButton({ onSuccess }: { onSuccess?: () => void }) {
     <View className="gap-2">
       <AppleAuthentication.AppleAuthenticationButton
         buttonType={AppleAuthentication.AppleAuthenticationButtonType.CONTINUE}
-        buttonStyle={AppleAuthentication.AppleAuthenticationButtonStyle.BLACK}
+        // The native button can't change style once created, so remount it on a theme change.
+        key={colorScheme}
+        buttonStyle={
+          colorScheme === 'dark'
+            ? AppleAuthentication.AppleAuthenticationButtonStyle.WHITE
+            : AppleAuthentication.AppleAuthenticationButtonStyle.BLACK
+        }
         cornerRadius={12}
         style={{ height: 50, width: '100%' }}
         onPress={onPress}
