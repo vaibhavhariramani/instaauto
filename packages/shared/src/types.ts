@@ -4,6 +4,7 @@ import type {
   MessageDirection,
   MessageStatus,
   NotificationType,
+  PostType,
   SubscriptionPlan,
   SubscriptionStatus,
   TemplateCategory,
@@ -66,6 +67,18 @@ export interface ReelDto {
   timestamp: string;
 }
 
+/** Carousel/single-image feed posts, fetched separately from Reels for post automations. */
+export interface PostMediaDto {
+  id: string;
+  postType: Extract<PostType, 'CAROUSEL' | 'POST'>;
+  thumbnailUrl: string;
+  permalink: string;
+  caption: string;
+  commentsCount: number;
+  likeCount: number;
+  timestamp: string;
+}
+
 export interface RecentCommentDto {
   id: string;
   text: string;
@@ -80,6 +93,7 @@ export interface AutomationDto {
   id: string;
   name: string;
   instagramAccountId: string;
+  postType: PostType;
   reelId: string;
   reelThumbnailUrl: string | null;
   reelPermalink: string | null;
@@ -96,11 +110,14 @@ export interface AutomationDto {
   sendCtaIfNeverFollows: boolean;
   openingButtonLabel: string | null;
   ctaLinkButtons: { label: string; url: string }[];
+  trackLinkClicks: boolean;
   dmOncePerUser: boolean;
   ignoreCreatorComments: boolean;
   isActive: boolean;
   totalTriggers: number;
   totalDMsSent: number;
+  /** Taps on tracked link buttons - only counted while trackLinkClicks is on. */
+  totalLinkClicks: number;
   createdAt: string;
   updatedAt: string;
 }

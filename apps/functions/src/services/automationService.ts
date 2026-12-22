@@ -1,4 +1,4 @@
-import type { AutomationInput, UpdateAutomationInput } from '@instaauto/shared';
+import { ANY_MEDIA_ID, type AutomationInput, type UpdateAutomationInput } from '@instaauto/shared';
 import {
   InstagramAccountStatus,
   NotificationType,
@@ -58,9 +58,10 @@ async function refreshStaleThumbnails(automations: Automation[]): Promise<Automa
     accounts.map(async (account) => {
       try {
         const token = decryptAccountToken(account);
-        const reels = await instagramService.getReels(account.instagramBusinessId, token);
-        for (const reel of reels) {
-          if (reel.thumbnailUrl) thumbnailByReelId.set(reel.id, reel.thumbnailUrl);
+        // One call covers Reel and post automations alike - getMedia returns every media type.
+        const media = await instagramService.getMedia(account.instagramBusinessId, token);
+        for (const item of media) {
+          if (item.thumbnailUrl) thumbnailByReelId.set(item.id, item.thumbnailUrl);
         }
       } catch (err) {
         logger.warn(
@@ -94,11 +95,34 @@ export async function getAutomation(userId: string, id: string) {
   return automation;
 }
 
-export async function createAutomation(userId: string, input: AutomationInput) {
+/** Account-wide automations have no single post, so any leftover selection is cleared. */
+function normalizeTarget<T extends UpdateAutomationInput>(input: T): T {
+  if (input.postType !== 'ANY') return input;
+  return {
+    ...input,
+    reelId: ANY_MEDIA_ID,
+    reelThumbnailUrl: null,
+    reelPermalink: null,
+    reelCaption: null,
+  };
+}
+
+async function assertOwnsAccount(userId: string, instagramAccountId: string): Promise<void> {
   const account = await prisma.instagramAccount.findFirst({
-    where: { id: input.instagramAccountId, userId, status: InstagramAccountStatus.CONNECTED },
+    where: { id: instagramAccountId, userId, status: InstagramAccountStatus.CONNECTED },
   });
   if (!account) throw ApiError.badRequest('Select a connected Instagram account');
+}
+
+async function assertOwnsTemplate(userId: string, templateId: string): Promise<void> {
+  const template = await prisma.template.findFirst({ where: { id: templateId, userId } });
+  if (!template) throw ApiError.badRequest('Template not found');
+}
+
+export async function createAutomation(userId: string, rawInput: AutomationInput) {
+  const input = normalizeTarget(rawInput);
+  await assertOwnsAccount(userId, input.instagramAccountId);
+  if (input.templateId) await assertOwnsTemplate(userId, input.templateId);
   // Only paused/inactive automations are exempt - they don't consume the "active automations" quota.
   if (input.isActive) await assertCanCreateAutomation(userId);
 
@@ -107,6 +131,7 @@ export async function createAutomation(userId: string, input: AutomationInput) {
       userId,
       instagramAccountId: input.instagramAccountId,
       name: input.name,
+      postType: input.postType,
       reelId: input.reelId,
       reelThumbnailUrl: input.reelThumbnailUrl,
       reelPermalink: input.reelPermalink,
@@ -123,6 +148,7 @@ export async function createAutomation(userId: string, input: AutomationInput) {
       sendCtaIfNeverFollows: input.sendCtaIfNeverFollows,
       openingButtonLabel: input.openingButtonLabel || null,
       ctaLinkButtons: input.ctaLinkButtons,
+      trackLinkClicks: input.trackLinkClicks,
       dmOncePerUser: input.dmOncePerUser,
       ignoreCreatorComments: input.ignoreCreatorComments,
       isActive: input.isActive,
@@ -152,12 +178,20 @@ export async function createAutomation(userId: string, input: AutomationInput) {
 
 export async function updateAutomation(userId: string, id: string, input: UpdateAutomationInput) {
   const existing = await getAutomation(userId, id);
+  // Both ids come straight from the request body. Without these checks, pointing an automation at
+  // someone else's account would send DMs from it with their token.
+  if (input.instagramAccountId && input.instagramAccountId !== existing.instagramAccountId) {
+    await assertOwnsAccount(userId, input.instagramAccountId);
+  }
+  if (input.templateId && input.templateId !== existing.templateId) {
+    await assertOwnsTemplate(userId, input.templateId);
+  }
   // Reactivating a paused automation consumes quota the same as creating a new one - toggling
   // isActive true->true or leaving it unset isn't a reactivation, so only check on the transition.
   if (input.isActive && !existing.isActive) await assertCanCreateAutomation(userId);
   const automation = await prisma.automation.update({
     where: { id },
-    data: input as Prisma.AutomationUpdateInput,
+    data: normalizeTarget(input) as Prisma.AutomationUpdateInput,
   });
   return automation;
 }
@@ -165,4 +199,24 @@ export async function updateAutomation(userId: string, id: string, input: Update
 export async function deleteAutomation(userId: string, id: string): Promise<void> {
   await getAutomation(userId, id);
   await prisma.automation.delete({ where: { id } });
+}
+
+/** Copies are created paused, so they never use up plan quota or fire before being edited. */
+export async function duplicateAutomation(userId: string, id: string) {
+  const original = await getAutomation(userId, id);
+  return prisma.automation.create({
+    data: {
+      ...original,
+      // undefined lets Prisma fill in fresh values.
+      id: undefined,
+      createdAt: undefined,
+      updatedAt: undefined,
+      ctaLinkButtons: original.ctaLinkButtons as Prisma.InputJsonValue,
+      name: `${original.name.slice(0, 113)} (Copy)`,
+      isActive: false,
+      totalTriggers: 0,
+      totalDMsSent: 0,
+      totalLinkClicks: 0,
+    },
+  });
 }

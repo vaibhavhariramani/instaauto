@@ -101,7 +101,7 @@ export function DmFlowPreview({
                 {preCheckMessage.trim() ||
                   'Thanks for stopping by! Tap below and I’ll send you access shortly ✨'}
               </Bubble>
-              <PreviewButton kind="quick" label="Send me the link" />
+              <PreviewButton kind="quick" label={plainButtonLabel.trim() || 'Send me the link'} />
             </Stage>
             <ArrowDown className="mx-auto h-4 w-4 text-muted-foreground" />
             <Stage step={2} title="If they don’t follow you yet">
@@ -114,7 +114,7 @@ export function DmFlowPreview({
               <PreviewButton kind="quick" label="I'm following ✅" />
               <p className="mt-1.5 text-[11px] text-muted-foreground">
                 {sendCtaIfNeverFollows
-                  ? 'Sent again as a reminder; after 24 hours the link is sent anyway.'
+                  ? 'Sent again as a reminder; after about a day the link is sent anyway.'
                   : 'Reminded until they follow — only followers get the link.'}
               </p>
             </Stage>

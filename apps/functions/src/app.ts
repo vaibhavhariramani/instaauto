@@ -19,6 +19,7 @@ import { analyticsRouter } from './routes/analytics.routes';
 import { notificationsRouter } from './routes/notifications.routes';
 import { billingRouter } from './routes/billing.routes';
 import { adminRouter } from './routes/admin.routes';
+import { linksRouter } from './routes/links.routes';
 import { devRouter } from './routes/dev.routes';
 
 export function createApp() {
@@ -40,6 +41,8 @@ export function createApp() {
 
   app.use(express.json({ limit: '1mb' }));
   app.use(cookieParser());
+  // Public and hit by Instagram's in-app browser, so it's mounted ahead of the per-IP API limiter.
+  app.use('/api/r', linksRouter);
   app.use('/api', apiRateLimiter);
 
   app.get('/health', (_req, res) => res.json({ status: 'ok', time: new Date().toISOString() }));

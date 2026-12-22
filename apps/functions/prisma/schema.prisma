@@ -19,6 +19,17 @@ enum Theme {
   SYSTEM
 }
 
+// CAROUSEL and POST both come from Instagram's regular feed (media_product_type 'FEED'),
+// distinguished by media_type (CAROUSEL_ALBUM vs IMAGE/VIDEO) - REEL is media_product_type
+// 'REELS'. See instagramService.real.ts getMedia for the Graph API mapping.
+// ANY watches every post and Reel on the account (reelId is then the literal 'ANY').
+enum PostType {
+  REEL
+  CAROUSEL
+  POST
+  ANY
+}
+
 enum SubscriptionPlan {
   STARTER
   PRO
@@ -228,6 +239,10 @@ model Automation {
   instagramAccount     InstagramAccount @relation(fields: [instagramAccountId], references: [id], onDelete: Cascade)
 
   name                 String
+  // "reel" naming is historical - this field now holds any Instagram media id (Reel, carousel,
+  // or single post) once postType is anything other than REEL. See getMedia in
+  // instagramService.real.ts for how the three types are distinguished.
+  postType             PostType @default(REEL)
   reelId               String
   reelThumbnailUrl     String?
   reelPermalink        String?
@@ -268,6 +283,8 @@ model Automation {
   // Up to 3 { label, url } pairs shown as real clickable link buttons under the final CTA
   // message, instead of (or alongside) a bare URL pasted into the text. See dmService.ts.
   ctaLinkButtons       Json     @default("[]")
+  // When on, link buttons go out as /api/r/<token> redirects so taps can be counted (TrackedLink).
+  trackLinkClicks      Boolean  @default(false)
 
   dmOncePerUser        Boolean  @default(true)
   ignoreCreatorComments Boolean @default(true)
@@ -275,6 +292,7 @@ model Automation {
 
   totalTriggers        Int      @default(0)
   totalDMsSent         Int      @default(0)
+  totalLinkClicks      Int      @default(0)
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -368,12 +386,32 @@ model Message {
   sentAt      DateTime?
   deliveredAt DateTime?
 
+  trackedLinks TrackedLink[]
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
   @@index([userId, status])
   @@index([automationId])
   @@index([recipientIgUserId])
+}
+
+// One row per link button per DM, so clicks can be tied back to the person who got the message.
+// The id is an unguessable random token because it is the public part of the redirect URL.
+model TrackedLink {
+  id             String    @id
+  messageId      String
+  message        Message   @relation(fields: [messageId], references: [id], onDelete: Cascade)
+  position       Int
+  label          String
+  url            String
+  clicks         Int       @default(0)
+  firstClickedAt DateTime?
+  lastClickedAt  DateTime?
+
+  createdAt DateTime @default(now())
+
+  @@unique([messageId, position])
 }
 
 model AnalyticsDaily {

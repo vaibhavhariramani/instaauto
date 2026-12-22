@@ -12,6 +12,8 @@ interface MetaCommentChange {
   field: string;
   value: {
     id: string;
+    // Set when the comment is a reply to another comment.
+    parent_id?: string;
     text?: string;
     from?: { id: string; username?: string };
     media?: { id: string; media_product_type?: string };
@@ -102,6 +104,7 @@ export async function handleIncomingWebhook(
           commenterIgUserId: value.from.id,
           commenterUsername: value.from.username ?? 'unknown',
           text: value.text ?? '',
+          isReply: Boolean(value.parent_id),
         });
       }
 

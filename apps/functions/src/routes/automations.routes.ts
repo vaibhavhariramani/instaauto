@@ -10,10 +10,15 @@ automationsRouter.use(requireAuth);
 
 automationsRouter.get('/', asyncHandler(automationsController.list));
 automationsRouter.get('/:id', asyncHandler(automationsController.getOne));
-automationsRouter.post('/', validateRequest({ body: automationSchema }), asyncHandler(automationsController.create));
+automationsRouter.post(
+  '/',
+  validateRequest({ body: automationSchema }),
+  asyncHandler(automationsController.create),
+);
 automationsRouter.put(
   '/:id',
   validateRequest({ body: updateAutomationSchema }),
   asyncHandler(automationsController.update),
 );
+automationsRouter.post('/:id/duplicate', asyncHandler(automationsController.duplicate));
 automationsRouter.delete('/:id', asyncHandler(automationsController.remove));

@@ -119,7 +119,9 @@ export const MAX_PAGE_SIZE = 100;
 export const ACCESS_TOKEN_TTL = '15m';
 export const REFRESH_TOKEN_TTL_DAYS = 7;
 
-export const META_GRAPH_API_VERSION = 'v21.0';
+// Meta retires each version about two years after release (v21.0 stops on 2027-01-21, v25.0 on
+// 2028-07-29): https://developers.facebook.com/docs/graph-api/changelog/versions
+export const META_GRAPH_API_VERSION = 'v25.0';
 export const META_GRAPH_BASE_URL = `https://graph.facebook.com/${META_GRAPH_API_VERSION}`;
 
 // Instagram API with Instagram Login (direct business login, no linked Facebook Page).
@@ -127,6 +129,13 @@ export const IG_OAUTH_AUTHORIZE_URL = 'https://www.instagram.com/oauth/authorize
 export const IG_OAUTH_TOKEN_URL = 'https://api.instagram.com/oauth/access_token';
 export const IG_GRAPH_BASE_URL = `https://graph.instagram.com/${META_GRAPH_API_VERSION}`;
 export const IG_GRAPH_OAUTH_BASE_URL = 'https://graph.instagram.com';
+
+// Stored as Automation.reelId when postType is ANY - never a real Instagram media id.
+export const ANY_MEDIA_ID = 'ANY';
+
+// Instagram's own limits - see dmText.ts.
+export const DM_TEXT_MAX_BYTES = 1000;
+export const DM_BUTTON_TEXT_MAX_CHARS = 640;
 
 export const MAX_DM_RETRY_ATTEMPTS = 5;
 export const RETRY_BACKOFF_BASE_MINUTES = 2;

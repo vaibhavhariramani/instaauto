@@ -2,7 +2,16 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { toast } from 'sonner';
-import { FlaskConical, MessageSquare, Pencil, Send, Trash2 } from 'lucide-react';
+import {
+  Copy,
+  FlaskConical,
+  Layers,
+  MessageSquare,
+  MousePointerClick,
+  Pencil,
+  Send,
+  Trash2,
+} from 'lucide-react';
 import type { AutomationDto } from '@instaauto/shared';
 import { Card, CardContent, CardFooter, CardHeader } from '@/components/ui/card';
 import { Switch } from '@/components/ui/switch';
@@ -10,12 +19,22 @@ import { Button } from '@/components/ui/button';
 import { KeywordChips } from './KeywordChips';
 import { SimulateCommentDialog } from './SimulateCommentDialog';
 import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
-import { useDeleteAutomation, useUpdateAutomation } from '@/api/automations';
+import {
+  useDeleteAutomation,
+  useDuplicateAutomation,
+  useUpdateAutomation,
+} from '@/api/automations';
 import { extractErrorMessage } from '@/api/client';
 import { ROUTES } from '@/constants/routes';
 import { config } from '@/constants/config';
 
-export function AutomationCard({ automation, index }: { automation: AutomationDto; index: number }) {
+export function AutomationCard({
+  automation,
+  index,
+}: {
+  automation: AutomationDto;
+  index: number;
+}) {
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [simulateOpen, setSimulateOpen] = useState(false);
   const updateAutomation = useUpdateAutomation(automation.id);
@@ -24,6 +43,16 @@ export function AutomationCard({ automation, index }: { automation: AutomationDt
   const handleToggle = async (checked: boolean) => {
     try {
       await updateAutomation.mutateAsync({ isActive: checked });
+    } catch (err) {
+      toast.error(extractErrorMessage(err));
+    }
+  };
+
+  const duplicateAutomation = useDuplicateAutomation();
+  const handleDuplicate = async () => {
+    try {
+      await duplicateAutomation.mutateAsync(automation.id);
+      toast.success('Copy created. It stays paused until you turn it on.');
     } catch (err) {
       toast.error(extractErrorMessage(err));
     }
@@ -41,19 +70,34 @@ export function AutomationCard({ automation, index }: { automation: AutomationDt
   };
 
   return (
-    <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3, delay: index * 0.04 }}>
+    <motion.div
+      initial={{ opacity: 0, y: 12 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.3, delay: index * 0.04 }}
+    >
       <Card className="overflow-hidden transition-shadow hover:shadow-md">
         <div className="flex gap-4 p-4">
           <div className="h-20 w-14 shrink-0 overflow-hidden rounded-lg bg-muted">
+            {automation.postType === 'ANY' && (
+              <div className="flex h-full w-full items-center justify-center text-muted-foreground">
+                <Layers className="h-5 w-5" />
+              </div>
+            )}
             {automation.reelThumbnailUrl && (
-              <img src={automation.reelThumbnailUrl} alt="" className="h-full w-full object-cover" />
+              <img
+                src={automation.reelThumbnailUrl}
+                alt=""
+                className="h-full w-full object-cover"
+              />
             )}
           </div>
           <CardHeader className="flex-1 p-0">
             <div className="flex items-start justify-between gap-2">
               <div className="min-w-0">
                 <h3 className="truncate font-semibold">{automation.name}</h3>
-                <p className="mt-0.5 line-clamp-1 text-xs text-muted-foreground">{automation.reelCaption}</p>
+                <p className="mt-0.5 line-clamp-1 text-xs text-muted-foreground">
+                  {automation.postType === 'ANY' ? 'All posts and Reels' : automation.reelCaption}
+                </p>
               </div>
               <Switch checked={automation.isActive} onCheckedChange={handleToggle} />
             </div>
@@ -61,13 +105,18 @@ export function AutomationCard({ automation, index }: { automation: AutomationDt
           </CardHeader>
         </div>
 
-        <CardContent className="flex items-center gap-6 border-t border-border py-3 text-sm">
+        <CardContent className="flex items-center gap-4 whitespace-nowrap border-t border-border py-3 text-sm">
           <span className="flex items-center gap-1.5 text-muted-foreground">
             <MessageSquare className="h-3.5 w-3.5" /> {automation.totalTriggers} triggers
           </span>
           <span className="flex items-center gap-1.5 text-muted-foreground">
             <Send className="h-3.5 w-3.5" /> {automation.totalDMsSent} sent
           </span>
+          {(automation.trackLinkClicks || automation.totalLinkClicks > 0) && (
+            <span className="flex items-center gap-1.5 text-muted-foreground">
+              <MousePointerClick className="h-3.5 w-3.5" /> {automation.totalLinkClicks} clicks
+            </span>
+          )}
         </CardContent>
 
         <CardFooter className="flex items-center justify-between gap-2 border-t border-border py-3">
@@ -77,13 +126,29 @@ export function AutomationCard({ automation, index }: { automation: AutomationDt
                 <Pencil className="h-3.5 w-3.5" /> Edit
               </Link>
             </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              aria-label="Duplicate automation"
+              title="Duplicate"
+              onClick={handleDuplicate}
+              loading={duplicateAutomation.isPending}
+            >
+              {!duplicateAutomation.isPending && <Copy className="h-3.5 w-3.5" />}
+            </Button>
             {config.mockMode && (
               <Button variant="outline" size="sm" onClick={() => setSimulateOpen(true)}>
                 <FlaskConical className="h-3.5 w-3.5" /> Simulate
               </Button>
             )}
           </div>
-          <Button variant="ghost" size="sm" className="text-destructive hover:text-destructive" onClick={() => setDeleteOpen(true)}>
+          <Button
+            variant="ghost"
+            size="sm"
+            className="text-destructive hover:text-destructive"
+            aria-label="Delete automation"
+            onClick={() => setDeleteOpen(true)}
+          >
             <Trash2 className="h-3.5 w-3.5" />
           </Button>
         </CardFooter>

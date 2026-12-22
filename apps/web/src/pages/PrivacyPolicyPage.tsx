@@ -2,7 +2,7 @@ export default function PrivacyPolicyPage() {
   return (
     <div className="mx-auto max-w-3xl px-6 py-16">
       <h1 className="text-3xl font-semibold tracking-tight">Privacy Policy</h1>
-      <p className="mt-2 text-sm text-muted-foreground">Last updated: July 16, 2026</p>
+      <p className="mt-2 text-sm text-muted-foreground">Last updated: December 22, 2026</p>
 
       <div className="mt-10 space-y-8 text-sm leading-relaxed text-muted-foreground">
         <section>
@@ -35,7 +35,8 @@ export default function PrivacyPolicyPage() {
             <li>
               <strong className="text-foreground">Comment and message data</strong> needed to run
               your automations: the text of comments on your Reels, the commenter&apos;s Instagram
-              username and user ID, and the content of automated replies we send on your behalf.
+              username and user ID, the content of automated replies we send on your behalf, and, if
+              you turn on link click counting, how often and when the links in them are opened.
             </li>
             <li>
               <strong className="text-foreground">Usage and billing data</strong>: automation
@@ -63,9 +64,9 @@ export default function PrivacyPolicyPage() {
           <h2 className="text-lg font-semibold text-foreground">4. How we share information</h2>
           <p className="mt-2">
             We share data only with the service providers required to run the product: Meta
-            (Instagram Graph API, to send the replies you configure), our database host, and
-            Stripe (for billing, only if you subscribe to a paid plan). We do not share your data
-            with any other third party.
+            (Instagram Graph API, to send the replies you configure), our database host, and Stripe
+            (for billing, only if you subscribe to a paid plan). We do not share your data with any
+            other third party.
           </p>
         </section>
 
@@ -86,9 +87,9 @@ export default function PrivacyPolicyPage() {
           <h2 className="text-lg font-semibold text-foreground">6. Your rights</h2>
           <p className="mt-2">
             You can access, correct, export, or delete your data at any time from your account
-            settings, or by contacting us at the email below. You can revoke InstaAuto&apos;s
-            access to your Instagram account at any time from Instagram&apos;s own Settings →
-            Apps and Websites page.
+            settings, or by contacting us at the email below. You can revoke InstaAuto&apos;s access
+            to your Instagram account at any time from Instagram&apos;s own Settings → Apps and
+            Websites page.
           </p>
         </section>
 

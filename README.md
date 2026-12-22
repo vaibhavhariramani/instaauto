@@ -64,6 +64,19 @@ ships with an **`INSTAGRAM_MOCK_MODE`** (on by default) that fabricates a connec
 lets you fire synthetic comments through the *real* automation/matching/DM pipeline from the UI
 (Automations → **Simulate comment**). Flip it off once you have real Meta credentials.
 
+## Automation features
+
+- **Where it runs**: one Reel, one photo or carousel, or everything on the account including future
+  posts. Instagram allows a single private reply per comment, so when several automations match, the
+  one set up for that exact post answers.
+- **Follow gate**: asks people to follow first, rechecks when they tap, then sends the link.
+- **Link click counts**: link buttons can go out as `/api/r/<token>` redirects so taps show up on
+  the automation and in the CSV export.
+- **CSV export** of the automation log (Business plan) and one-click **duplicate** of an automation.
+
+Meta retires Graph API versions after about two years. The version in use is
+`META_GRAPH_API_VERSION` in `packages/shared/src/constants.ts`; v25.0 works until 29 July 2028.
+
 ---
 
 ## Local development
@@ -135,7 +148,8 @@ a comment flow through matching → dedupe → DM send → Messages inbox → no
    `instagram_business_manage_messages`.
 3. Submit for **App Review** for the above permissions (required for anything beyond your own
    test accounts).
-4. Set a webhook subscription (`comments` field) pointing at
+4. Set a webhook subscription (`comments`, `messages` and `messaging_postbacks` fields; the last one
+   delivers button taps, which the follow gate depends on) pointing at
    `https://<your-domain>/api/webhooks/instagram`, with a `META_VERIFY_TOKEN` of your choosing.
 5. Set in `apps/functions/.env`:
    ```
@@ -220,7 +234,7 @@ for local dev works fine, or create a separate production database. Run
 | `npm run build`            | Build shared package, frontend, and API       |
 | `npm run lint`              | ESLint across both apps                        |
 | `npm run typecheck`         | Strict TypeScript project builds               |
-| `npm run test`              | Vitest unit tests for both apps                |
+| `npm run test`              | Vitest for both apps (pipeline tests need a local Postgres, and skip otherwise) |
 | `npm run prisma:migrate`    | Create/apply a dev migration                   |
 | `npm run prisma:seed`       | Seed demo data                                 |
 

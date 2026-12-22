@@ -1,5 +1,6 @@
 import { z } from 'zod';
-import { MatchType, SubscriptionPlan, TemplateCategory, Theme } from './enums.js';
+import { MatchType, PostType, SubscriptionPlan, TemplateCategory, Theme } from './enums.js';
+import { dmTextProblem } from './dmText.js';
 
 export const paginationQuerySchema = z.object({
   page: z.coerce.number().int().min(1).default(1),
@@ -105,7 +106,9 @@ const keywordSchema = z
 const automationBaseSchema = z.object({
   name: z.string().trim().min(1, 'Name is required').max(120),
   instagramAccountId: z.string().min(1, 'Select an Instagram account'),
-  reelId: z.string().min(1, 'Select a Reel'),
+  postType: z.nativeEnum(PostType).default(PostType.REEL),
+  // Ignored (forced to ANY_MEDIA_ID) when postType is ANY.
+  reelId: z.string().min(1, 'Select a Reel or post'),
   reelThumbnailUrl: z.string().url().optional().nullable(),
   reelPermalink: z.string().url().optional().nullable(),
   reelCaption: z.string().max(2200).optional().nullable(),
@@ -156,11 +159,18 @@ const automationBaseSchema = z.object({
     .array(
       z.object({
         label: z.string().trim().min(1).max(20, 'Button label is too long (max 20 characters)'),
-        url: z.string().trim().url('Enter a valid URL'),
+        // .url() alone also accepts schemes like javascript: and ftp:.
+        url: z
+          .string()
+          .trim()
+          .url('Enter a valid URL')
+          .regex(/^https?:\/\//i, 'Links must start with https:// or http://'),
       }),
     )
     .max(3, 'Up to 3 link buttons')
     .default([]),
+  // Sends link buttons through InstaAuto's redirect so taps can be counted per automation.
+  trackLinkClicks: z.boolean().default(false),
   dmOncePerUser: z.boolean().default(true),
   ignoreCreatorComments: z.boolean().default(true),
   isActive: z.boolean().default(true),
@@ -195,14 +205,45 @@ const followGateRefinement = {
   path: ['followGateMessage'],
 };
 
+// Partial updates only carry the changed fields, so each text is checked when it is present.
+function checkDmTextLimits(
+  data: {
+    replyMessage?: string;
+    followGateMessage?: string | null;
+    requireFollowBeforeCta?: boolean;
+    openingButtonLabel?: string | null;
+    ctaLinkButtons?: unknown[];
+  },
+  ctx: z.RefinementCtx,
+) {
+  if (data.replyMessage) {
+    const hasButtons =
+      Boolean(data.ctaLinkButtons?.length) ||
+      Boolean(data.openingButtonLabel && !data.requireFollowBeforeCta);
+    const problem = dmTextProblem(data.replyMessage, hasButtons);
+    if (problem) {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, message: problem, path: ['replyMessage'] });
+    }
+  }
+  if (data.requireFollowBeforeCta && data.followGateMessage) {
+    // The pre-check message always carries a button.
+    const problem = dmTextProblem(data.followGateMessage, true);
+    if (problem) {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, message: problem, path: ['followGateMessage'] });
+    }
+  }
+}
+
 export const automationSchema = automationBaseSchema
   .refine(requirePublicReplyMessageWhenEnabled, publicReplyRefinement)
-  .refine(requireFollowGateMessageWhenEnabled, followGateRefinement);
+  .refine(requireFollowGateMessageWhenEnabled, followGateRefinement)
+  .superRefine(checkDmTextLimits);
 export type AutomationInput = z.infer<typeof automationSchema>;
 export const updateAutomationSchema = automationBaseSchema
   .partial()
   .refine(requirePublicReplyMessageWhenEnabled, publicReplyRefinement)
-  .refine(requireFollowGateMessageWhenEnabled, followGateRefinement);
+  .refine(requireFollowGateMessageWhenEnabled, followGateRefinement)
+  .superRefine(checkDmTextLimits);
 export type UpdateAutomationInput = z.infer<typeof updateAutomationSchema>;
 
 export const templateSchema = z.object({
@@ -220,6 +261,9 @@ export const messagesQuerySchema = paginationQuerySchema.extend({
   automationId: z.string().optional(),
 });
 export type MessagesQuery = z.infer<typeof messagesQuerySchema>;
+
+export const messagesExportQuerySchema = messagesQuerySchema.omit({ page: true, pageSize: true });
+export type MessagesExportQuery = z.infer<typeof messagesExportQuerySchema>;
 
 export const analyticsQuerySchema = z.object({
   range: z.enum(['daily', 'weekly', 'monthly']).default('daily'),

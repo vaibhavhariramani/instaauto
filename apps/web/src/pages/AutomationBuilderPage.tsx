@@ -4,7 +4,14 @@ import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { toast } from 'sonner';
 import { ArrowLeft, Save } from 'lucide-react';
-import { automationSchema, MatchType, type AutomationInput } from '@instaauto/shared';
+import {
+  ANY_MEDIA_ID,
+  automationSchema,
+  MatchType,
+  PostType,
+  type AutomationInput,
+  type ReelDto,
+} from '@instaauto/shared';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -25,7 +32,8 @@ import { MultiTextEditor } from '@/components/automations/MultiTextEditor';
 import { LinkButtonsEditor } from '@/components/automations/LinkButtonsEditor';
 import { DmFlowPreview } from '@/components/automations/DmFlowPreview';
 import { Textarea } from '@/components/ui/textarea';
-import { useInstagramAccounts, useReels } from '@/api/instagram';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { useInstagramAccounts, usePosts, useReels } from '@/api/instagram';
 import { useAutomation, useCreateAutomation, useUpdateAutomation } from '@/api/automations';
 import { useTemplates } from '@/api/templates';
 import { extractErrorMessage } from '@/api/client';
@@ -36,6 +44,13 @@ const MATCH_TYPE_LABELS: Record<MatchType, string> = {
   [MatchType.CONTAINS]: 'Contains — keyword appears anywhere in the comment',
   [MatchType.ANY_KEYWORD]: 'Any keyword — matches a whole word from the list',
 };
+
+type TargetTab = 'reels' | 'posts' | 'any';
+
+function tabForPostType(postType: PostType | undefined): TargetTab {
+  if (postType === PostType.ANY) return 'any';
+  return postType === PostType.CAROUSEL || postType === PostType.POST ? 'posts' : 'reels';
+}
 
 // Blank rows in the variation / link-button editors are normal while typing, so they're dropped
 // here before validation rather than surfacing as confusing per-row schema errors.
@@ -70,6 +85,7 @@ export default function AutomationBuilderPage() {
   const [templateId, setTemplateId] = useState<string>('');
 
   const connectedAccount = accounts?.find((a) => a.status === 'CONNECTED');
+  const [targetTab, setTargetTab] = useState<TargetTab>('reels');
   const [formReady, setFormReady] = useState(!isEditMode);
 
   const {
@@ -86,6 +102,7 @@ export default function AutomationBuilderPage() {
     defaultValues: {
       name: '',
       instagramAccountId: '',
+      postType: PostType.REEL,
       reelId: '',
       triggerKeywords: [],
       matchType: MatchType.CONTAINS,
@@ -98,6 +115,7 @@ export default function AutomationBuilderPage() {
       sendCtaIfNeverFollows: true,
       openingButtonLabel: '',
       ctaLinkButtons: [],
+      trackLinkClicks: true,
       dmOncePerUser: true,
       ignoreCreatorComments: true,
       isActive: true,
@@ -116,6 +134,7 @@ export default function AutomationBuilderPage() {
       reset({
         name: existing.name,
         instagramAccountId: existing.instagramAccountId,
+        postType: existing.postType,
         reelId: existing.reelId,
         reelThumbnailUrl: existing.reelThumbnailUrl,
         reelPermalink: existing.reelPermalink,
@@ -132,10 +151,12 @@ export default function AutomationBuilderPage() {
         sendCtaIfNeverFollows: existing.sendCtaIfNeverFollows,
         openingButtonLabel: existing.openingButtonLabel ?? '',
         ctaLinkButtons: existing.ctaLinkButtons,
+        trackLinkClicks: existing.trackLinkClicks,
         dmOncePerUser: existing.dmOncePerUser,
         ignoreCreatorComments: existing.ignoreCreatorComments,
         isActive: existing.isActive,
       });
+      setTargetTab(tabForPostType(existing.postType));
       if (existing.templateId) setTemplateId(existing.templateId);
       // Defer mounting the real form (in particular the Radix Select bound to matchType) until
       // after reset() has applied the loaded values — mounting it first with the useForm hook's
@@ -150,6 +171,36 @@ export default function AutomationBuilderPage() {
   const ctaLinkButtons = watch('ctaLinkButtons') ?? [];
   const accountId = watch('instagramAccountId');
   const { data: reels, isLoading: reelsLoading } = useReels(accountId || undefined);
+  const { data: posts, isLoading: postsLoading } = usePosts(
+    accountId || undefined,
+    targetTab === 'posts',
+  );
+
+  const selectMedia = (media: ReelDto, postType: PostType) => {
+    setValue('postType', postType);
+    setValue('reelId', media.id, { shouldValidate: true });
+    // Instagram leaves the thumbnail out for some media, e.g. with copyrighted audio.
+    setValue('reelThumbnailUrl', media.thumbnailUrl || null);
+    setValue('reelPermalink', media.permalink || null);
+    setValue('reelCaption', media.caption);
+  };
+
+  const clearMedia = (postType: PostType, reelId: string) => {
+    setValue('postType', postType);
+    setValue('reelId', reelId);
+    setValue('reelThumbnailUrl', null);
+    setValue('reelPermalink', null);
+    setValue('reelCaption', null);
+  };
+
+  const changeTargetTab = (tab: TargetTab) => {
+    setTargetTab(tab);
+    if (tab === 'any') clearMedia(PostType.ANY, ANY_MEDIA_ID);
+    // Only drop "any" - browsing between Reels and posts keeps the current pick.
+    else if (watch('postType') === PostType.ANY) {
+      clearMedia(tab === 'posts' ? PostType.POST : PostType.REEL, '');
+    }
+  };
 
   const onSubmit = async (values: AutomationInput) => {
     try {
@@ -183,7 +234,7 @@ export default function AutomationBuilderPage() {
             {isEditMode ? 'Edit automation' : 'New automation'}
           </h2>
           <p className="text-sm text-muted-foreground">
-            Reply to comments on a specific Reel automatically.
+            Reply to comments on a Reel, a post, or everything you publish.
           </p>
         </div>
       </div>
@@ -228,24 +279,49 @@ export default function AutomationBuilderPage() {
 
         <Card>
           <CardHeader>
-            <CardTitle className="text-base">Select a Reel</CardTitle>
+            <CardTitle className="text-base">Where should it run?</CardTitle>
           </CardHeader>
           <CardContent>
-            {accountsLoading ? (
-              <Skeleton className="h-40 w-full" />
-            ) : (
-              <ReelSelector
-                reels={reels}
-                isLoading={reelsLoading}
-                selectedReelId={watch('reelId')}
-                onSelect={(reel) => {
-                  setValue('reelId', reel.id);
-                  setValue('reelThumbnailUrl', reel.thumbnailUrl);
-                  setValue('reelPermalink', reel.permalink);
-                  setValue('reelCaption', reel.caption);
-                }}
-              />
-            )}
+            <Tabs value={targetTab} onValueChange={(v) => changeTargetTab(v as TargetTab)}>
+              <TabsList>
+                <TabsTrigger value="reels">Reels</TabsTrigger>
+                <TabsTrigger value="posts">Posts</TabsTrigger>
+                <TabsTrigger value="any">All content</TabsTrigger>
+              </TabsList>
+              <TabsContent value="reels" className="mt-4">
+                {accountsLoading ? (
+                  <Skeleton className="h-40 w-full" />
+                ) : (
+                  <ReelSelector
+                    reels={reels}
+                    isLoading={reelsLoading}
+                    selectedReelId={watch('reelId')}
+                    onSelect={(reel) => selectMedia(reel, PostType.REEL)}
+                  />
+                )}
+              </TabsContent>
+              <TabsContent value="posts" className="mt-4">
+                <ReelSelector
+                  kind="post"
+                  reels={posts}
+                  isLoading={postsLoading}
+                  selectedReelId={watch('reelId')}
+                  onSelect={(post) =>
+                    selectMedia(
+                      post,
+                      posts?.find((p) => p.id === post.id)?.postType ?? PostType.POST,
+                    )
+                  }
+                />
+              </TabsContent>
+              <TabsContent value="any" className="mt-4">
+                <p className="text-sm text-muted-foreground">
+                  Runs on every Reel, photo and carousel on this account, including ones you publish
+                  later. If a post has its own automation with a matching keyword, that one answers
+                  instead.
+                </p>
+              </TabsContent>
+            </Tabs>
             {errors.reelId && (
               <p className="mt-2 text-xs text-destructive">{errors.reelId.message}</p>
             )}
@@ -335,7 +411,14 @@ export default function AutomationBuilderPage() {
               control={control}
               name="replyMessage"
               render={({ field }) => (
-                <ReplyMessageEditor value={field.value} onChange={field.onChange} />
+                <ReplyMessageEditor
+                  value={field.value}
+                  onChange={field.onChange}
+                  hasButtons={
+                    ctaLinkButtons.length > 0 ||
+                    (!requireFollow && Boolean(watch('openingButtonLabel')?.trim()))
+                  }
+                />
               )}
             />
             {errors.replyMessage && (
@@ -361,6 +444,24 @@ export default function AutomationBuilderPage() {
                   {errors.ctaLinkButtons.message ??
                     'Each link button needs a label (max 20 characters) and a valid URL.'}
                 </p>
+              )}
+              {ctaLinkButtons.length > 0 && (
+                <div className="flex items-center justify-between gap-4 pt-2">
+                  <div>
+                    <p className="text-sm font-medium">Count link clicks</p>
+                    <p className="text-xs text-muted-foreground">
+                      Buttons open through a short InstaAuto redirect, so you can see how many
+                      people tapped.
+                    </p>
+                  </div>
+                  <Controller
+                    control={control}
+                    name="trackLinkClicks"
+                    render={({ field }) => (
+                      <Switch checked={field.value} onCheckedChange={field.onChange} />
+                    )}
+                  />
+                </div>
               )}
               {ctaLinkButtons.length === 0 && (
                 <div className="space-y-2 pt-2">
@@ -435,7 +536,7 @@ export default function AutomationBuilderPage() {
                 <p className="text-sm font-medium">Require follow before sending the DM</p>
                 <p className="text-xs text-muted-foreground">
                   Checks if they follow before sending the real message above — if not, loops a
-                  follow reminder until they do (or 24h passes).
+                  follow reminder until they do (or about a day passes).
                 </p>
               </div>
               <Controller
@@ -459,7 +560,7 @@ export default function AutomationBuilderPage() {
                   <Textarea
                     id="followGateMessage"
                     rows={2}
-                    maxLength={1000}
+                    maxLength={640}
                     placeholder="Thanks for stopping by! Tap below and I'll send you access shortly ✨"
                     {...register('followGateMessage')}
                   />
@@ -486,7 +587,7 @@ export default function AutomationBuilderPage() {
                     <p className="text-sm font-medium">If they never follow</p>
                     <p className="text-xs text-muted-foreground">
                       {sendCtaIfNeverFollows
-                        ? 'Send the link anyway after 24 hours'
+                        ? 'Send the link anyway after about a day, if they replied'
                         : "Only followers get the link — they'll keep getting reminded"}
                     </p>
                   </div>
@@ -537,7 +638,7 @@ export default function AutomationBuilderPage() {
               <div>
                 <p className="text-sm font-medium">Ignore your own comments</p>
                 <p className="text-xs text-muted-foreground">
-                  Don&apos;t trigger a DM when you comment on your own Reel.
+                  Don&apos;t trigger a DM when you comment on your own post.
                 </p>
               </div>
               <Controller

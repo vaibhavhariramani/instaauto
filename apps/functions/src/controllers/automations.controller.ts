@@ -15,7 +15,15 @@ export async function getOne(req: AuthedRequest, res: Response): Promise<void> {
 }
 
 export async function create(req: AuthedRequest, res: Response): Promise<void> {
-  const automation = await automationService.createAutomation(req.userId, req.body as AutomationInput);
+  const automation = await automationService.createAutomation(
+    req.userId,
+    req.body as AutomationInput,
+  );
+  res.status(201).json(toAutomationDto(automation));
+}
+
+export async function duplicate(req: AuthedRequest, res: Response): Promise<void> {
+  const automation = await automationService.duplicateAutomation(req.userId, req.params.id!);
   res.status(201).json(toAutomationDto(automation));
 }
 

@@ -58,6 +58,7 @@ export function toAutomationDto(automation: Automation): AutomationDto {
     id: automation.id,
     name: automation.name,
     instagramAccountId: automation.instagramAccountId,
+    postType: automation.postType,
     reelId: automation.reelId,
     reelThumbnailUrl: automation.reelThumbnailUrl,
     reelPermalink: automation.reelPermalink,
@@ -76,11 +77,13 @@ export function toAutomationDto(automation: Automation): AutomationDto {
     ctaLinkButtons: Array.isArray(automation.ctaLinkButtons)
       ? (automation.ctaLinkButtons as { label: string; url: string }[])
       : [],
+    trackLinkClicks: automation.trackLinkClicks,
     dmOncePerUser: automation.dmOncePerUser,
     ignoreCreatorComments: automation.ignoreCreatorComments,
     isActive: automation.isActive,
     totalTriggers: automation.totalTriggers,
     totalDMsSent: automation.totalDMsSent,
+    totalLinkClicks: automation.totalLinkClicks,
     createdAt: automation.createdAt.toISOString(),
     updatedAt: automation.updatedAt.toISOString(),
   };

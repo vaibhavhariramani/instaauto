@@ -1,12 +1,21 @@
 import { useRef } from 'react';
-import { TEMPLATE_VARIABLES } from '@instaauto/shared';
+import {
+  DM_BUTTON_TEXT_MAX_CHARS,
+  DM_TEXT_MAX_BYTES,
+  dmTextProblem,
+  TEMPLATE_VARIABLES,
+  utf8ByteLength,
+} from '@instaauto/shared';
 import { Textarea } from '@/components/ui/textarea';
+import { cn } from '@/utils/cn';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent } from '@/components/ui/card';
 
 interface ReplyMessageEditorProps {
   value: string;
   onChange: (value: string) => void;
+  /** Instagram's limit is lower, and counted differently, for messages with buttons. */
+  hasButtons?: boolean;
 }
 
 function renderPreview(content: string): string {
@@ -16,7 +25,14 @@ function renderPreview(content: string): string {
     .replace(/\{\{\s*reel_title\s*\}\}/g, 'The one habit that changed everything');
 }
 
-export function ReplyMessageEditor({ value, onChange }: ReplyMessageEditorProps) {
+export function ReplyMessageEditor({
+  value,
+  onChange,
+  hasButtons = false,
+}: ReplyMessageEditorProps) {
+  const used = hasButtons ? [...value].length : utf8ByteLength(value);
+  const limit = hasButtons ? DM_BUTTON_TEXT_MAX_CHARS : DM_TEXT_MAX_BYTES;
+  const overLimit = dmTextProblem(value, hasButtons) !== null;
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
   const insertVariable = (variable: string) => {
@@ -43,7 +59,9 @@ export function ReplyMessageEditor({ value, onChange }: ReplyMessageEditorProps)
         onChange={(e) => onChange(e.target.value)}
         rows={5}
         maxLength={1000}
-        placeholder={'Hi {{username}} 👋\nThanks for commenting! Here\'s your free guide: https://example.com'}
+        placeholder={
+          "Hi {{username}} 👋\nThanks for commenting! Here's your free guide: https://example.com"
+        }
       />
       <div className="flex flex-wrap items-center gap-1.5">
         <span className="text-xs text-muted-foreground">Insert variable:</span>
@@ -58,12 +76,21 @@ export function ReplyMessageEditor({ value, onChange }: ReplyMessageEditorProps)
             {v.key}
           </Badge>
         ))}
-        <span className="ml-auto text-xs text-muted-foreground">{value.length}/1000</span>
+        <span
+          className={cn(
+            'ml-auto text-xs',
+            overLimit ? 'text-destructive' : 'text-muted-foreground',
+          )}
+        >
+          {used}/{limit} {hasButtons ? 'characters' : 'bytes'}
+        </span>
       </div>
       <Card className="bg-muted/40">
         <CardContent className="pt-4">
           <p className="mb-2 text-xs font-medium text-muted-foreground">Live preview</p>
-          <p className="whitespace-pre-wrap text-sm">{renderPreview(value) || 'Your DM preview will appear here.'}</p>
+          <p className="whitespace-pre-wrap text-sm">
+            {renderPreview(value) || 'Your DM preview will appear here.'}
+          </p>
         </CardContent>
       </Card>
     </div>

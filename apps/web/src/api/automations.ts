@@ -49,6 +49,17 @@ export function useUpdateAutomation(id: string) {
   });
 }
 
+export function useDuplicateAutomation() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (id: string) => {
+      const { data } = await apiClient.post<AutomationDto>(`/automation/${id}/duplicate`);
+      return data;
+    },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: queryKeys.automations }),
+  });
+}
+
 export function useDeleteAutomation() {
   const queryClient = useQueryClient();
   return useMutation({
