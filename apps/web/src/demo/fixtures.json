@@ -1,0 +1,2542 @@
+{
+  "recordedAt": "2026-12-22T21:28:06.183Z",
+  "origin": "http://localhost:8080",
+  "user": {
+    "id": "cmxz7thpw0000av56k81mlsz9",
+    "email": "demo@example.com",
+    "name": "Maya Rivers",
+    "avatarUrl": "http://localhost:8080/sample/avatar.svg",
+    "timezone": "UTC",
+    "theme": "SYSTEM",
+    "onboardingCompleted": true,
+    "subscriptionPlan": "BUSINESS",
+    "subscriptionStatus": "ACTIVE",
+    "subscriptionCurrentPeriodEnd": "2027-01-21T21:27:56.561Z",
+    "emailOnDmFailed": true,
+    "emailOnDisconnect": true,
+    "emailWeeklyDigest": false,
+    "isAdmin": false,
+    "createdAt": "2026-12-22T21:27:56.660Z"
+  },
+  "accounts": [
+    {
+      "id": "cmxz7thq20002av56ak37b53k",
+      "username": "demo.creator",
+      "name": "Maya Rivers",
+      "profilePictureUrl": "http://localhost:8080/sample/avatar.svg",
+      "followersCount": 24831,
+      "status": "CONNECTED",
+      "connectedAt": "2026-12-22T21:27:56.666Z",
+      "lastSyncedAt": null,
+      "tokenExpiresAt": "2027-02-20T21:27:56.561Z"
+    }
+  ],
+  "reels": [
+    {
+      "id": "mock-reel-18000000000000001",
+      "mediaType": "REEL",
+      "thumbnailUrl": "http://localhost:8080/sample/reel1.svg",
+      "permalink": "https://instagram.com/reel/mock1",
+      "caption": "The one habit that changed everything for my business 👇 comment \"send me\" for the guide",
+      "commentsCount": 50,
+      "likeCount": 1200,
+      "timestamp": "2026-12-22T21:28:06.390Z"
+    },
+    {
+      "id": "mock-reel-18000000000000002",
+      "mediaType": "REEL",
+      "thumbnailUrl": "http://localhost:8080/sample/reel2.svg",
+      "permalink": "https://instagram.com/reel/mock2",
+      "caption": "My full course is finally here 🚀 comment \"course\" to get on the waitlist",
+      "commentsCount": 87,
+      "likeCount": 1680,
+      "timestamp": "2026-12-21T21:28:06.390Z"
+    },
+    {
+      "id": "mock-reel-18000000000000003",
+      "mediaType": "REEL",
+      "thumbnailUrl": "http://localhost:8080/sample/reel3.svg",
+      "permalink": "https://instagram.com/reel/mock3",
+      "caption": "3 pricing mistakes creators make (comment \"pricing\" for my rate card)",
+      "commentsCount": 124,
+      "likeCount": 2160,
+      "timestamp": "2026-12-20T21:28:06.390Z"
+    },
+    {
+      "id": "mock-reel-18000000000000004",
+      "mediaType": "REEL",
+      "thumbnailUrl": "http://localhost:8080/sample/reel4.svg",
+      "permalink": "https://instagram.com/reel/mock4",
+      "caption": "This ebook sold out in 24 hours — comment \"ebook\" and I'll send it over",
+      "commentsCount": 161,
+      "likeCount": 2640,
+      "timestamp": "2026-12-19T21:28:06.390Z"
+    }
+  ],
+  "posts": [
+    {
+      "id": "mock-carousel-18000000000000001",
+      "thumbnailUrl": "http://localhost:8080/sample/carousel1.svg",
+      "permalink": "https://instagram.com/p/mockcarousel1",
+      "caption": "5 lessons from my first year in business (swipe) — comment \"lessons\" for the full writeup",
+      "commentsCount": 30,
+      "likeCount": 800,
+      "timestamp": "2026-12-20T21:28:06.597Z",
+      "postType": "CAROUSEL"
+    },
+    {
+      "id": "mock-carousel-18000000000000002",
+      "thumbnailUrl": "http://localhost:8080/sample/carousel2.svg",
+      "permalink": "https://instagram.com/p/mockcarousel2",
+      "caption": "Before/after client results 👀 comment \"results\" for pricing",
+      "commentsCount": 52,
+      "likeCount": 1110,
+      "timestamp": "2026-12-18T21:28:06.597Z",
+      "postType": "CAROUSEL"
+    },
+    {
+      "id": "mock-post-18000000000000001",
+      "thumbnailUrl": "http://localhost:8080/sample/post1.svg",
+      "permalink": "https://instagram.com/p/mockpost1",
+      "caption": "New merch drop 🔥 comment \"merch\" for the link",
+      "commentsCount": 15,
+      "likeCount": 400,
+      "timestamp": "2026-12-18T21:28:06.597Z",
+      "postType": "POST"
+    },
+    {
+      "id": "mock-post-18000000000000002",
+      "thumbnailUrl": "http://localhost:8080/sample/post2.svg",
+      "permalink": "https://instagram.com/p/mockpost2",
+      "caption": "Behind the scenes from today's shoot — comment \"bts\" for more",
+      "commentsCount": 24,
+      "likeCount": 550,
+      "timestamp": "2026-12-16T21:28:06.597Z",
+      "postType": "POST"
+    }
+  ],
+  "stories": [
+    {
+      "id": "mock-story-1",
+      "thumbnailUrl": "http://localhost:8080/sample/story1.svg",
+      "permalink": "https://instagram.com/stories/demo.creator/1",
+      "timestamp": "2026-12-22T20:28:06.754Z"
+    },
+    {
+      "id": "mock-story-2",
+      "thumbnailUrl": "http://localhost:8080/sample/story2.svg",
+      "permalink": "https://instagram.com/stories/demo.creator/2",
+      "timestamp": "2026-12-22T19:28:06.754Z"
+    },
+    {
+      "id": "mock-story-3",
+      "thumbnailUrl": "http://localhost:8080/sample/story3.svg",
+      "permalink": "https://instagram.com/stories/demo.creator/3",
+      "timestamp": "2026-12-22T18:28:06.754Z"
+    }
+  ],
+  "comments": [
+    {
+      "id": "mock-comment-1",
+      "text": "send me",
+      "username": "traveler_jane",
+      "timestamp": "2026-12-22T21:28:06.962Z",
+      "mediaId": "mock-reel-18000000000000001",
+      "mediaPermalink": "https://instagram.com/reel/mock1",
+      "mediaThumbnailUrl": "http://localhost:8080/sample/reel1.svg"
+    },
+    {
+      "id": "mock-comment-2",
+      "text": "course please!",
+      "username": "growth.mike",
+      "timestamp": "2026-12-22T20:28:06.962Z",
+      "mediaId": "mock-reel-18000000000000002",
+      "mediaPermalink": "https://instagram.com/reel/mock2",
+      "mediaThumbnailUrl": "http://localhost:8080/sample/reel2.svg"
+    },
+    {
+      "id": "mock-comment-3",
+      "text": "pricing?",
+      "username": "sara_builds",
+      "timestamp": "2026-12-22T19:28:06.962Z",
+      "mediaId": "mock-reel-18000000000000001",
+      "mediaPermalink": "https://instagram.com/reel/mock1",
+      "mediaThumbnailUrl": "http://localhost:8080/sample/reel1.svg"
+    },
+    {
+      "id": "mock-comment-4",
+      "text": "ebook 🙏",
+      "username": "devon.codes",
+      "timestamp": "2026-12-22T18:28:06.962Z",
+      "mediaId": "mock-reel-18000000000000002",
+      "mediaPermalink": "https://instagram.com/reel/mock2",
+      "mediaThumbnailUrl": "http://localhost:8080/sample/reel2.svg"
+    },
+    {
+      "id": "mock-comment-5",
+      "text": "love this, send me the guide",
+      "username": "lena_travels",
+      "timestamp": "2026-12-22T17:28:06.962Z",
+      "mediaId": "mock-reel-18000000000000001",
+      "mediaPermalink": "https://instagram.com/reel/mock1",
+      "mediaThumbnailUrl": "http://localhost:8080/sample/reel1.svg"
+    },
+    {
+      "id": "mock-comment-6",
+      "text": "send me",
+      "username": "traveler_jane",
+      "timestamp": "2026-12-22T16:28:06.962Z",
+      "mediaId": "mock-reel-18000000000000002",
+      "mediaPermalink": "https://instagram.com/reel/mock2",
+      "mediaThumbnailUrl": "http://localhost:8080/sample/reel2.svg"
+    },
+    {
+      "id": "mock-comment-7",
+      "text": "course please!",
+      "username": "growth.mike",
+      "timestamp": "2026-12-22T15:28:06.962Z",
+      "mediaId": "mock-reel-18000000000000001",
+      "mediaPermalink": "https://instagram.com/reel/mock1",
+      "mediaThumbnailUrl": "http://localhost:8080/sample/reel1.svg"
+    },
+    {
+      "id": "mock-comment-8",
+      "text": "pricing?",
+      "username": "sara_builds",
+      "timestamp": "2026-12-22T14:28:06.962Z",
+      "mediaId": "mock-reel-18000000000000002",
+      "mediaPermalink": "https://instagram.com/reel/mock2",
+      "mediaThumbnailUrl": "http://localhost:8080/sample/reel2.svg"
+    },
+    {
+      "id": "mock-comment-9",
+      "text": "ebook 🙏",
+      "username": "devon.codes",
+      "timestamp": "2026-12-22T13:28:06.962Z",
+      "mediaId": "mock-reel-18000000000000001",
+      "mediaPermalink": "https://instagram.com/reel/mock1",
+      "mediaThumbnailUrl": "http://localhost:8080/sample/reel1.svg"
+    },
+    {
+      "id": "mock-comment-10",
+      "text": "love this, send me the guide",
+      "username": "lena_travels",
+      "timestamp": "2026-12-22T12:28:06.962Z",
+      "mediaId": "mock-reel-18000000000000002",
+      "mediaPermalink": "https://instagram.com/reel/mock2",
+      "mediaThumbnailUrl": "http://localhost:8080/sample/reel2.svg"
+    },
+    {
+      "id": "mock-comment-11",
+      "text": "send me",
+      "username": "traveler_jane",
+      "timestamp": "2026-12-22T11:28:06.962Z",
+      "mediaId": "mock-reel-18000000000000001",
+      "mediaPermalink": "https://instagram.com/reel/mock1",
+      "mediaThumbnailUrl": "http://localhost:8080/sample/reel1.svg"
+    },
+    {
+      "id": "mock-comment-12",
+      "text": "course please!",
+      "username": "growth.mike",
+      "timestamp": "2026-12-22T10:28:06.962Z",
+      "mediaId": "mock-reel-18000000000000002",
+      "mediaPermalink": "https://instagram.com/reel/mock2",
+      "mediaThumbnailUrl": "http://localhost:8080/sample/reel2.svg"
+    },
+    {
+      "id": "mock-comment-13",
+      "text": "pricing?",
+      "username": "sara_builds",
+      "timestamp": "2026-12-22T09:28:06.962Z",
+      "mediaId": "mock-reel-18000000000000001",
+      "mediaPermalink": "https://instagram.com/reel/mock1",
+      "mediaThumbnailUrl": "http://localhost:8080/sample/reel1.svg"
+    },
+    {
+      "id": "mock-comment-14",
+      "text": "ebook 🙏",
+      "username": "devon.codes",
+      "timestamp": "2026-12-22T08:28:06.962Z",
+      "mediaId": "mock-reel-18000000000000002",
+      "mediaPermalink": "https://instagram.com/reel/mock2",
+      "mediaThumbnailUrl": "http://localhost:8080/sample/reel2.svg"
+    },
+    {
+      "id": "mock-comment-15",
+      "text": "love this, send me the guide",
+      "username": "lena_travels",
+      "timestamp": "2026-12-22T07:28:06.962Z",
+      "mediaId": "mock-reel-18000000000000001",
+      "mediaPermalink": "https://instagram.com/reel/mock1",
+      "mediaThumbnailUrl": "http://localhost:8080/sample/reel1.svg"
+    },
+    {
+      "id": "mock-comment-16",
+      "text": "send me",
+      "username": "traveler_jane",
+      "timestamp": "2026-12-22T06:28:06.962Z",
+      "mediaId": "mock-reel-18000000000000002",
+      "mediaPermalink": "https://instagram.com/reel/mock2",
+      "mediaThumbnailUrl": "http://localhost:8080/sample/reel2.svg"
+    },
+    {
+      "id": "mock-comment-17",
+      "text": "course please!",
+      "username": "growth.mike",
+      "timestamp": "2026-12-22T05:28:06.962Z",
+      "mediaId": "mock-reel-18000000000000001",
+      "mediaPermalink": "https://instagram.com/reel/mock1",
+      "mediaThumbnailUrl": "http://localhost:8080/sample/reel1.svg"
+    },
+    {
+      "id": "mock-comment-18",
+      "text": "pricing?",
+      "username": "sara_builds",
+      "timestamp": "2026-12-22T04:28:06.962Z",
+      "mediaId": "mock-reel-18000000000000002",
+      "mediaPermalink": "https://instagram.com/reel/mock2",
+      "mediaThumbnailUrl": "http://localhost:8080/sample/reel2.svg"
+    },
+    {
+      "id": "mock-comment-19",
+      "text": "ebook 🙏",
+      "username": "devon.codes",
+      "timestamp": "2026-12-22T03:28:06.962Z",
+      "mediaId": "mock-reel-18000000000000001",
+      "mediaPermalink": "https://instagram.com/reel/mock1",
+      "mediaThumbnailUrl": "http://localhost:8080/sample/reel1.svg"
+    },
+    {
+      "id": "mock-comment-20",
+      "text": "love this, send me the guide",
+      "username": "lena_travels",
+      "timestamp": "2026-12-22T02:28:06.962Z",
+      "mediaId": "mock-reel-18000000000000002",
+      "mediaPermalink": "https://instagram.com/reel/mock2",
+      "mediaThumbnailUrl": "http://localhost:8080/sample/reel2.svg"
+    }
+  ],
+  "automations": [
+    {
+      "id": "cmxz7thqz000kav56tvb57cot",
+      "name": "Free weekly planning guide",
+      "instagramAccountId": "cmxz7thq20002av56ak37b53k",
+      "triggerType": "COMMENT",
+      "postType": "REEL",
+      "reelId": "mock-reel-18000000000000001",
+      "reelThumbnailUrl": "http://localhost:8080/sample/reel1.svg",
+      "reelPermalink": "https://instagram.com/reel/mock1",
+      "reelCaption": "The one habit that changed everything for my business 👇 comment \"guide\"",
+      "triggerKeywords": ["guide", "send me"],
+      "matchType": "CONTAINS",
+      "triggerOnAny": false,
+      "aiCoverage": false,
+      "reactWithHeart": false,
+      "replyMessage": "Here's the 10-minute weekly planning guide 👇",
+      "templateId": null,
+      "publicReplyEnabled": true,
+      "publicReplyMessages": ["Just sent it to your DMs! 📩", "Check your messages 🙌"],
+      "requireFollowBeforeCta": true,
+      "openingEnabled": true,
+      "followGateMessage": "Hey {{username}} 👋 Tap below and I'll send it straight over.",
+      "followAskMessage": "One quick thing: follow along so you catch the next one too.",
+      "askEmail": false,
+      "emailPrompt": null,
+      "askPhone": false,
+      "phonePrompt": null,
+      "followUpEnabled": false,
+      "followUpMessage": null,
+      "followUpDelayMinutes": 60,
+      "conversationEnabled": false,
+      "conversationNotes": null,
+      "followButtonLabel": "Visit profile",
+      "sendCtaIfNeverFollows": true,
+      "openingButtonLabel": "Send me the guide",
+      "ctaLinkButtons": [
+        {
+          "url": "https://example.com/guide",
+          "label": "Open the guide"
+        }
+      ],
+      "trackLinkClicks": true,
+      "dmOncePerUser": true,
+      "ignoreCreatorComments": true,
+      "isActive": true,
+      "totalTriggers": 534,
+      "totalDMsSent": 508,
+      "totalLinkClicks": 371,
+      "createdAt": "2026-12-17T21:27:56.561Z",
+      "updatedAt": "2026-12-22T21:27:56.700Z"
+    },
+    {
+      "id": "cmxz7thqw000iav56tfsu0no3",
+      "name": "Course launch",
+      "instagramAccountId": "cmxz7thq20002av56ak37b53k",
+      "triggerType": "COMMENT",
+      "postType": "REEL",
+      "reelId": "mock-reel-18000000000000002",
+      "reelThumbnailUrl": "http://localhost:8080/sample/reel2.svg",
+      "reelPermalink": "https://instagram.com/reel/mock2",
+      "reelCaption": "My full course is finally here 🚀 comment \"course\" to get on the waitlist",
+      "triggerKeywords": ["course", "waitlist"],
+      "matchType": "CONTAINS",
+      "triggerOnAny": false,
+      "aiCoverage": false,
+      "reactWithHeart": false,
+      "replyMessage": "You're on the list 🎉 Early-bird price is locked in for 48 hours.",
+      "templateId": null,
+      "publicReplyEnabled": false,
+      "publicReplyMessages": [],
+      "requireFollowBeforeCta": false,
+      "openingEnabled": false,
+      "followGateMessage": null,
+      "followAskMessage": null,
+      "askEmail": false,
+      "emailPrompt": null,
+      "askPhone": false,
+      "phonePrompt": null,
+      "followUpEnabled": true,
+      "followUpMessage": "Still thinking it over? The early-bird price ends tonight.",
+      "followUpDelayMinutes": 240,
+      "conversationEnabled": false,
+      "conversationNotes": null,
+      "followButtonLabel": null,
+      "sendCtaIfNeverFollows": true,
+      "openingButtonLabel": null,
+      "ctaLinkButtons": [
+        {
+          "url": "https://example.com/course",
+          "label": "See the course"
+        }
+      ],
+      "trackLinkClicks": true,
+      "dmOncePerUser": true,
+      "ignoreCreatorComments": true,
+      "isActive": true,
+      "totalTriggers": 286,
+      "totalDMsSent": 271,
+      "totalLinkClicks": 163,
+      "createdAt": "2026-12-10T21:27:56.561Z",
+      "updatedAt": "2026-12-22T21:27:56.696Z"
+    },
+    {
+      "id": "cmxz7thqs000gav56t6pfwgyd",
+      "name": "Reply to every story",
+      "instagramAccountId": "cmxz7thq20002av56ak37b53k",
+      "triggerType": "STORY_REPLY",
+      "postType": "ANY",
+      "reelId": "ANY",
+      "reelThumbnailUrl": null,
+      "reelPermalink": null,
+      "reelCaption": null,
+      "triggerKeywords": [],
+      "matchType": "CONTAINS",
+      "triggerOnAny": true,
+      "aiCoverage": false,
+      "reactWithHeart": true,
+      "replyMessage": "So glad it helped! ❤️ I put the whole routine in one page 👇",
+      "templateId": null,
+      "publicReplyEnabled": false,
+      "publicReplyMessages": [],
+      "requireFollowBeforeCta": false,
+      "openingEnabled": false,
+      "followGateMessage": null,
+      "followAskMessage": null,
+      "askEmail": false,
+      "emailPrompt": null,
+      "askPhone": false,
+      "phonePrompt": null,
+      "followUpEnabled": false,
+      "followUpMessage": null,
+      "followUpDelayMinutes": 60,
+      "conversationEnabled": false,
+      "conversationNotes": null,
+      "followButtonLabel": null,
+      "sendCtaIfNeverFollows": true,
+      "openingButtonLabel": null,
+      "ctaLinkButtons": [
+        {
+          "url": "https://example.com/routine",
+          "label": "See my routine"
+        }
+      ],
+      "trackLinkClicks": true,
+      "dmOncePerUser": true,
+      "ignoreCreatorComments": true,
+      "isActive": true,
+      "totalTriggers": 211,
+      "totalDMsSent": 204,
+      "totalLinkClicks": 132,
+      "createdAt": "2026-12-01T21:27:56.561Z",
+      "updatedAt": "2026-12-22T21:27:56.693Z"
+    },
+    {
+      "id": "cmxz7thqp000eav56z34174sw",
+      "name": "Rate card with email",
+      "instagramAccountId": "cmxz7thq20002av56ak37b53k",
+      "triggerType": "COMMENT",
+      "postType": "REEL",
+      "reelId": "mock-reel-18000000000000003",
+      "reelThumbnailUrl": "http://localhost:8080/sample/reel3.svg",
+      "reelPermalink": "https://instagram.com/reel/mock3",
+      "reelCaption": "3 pricing mistakes creators make (comment \"pricing\" for my rate card)",
+      "triggerKeywords": ["pricing", "rates"],
+      "matchType": "CONTAINS",
+      "triggerOnAny": false,
+      "aiCoverage": false,
+      "reactWithHeart": false,
+      "replyMessage": "Sent! The rate card is also here 👇",
+      "templateId": null,
+      "publicReplyEnabled": false,
+      "publicReplyMessages": [],
+      "requireFollowBeforeCta": false,
+      "openingEnabled": true,
+      "followGateMessage": "Happy to share! Tap below and I will get it ready.",
+      "followAskMessage": null,
+      "askEmail": true,
+      "emailPrompt": "What email should I send the rate card to?",
+      "askPhone": false,
+      "phonePrompt": null,
+      "followUpEnabled": false,
+      "followUpMessage": null,
+      "followUpDelayMinutes": 60,
+      "conversationEnabled": false,
+      "conversationNotes": null,
+      "followButtonLabel": null,
+      "sendCtaIfNeverFollows": true,
+      "openingButtonLabel": "Get the rate card",
+      "ctaLinkButtons": [
+        {
+          "url": "https://example.com/rates",
+          "label": "Open rate card"
+        }
+      ],
+      "trackLinkClicks": true,
+      "dmOncePerUser": true,
+      "ignoreCreatorComments": true,
+      "isActive": true,
+      "totalTriggers": 128,
+      "totalDMsSent": 119,
+      "totalLinkClicks": 84,
+      "createdAt": "2026-11-22T21:27:56.561Z",
+      "updatedAt": "2026-12-22T21:27:56.689Z"
+    },
+    {
+      "id": "cmxz7thqk000cav5697x3pmdj",
+      "name": "5 lessons carousel",
+      "instagramAccountId": "cmxz7thq20002av56ak37b53k",
+      "triggerType": "COMMENT",
+      "postType": "CAROUSEL",
+      "reelId": "mock-carousel-18000000000000001",
+      "reelThumbnailUrl": "http://localhost:8080/sample/carousel1.svg",
+      "reelPermalink": "https://instagram.com/p/mockcarousel1",
+      "reelCaption": "5 lessons from my first year in business (swipe). Comment \"lessons\"",
+      "triggerKeywords": ["lessons"],
+      "matchType": "CONTAINS",
+      "triggerOnAny": false,
+      "aiCoverage": false,
+      "reactWithHeart": false,
+      "replyMessage": "Here is the full write-up of all five lessons 👇",
+      "templateId": null,
+      "publicReplyEnabled": false,
+      "publicReplyMessages": [],
+      "requireFollowBeforeCta": false,
+      "openingEnabled": false,
+      "followGateMessage": null,
+      "followAskMessage": null,
+      "askEmail": false,
+      "emailPrompt": null,
+      "askPhone": false,
+      "phonePrompt": null,
+      "followUpEnabled": false,
+      "followUpMessage": null,
+      "followUpDelayMinutes": 60,
+      "conversationEnabled": false,
+      "conversationNotes": null,
+      "followButtonLabel": null,
+      "sendCtaIfNeverFollows": true,
+      "openingButtonLabel": null,
+      "ctaLinkButtons": [
+        {
+          "url": "https://example.com/lessons",
+          "label": "Read the lessons"
+        }
+      ],
+      "trackLinkClicks": true,
+      "dmOncePerUser": true,
+      "ignoreCreatorComments": true,
+      "isActive": true,
+      "totalTriggers": 143,
+      "totalDMsSent": 137,
+      "totalLinkClicks": 88,
+      "createdAt": "2026-11-07T21:27:56.561Z",
+      "updatedAt": "2026-12-22T21:27:56.685Z"
+    },
+    {
+      "id": "cmxz7thqh000aav56g83c74dd",
+      "name": "Thank story mentions",
+      "instagramAccountId": "cmxz7thq20002av56ak37b53k",
+      "triggerType": "STORY_MENTION",
+      "postType": "ANY",
+      "reelId": "ANY",
+      "reelThumbnailUrl": null,
+      "reelPermalink": null,
+      "reelCaption": null,
+      "triggerKeywords": [],
+      "matchType": "CONTAINS",
+      "triggerOnAny": true,
+      "aiCoverage": false,
+      "reactWithHeart": true,
+      "replyMessage": "You just made my day, thank you for sharing! 🧡 Here is 15% off as a thank you.",
+      "templateId": null,
+      "publicReplyEnabled": false,
+      "publicReplyMessages": [],
+      "requireFollowBeforeCta": false,
+      "openingEnabled": false,
+      "followGateMessage": null,
+      "followAskMessage": null,
+      "askEmail": false,
+      "emailPrompt": null,
+      "askPhone": false,
+      "phonePrompt": null,
+      "followUpEnabled": false,
+      "followUpMessage": null,
+      "followUpDelayMinutes": 60,
+      "conversationEnabled": false,
+      "conversationNotes": null,
+      "followButtonLabel": null,
+      "sendCtaIfNeverFollows": true,
+      "openingButtonLabel": null,
+      "ctaLinkButtons": [
+        {
+          "url": "https://example.com/shop",
+          "label": "Use my discount"
+        }
+      ],
+      "trackLinkClicks": true,
+      "dmOncePerUser": true,
+      "ignoreCreatorComments": true,
+      "isActive": true,
+      "totalTriggers": 64,
+      "totalDMsSent": 64,
+      "totalLinkClicks": 29,
+      "createdAt": "2026-10-23T21:27:56.561Z",
+      "updatedAt": "2026-12-22T21:27:56.681Z"
+    },
+    {
+      "id": "cmxz7thqb0008av56dfswk4fn",
+      "name": "DM keyword: discount",
+      "instagramAccountId": "cmxz7thq20002av56ak37b53k",
+      "triggerType": "DM",
+      "postType": "ANY",
+      "reelId": "ANY",
+      "reelThumbnailUrl": null,
+      "reelPermalink": null,
+      "reelCaption": null,
+      "triggerKeywords": ["discount", "code"],
+      "matchType": "CONTAINS",
+      "triggerOnAny": false,
+      "aiCoverage": false,
+      "reactWithHeart": false,
+      "replyMessage": "Use code REEL20 for 20% off, valid until Sunday.",
+      "templateId": null,
+      "publicReplyEnabled": false,
+      "publicReplyMessages": [],
+      "requireFollowBeforeCta": false,
+      "openingEnabled": false,
+      "followGateMessage": null,
+      "followAskMessage": null,
+      "askEmail": false,
+      "emailPrompt": null,
+      "askPhone": false,
+      "phonePrompt": null,
+      "followUpEnabled": false,
+      "followUpMessage": null,
+      "followUpDelayMinutes": 60,
+      "conversationEnabled": false,
+      "conversationNotes": null,
+      "followButtonLabel": null,
+      "sendCtaIfNeverFollows": true,
+      "openingButtonLabel": null,
+      "ctaLinkButtons": [
+        {
+          "url": "https://example.com/shop",
+          "label": "Shop now"
+        }
+      ],
+      "trackLinkClicks": true,
+      "dmOncePerUser": true,
+      "ignoreCreatorComments": true,
+      "isActive": false,
+      "totalTriggers": 97,
+      "totalDMsSent": 95,
+      "totalLinkClicks": 61,
+      "createdAt": "2026-10-03T21:27:56.561Z",
+      "updatedAt": "2026-12-22T21:27:56.676Z"
+    }
+  ],
+  "capabilities": {
+    "aiAvailable": false,
+    "conversationIncluded": true
+  },
+  "insights": {
+    "cmxz7thqz000kav56tvb57cot": {
+      "triggers": 534,
+      "dmsSent": 508,
+      "peopleReached": 0,
+      "linkClicks": 371,
+      "leads": 0,
+      "waiting": 0,
+      "accountConnected": true,
+      "tokenExpiresAt": "2027-02-20T21:27:56.561Z",
+      "sentLast7Days": 0,
+      "failedLast7Days": 0,
+      "lastError": null,
+      "dmsUsedThisPeriod": 1239,
+      "dmLimit": -1
+    },
+    "cmxz7thqw000iav56tfsu0no3": {
+      "triggers": 286,
+      "dmsSent": 271,
+      "peopleReached": 0,
+      "linkClicks": 163,
+      "leads": 0,
+      "waiting": 0,
+      "accountConnected": true,
+      "tokenExpiresAt": "2027-02-20T21:27:56.561Z",
+      "sentLast7Days": 0,
+      "failedLast7Days": 0,
+      "lastError": null,
+      "dmsUsedThisPeriod": 1239,
+      "dmLimit": -1
+    },
+    "cmxz7thqs000gav56t6pfwgyd": {
+      "triggers": 211,
+      "dmsSent": 204,
+      "peopleReached": 0,
+      "linkClicks": 132,
+      "leads": 0,
+      "waiting": 0,
+      "accountConnected": true,
+      "tokenExpiresAt": "2027-02-20T21:27:56.561Z",
+      "sentLast7Days": 0,
+      "failedLast7Days": 0,
+      "lastError": null,
+      "dmsUsedThisPeriod": 1239,
+      "dmLimit": -1
+    },
+    "cmxz7thqp000eav56z34174sw": {
+      "triggers": 128,
+      "dmsSent": 119,
+      "peopleReached": 0,
+      "linkClicks": 84,
+      "leads": 6,
+      "waiting": 0,
+      "accountConnected": true,
+      "tokenExpiresAt": "2027-02-20T21:27:56.561Z",
+      "sentLast7Days": 0,
+      "failedLast7Days": 1,
+      "lastError": "This person only accepts messages from people they follow.",
+      "dmsUsedThisPeriod": 1239,
+      "dmLimit": -1
+    },
+    "cmxz7thqk000cav5697x3pmdj": {
+      "triggers": 143,
+      "dmsSent": 137,
+      "peopleReached": 0,
+      "linkClicks": 88,
+      "leads": 0,
+      "waiting": 0,
+      "accountConnected": true,
+      "tokenExpiresAt": "2027-02-20T21:27:56.561Z",
+      "sentLast7Days": 0,
+      "failedLast7Days": 0,
+      "lastError": null,
+      "dmsUsedThisPeriod": 1239,
+      "dmLimit": -1
+    },
+    "cmxz7thqh000aav56g83c74dd": {
+      "triggers": 64,
+      "dmsSent": 64,
+      "peopleReached": 0,
+      "linkClicks": 29,
+      "leads": 0,
+      "waiting": 0,
+      "accountConnected": true,
+      "tokenExpiresAt": "2027-02-20T21:27:56.561Z",
+      "sentLast7Days": 0,
+      "failedLast7Days": 0,
+      "lastError": null,
+      "dmsUsedThisPeriod": 1239,
+      "dmLimit": -1
+    },
+    "cmxz7thqb0008av56dfswk4fn": {
+      "triggers": 97,
+      "dmsSent": 95,
+      "peopleReached": 0,
+      "linkClicks": 61,
+      "leads": 0,
+      "waiting": 0,
+      "accountConnected": true,
+      "tokenExpiresAt": "2027-02-20T21:27:56.561Z",
+      "sentLast7Days": 0,
+      "failedLast7Days": 3,
+      "lastError": "This person only accepts messages from people they follow.",
+      "dmsUsedThisPeriod": 1239,
+      "dmLimit": -1
+    }
+  },
+  "templates": [
+    {
+      "id": "cmxz7thq60003av56dzlgiun4",
+      "name": "Free guide",
+      "category": "FREE_GUIDE",
+      "content": "Hey {{username}} 👋 Thanks for commenting! Here's the guide: https://example.com/guide",
+      "isFavorite": true,
+      "usageCount": 412,
+      "createdAt": "2026-12-22T21:27:56.671Z",
+      "updatedAt": "2026-12-22T21:27:56.671Z"
+    },
+    {
+      "id": "cmxz7thq60005av569km6wduu",
+      "name": "20% off code",
+      "category": "DISCOUNT_CODE",
+      "content": "Hey {{username}}, use code REEL20 for 20% off: https://example.com/shop",
+      "isFavorite": true,
+      "usageCount": 97,
+      "createdAt": "2026-12-22T21:27:56.671Z",
+      "updatedAt": "2026-12-22T21:27:56.671Z"
+    },
+    {
+      "id": "cmxz7thq60004av561i484rij",
+      "name": "Course waitlist",
+      "category": "COURSE_LINK",
+      "content": "Hi {{username}}! 🎉 You're on the list. Early-bird price: https://example.com/course",
+      "isFavorite": false,
+      "usageCount": 186,
+      "createdAt": "2026-12-22T21:27:56.671Z",
+      "updatedAt": "2026-12-22T21:27:56.671Z"
+    },
+    {
+      "id": "cmxz7thq60006av56ony0uauo",
+      "name": "Book a call",
+      "category": "CONSULTATION",
+      "content": "Hi {{username}}! Let's talk. Grab a free 15-minute slot: https://example.com/book",
+      "isFavorite": false,
+      "usageCount": 38,
+      "createdAt": "2026-12-22T21:27:56.671Z",
+      "updatedAt": "2026-12-22T21:27:56.671Z"
+    }
+  ],
+  "messages": [
+    {
+      "id": "cmxz7ths1001qav56l3q1zn72",
+      "automationId": "cmxz7thqz000kav56tvb57cot",
+      "automationName": "Free weekly planning guide",
+      "recipientUsername": "nadia.bakes",
+      "content": "Here's the 10-minute weekly planning guide 👇",
+      "status": "DELIVERED",
+      "errorMessage": null,
+      "retryCount": 0,
+      "sentAt": "2026-12-22T21:23:56.561Z",
+      "deliveredAt": "2026-12-22T21:23:56.561Z",
+      "createdAt": "2026-12-22T21:23:56.561Z"
+    },
+    {
+      "id": "cmxz7ths1001rav56yb5mnji3",
+      "automationId": "cmxz7thqb0008av56dfswk4fn",
+      "automationName": "DM keyword: discount",
+      "recipientUsername": "theo.on.trails",
+      "content": "Use code REEL20 for 20% off, valid until Sunday.",
+      "status": "DELIVERED",
+      "errorMessage": null,
+      "retryCount": 0,
+      "sentAt": "2026-12-22T19:46:56.561Z",
+      "deliveredAt": "2026-12-22T19:46:56.561Z",
+      "createdAt": "2026-12-22T19:46:56.561Z"
+    },
+    {
+      "id": "cmxz7ths1001sav56shbg6oxc",
+      "automationId": "cmxz7thqh000aav56g83c74dd",
+      "automationName": "Thank story mentions",
+      "recipientUsername": "studio.wren",
+      "content": "You just made my day, thank you for sharing! 🧡 Here is 15% off as a thank you.",
+      "status": "DELIVERED",
+      "errorMessage": null,
+      "retryCount": 0,
+      "sentAt": "2026-12-22T18:09:56.561Z",
+      "deliveredAt": "2026-12-22T18:09:56.561Z",
+      "createdAt": "2026-12-22T18:09:56.561Z"
+    },
+    {
+      "id": "cmxz7ths1001tav56lazflgrw",
+      "automationId": "cmxz7thqw000iav56tfsu0no3",
+      "automationName": "Course launch",
+      "recipientUsername": "priya_sketches",
+      "content": "You're on the list 🎉 Early-bird price is locked in for 48 hours.",
+      "status": "DELIVERED",
+      "errorMessage": null,
+      "retryCount": 0,
+      "sentAt": "2026-12-22T16:32:56.561Z",
+      "deliveredAt": "2026-12-22T16:32:56.561Z",
+      "createdAt": "2026-12-22T16:32:56.561Z"
+    },
+    {
+      "id": "cmxz7ths1001uav56c69e3cpg",
+      "automationId": "cmxz7thqz000kav56tvb57cot",
+      "automationName": "Free weekly planning guide",
+      "recipientUsername": "coach.elliot",
+      "content": "Here's the 10-minute weekly planning guide 👇",
+      "status": "DELIVERED",
+      "errorMessage": null,
+      "retryCount": 0,
+      "sentAt": "2026-12-22T14:55:56.561Z",
+      "deliveredAt": "2026-12-22T14:55:56.561Z",
+      "createdAt": "2026-12-22T14:55:56.561Z"
+    },
+    {
+      "id": "cmxz7ths1001vav56sdhystzu",
+      "automationId": "cmxz7thqb0008av56dfswk4fn",
+      "automationName": "DM keyword: discount",
+      "recipientUsername": "the.plant.shelf",
+      "content": "Use code REEL20 for 20% off, valid until Sunday.",
+      "status": "DELIVERED",
+      "errorMessage": null,
+      "retryCount": 0,
+      "sentAt": "2026-12-22T13:18:56.561Z",
+      "deliveredAt": "2026-12-22T13:18:56.561Z",
+      "createdAt": "2026-12-22T13:18:56.561Z"
+    },
+    {
+      "id": "cmxz7ths1001wav56n3440ws5",
+      "automationId": "cmxz7thqs000gav56t6pfwgyd",
+      "automationName": "Reply to every story",
+      "recipientUsername": "omar.lifts",
+      "content": "So glad it helped! ❤️ I put the whole routine in one page 👇",
+      "status": "DELIVERED",
+      "errorMessage": null,
+      "retryCount": 0,
+      "sentAt": "2026-12-22T11:41:56.561Z",
+      "deliveredAt": "2026-12-22T11:41:56.561Z",
+      "createdAt": "2026-12-22T11:41:56.561Z"
+    },
+    {
+      "id": "cmxz7ths1001xav56gctgrqnq",
+      "automationId": "cmxz7thqw000iav56tfsu0no3",
+      "automationName": "Course launch",
+      "recipientUsername": "june_and_paper",
+      "content": "You're on the list 🎉 Early-bird price is locked in for 48 hours.",
+      "status": "DELIVERED",
+      "errorMessage": null,
+      "retryCount": 0,
+      "sentAt": "2026-12-22T10:04:56.561Z",
+      "deliveredAt": "2026-12-22T10:04:56.561Z",
+      "createdAt": "2026-12-22T10:04:56.561Z"
+    },
+    {
+      "id": "cmxz7ths1001yav56e5f4k2uv",
+      "automationId": "cmxz7thqz000kav56tvb57cot",
+      "automationName": "Free weekly planning guide",
+      "recipientUsername": "kitcheniris",
+      "content": "Here's the 10-minute weekly planning guide 👇",
+      "status": "DELIVERED",
+      "errorMessage": null,
+      "retryCount": 0,
+      "sentAt": "2026-12-22T08:27:56.561Z",
+      "deliveredAt": "2026-12-22T08:27:56.561Z",
+      "createdAt": "2026-12-22T08:27:56.561Z"
+    },
+    {
+      "id": "cmxz7ths1001zav56j88xfnrc",
+      "automationId": "cmxz7thqp000eav56z34174sw",
+      "automationName": "Rate card with email",
+      "recipientUsername": "ravi.makes.apps",
+      "content": "Sent! The rate card is also here 👇",
+      "status": "FAILED",
+      "errorMessage": "This person only accepts messages from people they follow.",
+      "retryCount": 2,
+      "sentAt": null,
+      "deliveredAt": null,
+      "createdAt": "2026-12-22T06:50:56.561Z"
+    },
+    {
+      "id": "cmxz7ths10020av56ifx375nk",
+      "automationId": "cmxz7thqs000gav56t6pfwgyd",
+      "automationName": "Reply to every story",
+      "recipientUsername": "slowmornings.co",
+      "content": "So glad it helped! ❤️ I put the whole routine in one page 👇",
+      "status": "DELIVERED",
+      "errorMessage": null,
+      "retryCount": 0,
+      "sentAt": "2026-12-22T05:13:56.561Z",
+      "deliveredAt": "2026-12-22T05:13:56.561Z",
+      "createdAt": "2026-12-22T05:13:56.561Z"
+    },
+    {
+      "id": "cmxz7ths10021av56bi1qdlu3",
+      "automationId": "cmxz7thqw000iav56tfsu0no3",
+      "automationName": "Course launch",
+      "recipientUsername": "tilda.travels",
+      "content": "You're on the list 🎉 Early-bird price is locked in for 48 hours.",
+      "status": "DELIVERED",
+      "errorMessage": null,
+      "retryCount": 0,
+      "sentAt": "2026-12-22T03:36:56.561Z",
+      "deliveredAt": "2026-12-22T03:36:56.561Z",
+      "createdAt": "2026-12-22T03:36:56.561Z"
+    },
+    {
+      "id": "cmxz7ths10022av561z024hyr",
+      "automationId": "cmxz7thqk000cav5697x3pmdj",
+      "automationName": "5 lessons carousel",
+      "recipientUsername": "nadia.bakes",
+      "content": "Here is the full write-up of all five lessons 👇",
+      "status": "DELIVERED",
+      "errorMessage": null,
+      "retryCount": 0,
+      "sentAt": "2026-12-22T01:59:56.561Z",
+      "deliveredAt": "2026-12-22T01:59:56.561Z",
+      "createdAt": "2026-12-22T01:59:56.561Z"
+    },
+    {
+      "id": "cmxz7ths10023av56tg7j2obx",
+      "automationId": "cmxz7thqp000eav56z34174sw",
+      "automationName": "Rate card with email",
+      "recipientUsername": "theo.on.trails",
+      "content": "Sent! The rate card is also here 👇",
+      "status": "DELIVERED",
+      "errorMessage": null,
+      "retryCount": 0,
+      "sentAt": "2026-12-22T00:22:56.561Z",
+      "deliveredAt": "2026-12-22T00:22:56.561Z",
+      "createdAt": "2026-12-22T00:22:56.561Z"
+    },
+    {
+      "id": "cmxz7ths10024av56x26ancyg",
+      "automationId": "cmxz7thqs000gav56t6pfwgyd",
+      "automationName": "Reply to every story",
+      "recipientUsername": "studio.wren",
+      "content": "So glad it helped! ❤️ I put the whole routine in one page 👇",
+      "status": "DELIVERED",
+      "errorMessage": null,
+      "retryCount": 0,
+      "sentAt": "2026-12-21T22:45:56.561Z",
+      "deliveredAt": "2026-12-21T22:45:56.561Z",
+      "createdAt": "2026-12-21T22:45:56.561Z"
+    },
+    {
+      "id": "cmxz7ths10025av563okklb60",
+      "automationId": "cmxz7thqh000aav56g83c74dd",
+      "automationName": "Thank story mentions",
+      "recipientUsername": "priya_sketches",
+      "content": "You just made my day, thank you for sharing! 🧡 Here is 15% off as a thank you.",
+      "status": "DELIVERED",
+      "errorMessage": null,
+      "retryCount": 0,
+      "sentAt": "2026-12-21T21:08:56.561Z",
+      "deliveredAt": "2026-12-21T21:08:56.561Z",
+      "createdAt": "2026-12-21T21:08:56.561Z"
+    },
+    {
+      "id": "cmxz7ths10026av56kz0xd4e2",
+      "automationId": "cmxz7thqk000cav5697x3pmdj",
+      "automationName": "5 lessons carousel",
+      "recipientUsername": "coach.elliot",
+      "content": "Here is the full write-up of all five lessons 👇",
+      "status": "DELIVERED",
+      "errorMessage": null,
+      "retryCount": 0,
+      "sentAt": "2026-12-21T19:31:56.561Z",
+      "deliveredAt": "2026-12-21T19:31:56.561Z",
+      "createdAt": "2026-12-21T19:31:56.561Z"
+    },
+    {
+      "id": "cmxz7ths10027av56wjo6owyx",
+      "automationId": "cmxz7thqp000eav56z34174sw",
+      "automationName": "Rate card with email",
+      "recipientUsername": "the.plant.shelf",
+      "content": "Sent! The rate card is also here 👇",
+      "status": "DELIVERED",
+      "errorMessage": null,
+      "retryCount": 0,
+      "sentAt": "2026-12-21T17:54:56.561Z",
+      "deliveredAt": "2026-12-21T17:54:56.561Z",
+      "createdAt": "2026-12-21T17:54:56.561Z"
+    },
+    {
+      "id": "cmxz7ths10028av569zxdilpk",
+      "automationId": "cmxz7thqb0008av56dfswk4fn",
+      "automationName": "DM keyword: discount",
+      "recipientUsername": "omar.lifts",
+      "content": "Use code REEL20 for 20% off, valid until Sunday.",
+      "status": "DELIVERED",
+      "errorMessage": null,
+      "retryCount": 0,
+      "sentAt": "2026-12-21T16:17:56.561Z",
+      "deliveredAt": "2026-12-21T16:17:56.561Z",
+      "createdAt": "2026-12-21T16:17:56.561Z"
+    },
+    {
+      "id": "cmxz7ths10029av56iijtecur",
+      "automationId": "cmxz7thqh000aav56g83c74dd",
+      "automationName": "Thank story mentions",
+      "recipientUsername": "june_and_paper",
+      "content": "You just made my day, thank you for sharing! 🧡 Here is 15% off as a thank you.",
+      "status": "DELIVERED",
+      "errorMessage": null,
+      "retryCount": 0,
+      "sentAt": "2026-12-21T14:40:56.561Z",
+      "deliveredAt": "2026-12-21T14:40:56.561Z",
+      "createdAt": "2026-12-21T14:40:56.561Z"
+    },
+    {
+      "id": "cmxz7ths1002aav561y48wsmp",
+      "automationId": "cmxz7thqk000cav5697x3pmdj",
+      "automationName": "5 lessons carousel",
+      "recipientUsername": "kitcheniris",
+      "content": "Here is the full write-up of all five lessons 👇",
+      "status": "DELIVERED",
+      "errorMessage": null,
+      "retryCount": 0,
+      "sentAt": "2026-12-21T13:03:56.561Z",
+      "deliveredAt": "2026-12-21T13:03:56.561Z",
+      "createdAt": "2026-12-21T13:03:56.561Z"
+    },
+    {
+      "id": "cmxz7ths1002bav565ewyy97q",
+      "automationId": "cmxz7thqz000kav56tvb57cot",
+      "automationName": "Free weekly planning guide",
+      "recipientUsername": "ravi.makes.apps",
+      "content": "Here's the 10-minute weekly planning guide 👇",
+      "status": "DELIVERED",
+      "errorMessage": null,
+      "retryCount": 0,
+      "sentAt": "2026-12-21T11:26:56.561Z",
+      "deliveredAt": "2026-12-21T11:26:56.561Z",
+      "createdAt": "2026-12-21T11:26:56.561Z"
+    },
+    {
+      "id": "cmxz7ths1002cav560nbsl3o5",
+      "automationId": "cmxz7thqb0008av56dfswk4fn",
+      "automationName": "DM keyword: discount",
+      "recipientUsername": "slowmornings.co",
+      "content": "Use code REEL20 for 20% off, valid until Sunday.",
+      "status": "DELIVERED",
+      "errorMessage": null,
+      "retryCount": 0,
+      "sentAt": "2026-12-21T09:49:56.561Z",
+      "deliveredAt": "2026-12-21T09:49:56.561Z",
+      "createdAt": "2026-12-21T09:49:56.561Z"
+    },
+    {
+      "id": "cmxz7ths1002dav56ncpyj6au",
+      "automationId": "cmxz7thqh000aav56g83c74dd",
+      "automationName": "Thank story mentions",
+      "recipientUsername": "tilda.travels",
+      "content": "You just made my day, thank you for sharing! 🧡 Here is 15% off as a thank you.",
+      "status": "DELIVERED",
+      "errorMessage": null,
+      "retryCount": 0,
+      "sentAt": "2026-12-21T08:12:56.561Z",
+      "deliveredAt": "2026-12-21T08:12:56.561Z",
+      "createdAt": "2026-12-21T08:12:56.561Z"
+    },
+    {
+      "id": "cmxz7ths1002eav56i7lmm539",
+      "automationId": "cmxz7thqw000iav56tfsu0no3",
+      "automationName": "Course launch",
+      "recipientUsername": "nadia.bakes",
+      "content": "You're on the list 🎉 Early-bird price is locked in for 48 hours.",
+      "status": "DELIVERED",
+      "errorMessage": null,
+      "retryCount": 0,
+      "sentAt": "2026-12-21T06:35:56.561Z",
+      "deliveredAt": "2026-12-21T06:35:56.561Z",
+      "createdAt": "2026-12-21T06:35:56.561Z"
+    },
+    {
+      "id": "cmxz7ths1002fav560mcbkd6n",
+      "automationId": "cmxz7thqz000kav56tvb57cot",
+      "automationName": "Free weekly planning guide",
+      "recipientUsername": "theo.on.trails",
+      "content": "Here's the 10-minute weekly planning guide 👇",
+      "status": "DELIVERED",
+      "errorMessage": null,
+      "retryCount": 0,
+      "sentAt": "2026-12-21T04:58:56.561Z",
+      "deliveredAt": "2026-12-21T04:58:56.561Z",
+      "createdAt": "2026-12-21T04:58:56.561Z"
+    },
+    {
+      "id": "cmxz7ths2002gav56810ohk8o",
+      "automationId": "cmxz7thqb0008av56dfswk4fn",
+      "automationName": "DM keyword: discount",
+      "recipientUsername": "studio.wren",
+      "content": "Use code REEL20 for 20% off, valid until Sunday.",
+      "status": "FAILED",
+      "errorMessage": "This person only accepts messages from people they follow.",
+      "retryCount": 2,
+      "sentAt": null,
+      "deliveredAt": null,
+      "createdAt": "2026-12-21T03:21:56.561Z"
+    },
+    {
+      "id": "cmxz7ths2002hav56p6ul33wa",
+      "automationId": "cmxz7thqs000gav56t6pfwgyd",
+      "automationName": "Reply to every story",
+      "recipientUsername": "priya_sketches",
+      "content": "So glad it helped! ❤️ I put the whole routine in one page 👇",
+      "status": "DELIVERED",
+      "errorMessage": null,
+      "retryCount": 0,
+      "sentAt": "2026-12-21T01:44:56.561Z",
+      "deliveredAt": "2026-12-21T01:44:56.561Z",
+      "createdAt": "2026-12-21T01:44:56.561Z"
+    },
+    {
+      "id": "cmxz7ths2002iav56hqz41cyh",
+      "automationId": "cmxz7thqw000iav56tfsu0no3",
+      "automationName": "Course launch",
+      "recipientUsername": "coach.elliot",
+      "content": "You're on the list 🎉 Early-bird price is locked in for 48 hours.",
+      "status": "DELIVERED",
+      "errorMessage": null,
+      "retryCount": 0,
+      "sentAt": "2026-12-21T00:07:56.561Z",
+      "deliveredAt": "2026-12-21T00:07:56.561Z",
+      "createdAt": "2026-12-21T00:07:56.561Z"
+    },
+    {
+      "id": "cmxz7ths2002jav56po0zcmm5",
+      "automationId": "cmxz7thqz000kav56tvb57cot",
+      "automationName": "Free weekly planning guide",
+      "recipientUsername": "the.plant.shelf",
+      "content": "Here's the 10-minute weekly planning guide 👇",
+      "status": "DELIVERED",
+      "errorMessage": null,
+      "retryCount": 0,
+      "sentAt": "2026-12-20T22:30:56.561Z",
+      "deliveredAt": "2026-12-20T22:30:56.561Z",
+      "createdAt": "2026-12-20T22:30:56.561Z"
+    },
+    {
+      "id": "cmxz7ths2002kav56oxw6bifp",
+      "automationId": "cmxz7thqp000eav56z34174sw",
+      "automationName": "Rate card with email",
+      "recipientUsername": "omar.lifts",
+      "content": "Sent! The rate card is also here 👇",
+      "status": "DELIVERED",
+      "errorMessage": null,
+      "retryCount": 0,
+      "sentAt": "2026-12-20T20:53:56.561Z",
+      "deliveredAt": "2026-12-20T20:53:56.561Z",
+      "createdAt": "2026-12-20T20:53:56.561Z"
+    },
+    {
+      "id": "cmxz7ths2002lav56ig9zu4xu",
+      "automationId": "cmxz7thqs000gav56t6pfwgyd",
+      "automationName": "Reply to every story",
+      "recipientUsername": "june_and_paper",
+      "content": "So glad it helped! ❤️ I put the whole routine in one page 👇",
+      "status": "DELIVERED",
+      "errorMessage": null,
+      "retryCount": 0,
+      "sentAt": "2026-12-20T19:16:56.561Z",
+      "deliveredAt": "2026-12-20T19:16:56.561Z",
+      "createdAt": "2026-12-20T19:16:56.561Z"
+    },
+    {
+      "id": "cmxz7ths2002mav56bm60g0o8",
+      "automationId": "cmxz7thqw000iav56tfsu0no3",
+      "automationName": "Course launch",
+      "recipientUsername": "kitcheniris",
+      "content": "You're on the list 🎉 Early-bird price is locked in for 48 hours.",
+      "status": "DELIVERED",
+      "errorMessage": null,
+      "retryCount": 0,
+      "sentAt": "2026-12-20T17:39:56.561Z",
+      "deliveredAt": "2026-12-20T17:39:56.561Z",
+      "createdAt": "2026-12-20T17:39:56.561Z"
+    },
+    {
+      "id": "cmxz7ths2002nav56w6ff84g7",
+      "automationId": "cmxz7thqk000cav5697x3pmdj",
+      "automationName": "5 lessons carousel",
+      "recipientUsername": "ravi.makes.apps",
+      "content": "Here is the full write-up of all five lessons 👇",
+      "status": "DELIVERED",
+      "errorMessage": null,
+      "retryCount": 0,
+      "sentAt": "2026-12-20T16:02:56.561Z",
+      "deliveredAt": "2026-12-20T16:02:56.561Z",
+      "createdAt": "2026-12-20T16:02:56.561Z"
+    },
+    {
+      "id": "cmxz7ths2002oav56ff15tt3y",
+      "automationId": "cmxz7thqp000eav56z34174sw",
+      "automationName": "Rate card with email",
+      "recipientUsername": "slowmornings.co",
+      "content": "Sent! The rate card is also here 👇",
+      "status": "DELIVERED",
+      "errorMessage": null,
+      "retryCount": 0,
+      "sentAt": "2026-12-20T14:25:56.561Z",
+      "deliveredAt": "2026-12-20T14:25:56.561Z",
+      "createdAt": "2026-12-20T14:25:56.561Z"
+    },
+    {
+      "id": "cmxz7ths2002pav561mvh649d",
+      "automationId": "cmxz7thqs000gav56t6pfwgyd",
+      "automationName": "Reply to every story",
+      "recipientUsername": "tilda.travels",
+      "content": "So glad it helped! ❤️ I put the whole routine in one page 👇",
+      "status": "DELIVERED",
+      "errorMessage": null,
+      "retryCount": 0,
+      "sentAt": "2026-12-20T12:48:56.561Z",
+      "deliveredAt": "2026-12-20T12:48:56.561Z",
+      "createdAt": "2026-12-20T12:48:56.561Z"
+    },
+    {
+      "id": "cmxz7ths2002qav56x3n6x8xc",
+      "automationId": "cmxz7thqh000aav56g83c74dd",
+      "automationName": "Thank story mentions",
+      "recipientUsername": "nadia.bakes",
+      "content": "You just made my day, thank you for sharing! 🧡 Here is 15% off as a thank you.",
+      "status": "DELIVERED",
+      "errorMessage": null,
+      "retryCount": 0,
+      "sentAt": "2026-12-20T11:11:56.561Z",
+      "deliveredAt": "2026-12-20T11:11:56.561Z",
+      "createdAt": "2026-12-20T11:11:56.561Z"
+    },
+    {
+      "id": "cmxz7ths2002rav56kj82vmvv",
+      "automationId": "cmxz7thqk000cav5697x3pmdj",
+      "automationName": "5 lessons carousel",
+      "recipientUsername": "theo.on.trails",
+      "content": "Here is the full write-up of all five lessons 👇",
+      "status": "DELIVERED",
+      "errorMessage": null,
+      "retryCount": 0,
+      "sentAt": "2026-12-20T09:34:56.561Z",
+      "deliveredAt": "2026-12-20T09:34:56.561Z",
+      "createdAt": "2026-12-20T09:34:56.561Z"
+    },
+    {
+      "id": "cmxz7ths2002sav560citd540",
+      "automationId": "cmxz7thqp000eav56z34174sw",
+      "automationName": "Rate card with email",
+      "recipientUsername": "studio.wren",
+      "content": "Sent! The rate card is also here 👇",
+      "status": "DELIVERED",
+      "errorMessage": null,
+      "retryCount": 0,
+      "sentAt": "2026-12-20T07:57:56.561Z",
+      "deliveredAt": "2026-12-20T07:57:56.561Z",
+      "createdAt": "2026-12-20T07:57:56.561Z"
+    },
+    {
+      "id": "cmxz7ths2002tav56y01byy2w",
+      "automationId": "cmxz7thqb0008av56dfswk4fn",
+      "automationName": "DM keyword: discount",
+      "recipientUsername": "priya_sketches",
+      "content": "Use code REEL20 for 20% off, valid until Sunday.",
+      "status": "DELIVERED",
+      "errorMessage": null,
+      "retryCount": 0,
+      "sentAt": "2026-12-20T06:20:56.561Z",
+      "deliveredAt": "2026-12-20T06:20:56.561Z",
+      "createdAt": "2026-12-20T06:20:56.561Z"
+    },
+    {
+      "id": "cmxz7ths2002uav56aaj8623d",
+      "automationId": "cmxz7thqh000aav56g83c74dd",
+      "automationName": "Thank story mentions",
+      "recipientUsername": "coach.elliot",
+      "content": "You just made my day, thank you for sharing! 🧡 Here is 15% off as a thank you.",
+      "status": "DELIVERED",
+      "errorMessage": null,
+      "retryCount": 0,
+      "sentAt": "2026-12-20T04:43:56.561Z",
+      "deliveredAt": "2026-12-20T04:43:56.561Z",
+      "createdAt": "2026-12-20T04:43:56.561Z"
+    },
+    {
+      "id": "cmxz7ths2002vav56epdcm9nw",
+      "automationId": "cmxz7thqk000cav5697x3pmdj",
+      "automationName": "5 lessons carousel",
+      "recipientUsername": "the.plant.shelf",
+      "content": "Here is the full write-up of all five lessons 👇",
+      "status": "DELIVERED",
+      "errorMessage": null,
+      "retryCount": 0,
+      "sentAt": "2026-12-20T03:06:56.561Z",
+      "deliveredAt": "2026-12-20T03:06:56.561Z",
+      "createdAt": "2026-12-20T03:06:56.561Z"
+    },
+    {
+      "id": "cmxz7ths2002wav56fn5qpo3g",
+      "automationId": "cmxz7thqz000kav56tvb57cot",
+      "automationName": "Free weekly planning guide",
+      "recipientUsername": "omar.lifts",
+      "content": "Here's the 10-minute weekly planning guide 👇",
+      "status": "DELIVERED",
+      "errorMessage": null,
+      "retryCount": 0,
+      "sentAt": "2026-12-20T01:29:56.561Z",
+      "deliveredAt": "2026-12-20T01:29:56.561Z",
+      "createdAt": "2026-12-20T01:29:56.561Z"
+    },
+    {
+      "id": "cmxz7ths2002xav56p5fv4ghy",
+      "automationId": "cmxz7thqb0008av56dfswk4fn",
+      "automationName": "DM keyword: discount",
+      "recipientUsername": "june_and_paper",
+      "content": "Use code REEL20 for 20% off, valid until Sunday.",
+      "status": "FAILED",
+      "errorMessage": "This person only accepts messages from people they follow.",
+      "retryCount": 2,
+      "sentAt": null,
+      "deliveredAt": null,
+      "createdAt": "2026-12-19T23:52:56.561Z"
+    },
+    {
+      "id": "cmxz7ths2002yav56desh5nul",
+      "automationId": "cmxz7thqh000aav56g83c74dd",
+      "automationName": "Thank story mentions",
+      "recipientUsername": "kitcheniris",
+      "content": "You just made my day, thank you for sharing! 🧡 Here is 15% off as a thank you.",
+      "status": "DELIVERED",
+      "errorMessage": null,
+      "retryCount": 0,
+      "sentAt": "2026-12-19T22:15:56.561Z",
+      "deliveredAt": "2026-12-19T22:15:56.561Z",
+      "createdAt": "2026-12-19T22:15:56.561Z"
+    },
+    {
+      "id": "cmxz7ths2002zav5631nvh76e",
+      "automationId": "cmxz7thqw000iav56tfsu0no3",
+      "automationName": "Course launch",
+      "recipientUsername": "ravi.makes.apps",
+      "content": "You're on the list 🎉 Early-bird price is locked in for 48 hours.",
+      "status": "DELIVERED",
+      "errorMessage": null,
+      "retryCount": 0,
+      "sentAt": "2026-12-19T20:38:56.561Z",
+      "deliveredAt": "2026-12-19T20:38:56.561Z",
+      "createdAt": "2026-12-19T20:38:56.561Z"
+    },
+    {
+      "id": "cmxz7ths20030av561nj7yfzr",
+      "automationId": "cmxz7thqz000kav56tvb57cot",
+      "automationName": "Free weekly planning guide",
+      "recipientUsername": "slowmornings.co",
+      "content": "Here's the 10-minute weekly planning guide 👇",
+      "status": "DELIVERED",
+      "errorMessage": null,
+      "retryCount": 0,
+      "sentAt": "2026-12-19T19:01:56.561Z",
+      "deliveredAt": "2026-12-19T19:01:56.561Z",
+      "createdAt": "2026-12-19T19:01:56.561Z"
+    },
+    {
+      "id": "cmxz7ths20031av566lvvudl1",
+      "automationId": "cmxz7thqb0008av56dfswk4fn",
+      "automationName": "DM keyword: discount",
+      "recipientUsername": "tilda.travels",
+      "content": "Use code REEL20 for 20% off, valid until Sunday.",
+      "status": "DELIVERED",
+      "errorMessage": null,
+      "retryCount": 0,
+      "sentAt": "2026-12-19T17:24:56.561Z",
+      "deliveredAt": "2026-12-19T17:24:56.561Z",
+      "createdAt": "2026-12-19T17:24:56.561Z"
+    },
+    {
+      "id": "cmxz7ths20032av56e18y6vvf",
+      "automationId": "cmxz7thqs000gav56t6pfwgyd",
+      "automationName": "Reply to every story",
+      "recipientUsername": "nadia.bakes",
+      "content": "So glad it helped! ❤️ I put the whole routine in one page 👇",
+      "status": "DELIVERED",
+      "errorMessage": null,
+      "retryCount": 0,
+      "sentAt": "2026-12-19T15:47:56.561Z",
+      "deliveredAt": "2026-12-19T15:47:56.561Z",
+      "createdAt": "2026-12-19T15:47:56.561Z"
+    },
+    {
+      "id": "cmxz7ths20033av56jo1l95ic",
+      "automationId": "cmxz7thqw000iav56tfsu0no3",
+      "automationName": "Course launch",
+      "recipientUsername": "theo.on.trails",
+      "content": "You're on the list 🎉 Early-bird price is locked in for 48 hours.",
+      "status": "DELIVERED",
+      "errorMessage": null,
+      "retryCount": 0,
+      "sentAt": "2026-12-19T14:10:56.561Z",
+      "deliveredAt": "2026-12-19T14:10:56.561Z",
+      "createdAt": "2026-12-19T14:10:56.561Z"
+    },
+    {
+      "id": "cmxz7ths20034av56fdj7bk5g",
+      "automationId": "cmxz7thqz000kav56tvb57cot",
+      "automationName": "Free weekly planning guide",
+      "recipientUsername": "studio.wren",
+      "content": "Here's the 10-minute weekly planning guide 👇",
+      "status": "DELIVERED",
+      "errorMessage": null,
+      "retryCount": 0,
+      "sentAt": "2026-12-19T12:33:56.561Z",
+      "deliveredAt": "2026-12-19T12:33:56.561Z",
+      "createdAt": "2026-12-19T12:33:56.561Z"
+    },
+    {
+      "id": "cmxz7ths20035av562d94ik7w",
+      "automationId": "cmxz7thqp000eav56z34174sw",
+      "automationName": "Rate card with email",
+      "recipientUsername": "priya_sketches",
+      "content": "Sent! The rate card is also here 👇",
+      "status": "DELIVERED",
+      "errorMessage": null,
+      "retryCount": 0,
+      "sentAt": "2026-12-19T10:56:56.561Z",
+      "deliveredAt": "2026-12-19T10:56:56.561Z",
+      "createdAt": "2026-12-19T10:56:56.561Z"
+    },
+    {
+      "id": "cmxz7ths20036av565e9562lg",
+      "automationId": "cmxz7thqs000gav56t6pfwgyd",
+      "automationName": "Reply to every story",
+      "recipientUsername": "coach.elliot",
+      "content": "So glad it helped! ❤️ I put the whole routine in one page 👇",
+      "status": "DELIVERED",
+      "errorMessage": null,
+      "retryCount": 0,
+      "sentAt": "2026-12-19T09:19:56.561Z",
+      "deliveredAt": "2026-12-19T09:19:56.561Z",
+      "createdAt": "2026-12-19T09:19:56.561Z"
+    },
+    {
+      "id": "cmxz7ths20037av567xfzabhg",
+      "automationId": "cmxz7thqw000iav56tfsu0no3",
+      "automationName": "Course launch",
+      "recipientUsername": "the.plant.shelf",
+      "content": "You're on the list 🎉 Early-bird price is locked in for 48 hours.",
+      "status": "DELIVERED",
+      "errorMessage": null,
+      "retryCount": 0,
+      "sentAt": "2026-12-19T07:42:56.561Z",
+      "deliveredAt": "2026-12-19T07:42:56.561Z",
+      "createdAt": "2026-12-19T07:42:56.561Z"
+    },
+    {
+      "id": "cmxz7ths20038av56qe7n7q4n",
+      "automationId": "cmxz7thqk000cav5697x3pmdj",
+      "automationName": "5 lessons carousel",
+      "recipientUsername": "omar.lifts",
+      "content": "Here is the full write-up of all five lessons 👇",
+      "status": "DELIVERED",
+      "errorMessage": null,
+      "retryCount": 0,
+      "sentAt": "2026-12-19T06:05:56.561Z",
+      "deliveredAt": "2026-12-19T06:05:56.561Z",
+      "createdAt": "2026-12-19T06:05:56.561Z"
+    },
+    {
+      "id": "cmxz7ths20039av56r4vvprtv",
+      "automationId": "cmxz7thqp000eav56z34174sw",
+      "automationName": "Rate card with email",
+      "recipientUsername": "june_and_paper",
+      "content": "Sent! The rate card is also here 👇",
+      "status": "DELIVERED",
+      "errorMessage": null,
+      "retryCount": 0,
+      "sentAt": "2026-12-19T04:28:56.561Z",
+      "deliveredAt": "2026-12-19T04:28:56.561Z",
+      "createdAt": "2026-12-19T04:28:56.561Z"
+    },
+    {
+      "id": "cmxz7ths2003aav5693joytz4",
+      "automationId": "cmxz7thqs000gav56t6pfwgyd",
+      "automationName": "Reply to every story",
+      "recipientUsername": "kitcheniris",
+      "content": "So glad it helped! ❤️ I put the whole routine in one page 👇",
+      "status": "DELIVERED",
+      "errorMessage": null,
+      "retryCount": 0,
+      "sentAt": "2026-12-19T02:51:56.561Z",
+      "deliveredAt": "2026-12-19T02:51:56.561Z",
+      "createdAt": "2026-12-19T02:51:56.561Z"
+    },
+    {
+      "id": "cmxz7ths2003bav56jzfv08c9",
+      "automationId": "cmxz7thqh000aav56g83c74dd",
+      "automationName": "Thank story mentions",
+      "recipientUsername": "ravi.makes.apps",
+      "content": "You just made my day, thank you for sharing! 🧡 Here is 15% off as a thank you.",
+      "status": "DELIVERED",
+      "errorMessage": null,
+      "retryCount": 0,
+      "sentAt": "2026-12-19T01:14:56.561Z",
+      "deliveredAt": "2026-12-19T01:14:56.561Z",
+      "createdAt": "2026-12-19T01:14:56.561Z"
+    },
+    {
+      "id": "cmxz7ths2003cav5649tsknb2",
+      "automationId": "cmxz7thqk000cav5697x3pmdj",
+      "automationName": "5 lessons carousel",
+      "recipientUsername": "slowmornings.co",
+      "content": "Here is the full write-up of all five lessons 👇",
+      "status": "DELIVERED",
+      "errorMessage": null,
+      "retryCount": 0,
+      "sentAt": "2026-12-18T23:37:56.561Z",
+      "deliveredAt": "2026-12-18T23:37:56.561Z",
+      "createdAt": "2026-12-18T23:37:56.561Z"
+    },
+    {
+      "id": "cmxz7ths2003dav56iwgbdbcu",
+      "automationId": "cmxz7thqp000eav56z34174sw",
+      "automationName": "Rate card with email",
+      "recipientUsername": "tilda.travels",
+      "content": "Sent! The rate card is also here 👇",
+      "status": "DELIVERED",
+      "errorMessage": null,
+      "retryCount": 0,
+      "sentAt": "2026-12-18T22:00:56.561Z",
+      "deliveredAt": "2026-12-18T22:00:56.561Z",
+      "createdAt": "2026-12-18T22:00:56.561Z"
+    },
+    {
+      "id": "cmxz7ths2003eav56qzv4ttia",
+      "automationId": "cmxz7thqb0008av56dfswk4fn",
+      "automationName": "DM keyword: discount",
+      "recipientUsername": "nadia.bakes",
+      "content": "Use code REEL20 for 20% off, valid until Sunday.",
+      "status": "FAILED",
+      "errorMessage": "This person only accepts messages from people they follow.",
+      "retryCount": 2,
+      "sentAt": null,
+      "deliveredAt": null,
+      "createdAt": "2026-12-18T20:23:56.561Z"
+    },
+    {
+      "id": "cmxz7ths2003fav5688gcncqk",
+      "automationId": "cmxz7thqh000aav56g83c74dd",
+      "automationName": "Thank story mentions",
+      "recipientUsername": "theo.on.trails",
+      "content": "You just made my day, thank you for sharing! 🧡 Here is 15% off as a thank you.",
+      "status": "DELIVERED",
+      "errorMessage": null,
+      "retryCount": 0,
+      "sentAt": "2026-12-18T18:46:56.561Z",
+      "deliveredAt": "2026-12-18T18:46:56.561Z",
+      "createdAt": "2026-12-18T18:46:56.561Z"
+    },
+    {
+      "id": "cmxz7ths2003gav56x441i9n2",
+      "automationId": "cmxz7thqk000cav5697x3pmdj",
+      "automationName": "5 lessons carousel",
+      "recipientUsername": "studio.wren",
+      "content": "Here is the full write-up of all five lessons 👇",
+      "status": "DELIVERED",
+      "errorMessage": null,
+      "retryCount": 0,
+      "sentAt": "2026-12-18T17:09:56.561Z",
+      "deliveredAt": "2026-12-18T17:09:56.561Z",
+      "createdAt": "2026-12-18T17:09:56.561Z"
+    },
+    {
+      "id": "cmxz7ths3003hav56v4a99det",
+      "automationId": "cmxz7thqz000kav56tvb57cot",
+      "automationName": "Free weekly planning guide",
+      "recipientUsername": "priya_sketches",
+      "content": "Here's the 10-minute weekly planning guide 👇",
+      "status": "DELIVERED",
+      "errorMessage": null,
+      "retryCount": 0,
+      "sentAt": "2026-12-18T15:32:56.561Z",
+      "deliveredAt": "2026-12-18T15:32:56.561Z",
+      "createdAt": "2026-12-18T15:32:56.561Z"
+    }
+  ],
+  "conversations": [
+    {
+      "id": "cmxz7thr3000mav56kydfnnnc",
+      "participantIgUserId": "mock-person-0",
+      "participantUsername": "nadia.bakes",
+      "lastMessageAt": "2026-12-22T21:23:56.561Z",
+      "lastMessagePreview": "This is exactly what I needed, thank you! 🙌",
+      "lastMessageDirection": "INBOUND"
+    },
+    {
+      "id": "cmxz7thr9000tav56omq1mujb",
+      "participantIgUserId": "mock-person-1",
+      "participantUsername": "theo.on.trails",
+      "lastMessageAt": "2026-12-22T21:01:56.561Z",
+      "lastMessagePreview": "yes please",
+      "lastMessageDirection": "INBOUND"
+    },
+    {
+      "id": "cmxz7thrd000yav5627xjvj95",
+      "participantIgUserId": "mock-person-2",
+      "participantUsername": "studio.wren",
+      "lastMessageAt": "2026-12-22T20:16:56.561Z",
+      "lastMessagePreview": "Sent! The rate card is also here 👇",
+      "lastMessageDirection": "OUTBOUND"
+    },
+    {
+      "id": "cmxz7thrg0014av564chnxxa6",
+      "participantIgUserId": "mock-person-3",
+      "participantUsername": "priya_sketches",
+      "lastMessageAt": "2026-12-22T18:17:56.561Z",
+      "lastMessagePreview": "Is there a payment plan?",
+      "lastMessageDirection": "INBOUND"
+    },
+    {
+      "id": "cmxz7thrk0019av56epkas0rp",
+      "participantIgUserId": "mock-person-4",
+      "participantUsername": "coach.elliot",
+      "lastMessageAt": "2026-12-22T16:07:56.561Z",
+      "lastMessagePreview": "You just made my day, thank you for sharing! 🧡 Here is 15% off as a thank you.",
+      "lastMessageDirection": "OUTBOUND"
+    },
+    {
+      "id": "cmxz7thrn001dav56hw4jkbj6",
+      "participantIgUserId": "mock-person-5",
+      "participantUsername": "the.plant.shelf",
+      "lastMessageAt": "2026-12-22T12:27:56.561Z",
+      "lastMessagePreview": "Worked perfectly 🌿",
+      "lastMessageDirection": "INBOUND"
+    },
+    {
+      "id": "cmxz7thrq001iav56aoa2o0bk",
+      "participantIgUserId": "mock-person-6",
+      "participantUsername": "omar.lifts",
+      "lastMessageAt": "2026-12-21T20:27:56.561Z",
+      "lastMessagePreview": "Here's the 10-minute weekly planning guide 👇",
+      "lastMessageDirection": "OUTBOUND"
+    },
+    {
+      "id": "cmxz7thrt001mav562d39pbic",
+      "participantIgUserId": "mock-person-7",
+      "participantUsername": "june_and_paper",
+      "lastMessageAt": "2026-12-21T13:47:56.561Z",
+      "lastMessagePreview": "Number 3 hit hard 😅",
+      "lastMessageDirection": "INBOUND"
+    }
+  ],
+  "threads": {
+    "cmxz7thr3000mav56kydfnnnc": [
+      {
+        "id": "cmxz7thr3000nav5604i987rx",
+        "direction": "INBOUND",
+        "content": "guide please!",
+        "createdAt": "2026-12-22T21:15:56.561Z"
+      },
+      {
+        "id": "cmxz7thr3000oav56vw1lzyjl",
+        "direction": "OUTBOUND",
+        "content": "Hey Nadia 👋 Tap below and I'll send it straight over.",
+        "createdAt": "2026-12-22T21:17:56.561Z"
+      },
+      {
+        "id": "cmxz7thr3000pav56rso9iewa",
+        "direction": "INBOUND",
+        "content": "Send me the guide",
+        "createdAt": "2026-12-22T21:19:56.561Z"
+      },
+      {
+        "id": "cmxz7thr3000qav56hsgjmj4a",
+        "direction": "OUTBOUND",
+        "content": "Here's the 10-minute weekly planning guide 👇",
+        "createdAt": "2026-12-22T21:21:56.561Z"
+      },
+      {
+        "id": "cmxz7thr3000rav56sr7jwhq1",
+        "direction": "INBOUND",
+        "content": "This is exactly what I needed, thank you! 🙌",
+        "createdAt": "2026-12-22T21:23:56.561Z"
+      }
+    ],
+    "cmxz7thr9000tav56omq1mujb": [
+      {
+        "id": "cmxz7thr9000uav56jh4gu9vo",
+        "direction": "INBOUND",
+        "content": "Replied to your story: how do you stay so consistent?",
+        "createdAt": "2026-12-22T20:57:56.561Z"
+      },
+      {
+        "id": "cmxz7thr9000vav56buud56kg",
+        "direction": "OUTBOUND",
+        "content": "So glad it helped! ❤️ I put the whole routine in one page, want it?",
+        "createdAt": "2026-12-22T20:59:56.561Z"
+      },
+      {
+        "id": "cmxz7thr9000wav56gtqfpo7b",
+        "direction": "INBOUND",
+        "content": "yes please",
+        "createdAt": "2026-12-22T21:01:56.561Z"
+      }
+    ],
+    "cmxz7thrd000yav5627xjvj95": [
+      {
+        "id": "cmxz7thrd000zav56ce843k5d",
+        "direction": "INBOUND",
+        "content": "pricing",
+        "createdAt": "2026-12-22T20:10:56.561Z"
+      },
+      {
+        "id": "cmxz7thrd0010av56zlqbv8tv",
+        "direction": "OUTBOUND",
+        "content": "Happy to share! What email should I send the rate card to?",
+        "createdAt": "2026-12-22T20:12:56.561Z"
+      },
+      {
+        "id": "cmxz7thrd0011av56vs06f8qj",
+        "direction": "INBOUND",
+        "content": "hello@studiowren.example",
+        "createdAt": "2026-12-22T20:14:56.561Z"
+      },
+      {
+        "id": "cmxz7thrd0012av56sbm2dy92",
+        "direction": "OUTBOUND",
+        "content": "Sent! The rate card is also here 👇",
+        "createdAt": "2026-12-22T20:16:56.561Z"
+      }
+    ],
+    "cmxz7thrg0014av564chnxxa6": [
+      {
+        "id": "cmxz7thrg0015av5647g0ykc1",
+        "direction": "INBOUND",
+        "content": "course",
+        "createdAt": "2026-12-22T18:13:56.561Z"
+      },
+      {
+        "id": "cmxz7thrg0016av56vcqcar6l",
+        "direction": "OUTBOUND",
+        "content": "You're on the list 🎉 Early-bird price is locked in for 48 hours.",
+        "createdAt": "2026-12-22T18:15:56.561Z"
+      },
+      {
+        "id": "cmxz7thrg0017av56ecc45vh9",
+        "direction": "INBOUND",
+        "content": "Is there a payment plan?",
+        "createdAt": "2026-12-22T18:17:56.561Z"
+      }
+    ],
+    "cmxz7thrk0019av56epkas0rp": [
+      {
+        "id": "cmxz7thrk001aav56l1p0l982",
+        "direction": "INBOUND",
+        "content": "Mentioned you in their story",
+        "createdAt": "2026-12-22T16:05:56.561Z"
+      },
+      {
+        "id": "cmxz7thrk001bav56ce2ywtse",
+        "direction": "OUTBOUND",
+        "content": "You just made my day, thank you for sharing! 🧡 Here is 15% off as a thank you.",
+        "createdAt": "2026-12-22T16:07:56.561Z"
+      }
+    ],
+    "cmxz7thrn001dav56hw4jkbj6": [
+      {
+        "id": "cmxz7thrn001eav560s8n6zxo",
+        "direction": "INBOUND",
+        "content": "discount",
+        "createdAt": "2026-12-22T12:23:56.561Z"
+      },
+      {
+        "id": "cmxz7thrn001fav56tia89scf",
+        "direction": "OUTBOUND",
+        "content": "Use code REEL20 for 20% off, valid until Sunday.",
+        "createdAt": "2026-12-22T12:25:56.561Z"
+      },
+      {
+        "id": "cmxz7thrn001gav56fzv5rj2s",
+        "direction": "INBOUND",
+        "content": "Worked perfectly 🌿",
+        "createdAt": "2026-12-22T12:27:56.561Z"
+      }
+    ],
+    "cmxz7thrq001iav56aoa2o0bk": [
+      {
+        "id": "cmxz7thrq001jav56kxh20rvz",
+        "direction": "INBOUND",
+        "content": "guide",
+        "createdAt": "2026-12-21T20:25:56.561Z"
+      },
+      {
+        "id": "cmxz7thrq001kav56qg4b3gzh",
+        "direction": "OUTBOUND",
+        "content": "Here's the 10-minute weekly planning guide 👇",
+        "createdAt": "2026-12-21T20:27:56.561Z"
+      }
+    ],
+    "cmxz7thrt001mav562d39pbic": [
+      {
+        "id": "cmxz7thrt001nav56j1cqwtfc",
+        "direction": "INBOUND",
+        "content": "lessons",
+        "createdAt": "2026-12-21T13:43:56.561Z"
+      },
+      {
+        "id": "cmxz7thrt001oav566hioh2o5",
+        "direction": "OUTBOUND",
+        "content": "Here is the full write-up of all five lessons 👇",
+        "createdAt": "2026-12-21T13:45:56.561Z"
+      },
+      {
+        "id": "cmxz7thrt001pav567a3ra2k8",
+        "direction": "INBOUND",
+        "content": "Number 3 hit hard 😅",
+        "createdAt": "2026-12-21T13:47:56.561Z"
+      }
+    ]
+  },
+  "leads": [
+    {
+      "id": "cmxz7thtb009qav56zpu8llru",
+      "username": "studio.wren",
+      "email": "hello@studiowren.example",
+      "phone": null,
+      "automationName": "Rate card with email",
+      "createdAt": "2026-12-22T20:27:56.561Z"
+    },
+    {
+      "id": "cmxz7thtb009rav5629fet5q0",
+      "username": "kitcheniris",
+      "email": "iris@kitcheniris.example",
+      "phone": "+1 555 0142",
+      "automationName": "Rate card with email",
+      "createdAt": "2026-12-22T14:27:56.561Z"
+    },
+    {
+      "id": "cmxz7thtb009sav569m8owpya",
+      "username": "ravi.makes.apps",
+      "email": "ravi@makesapps.example",
+      "phone": null,
+      "automationName": "Rate card with email",
+      "createdAt": "2026-12-22T02:27:56.561Z"
+    },
+    {
+      "id": "cmxz7thtb009tav563h0vcime",
+      "username": "slowmornings.co",
+      "email": "team@slowmornings.example",
+      "phone": "+1 555 0177",
+      "automationName": "Rate card with email",
+      "createdAt": "2026-12-21T14:27:56.561Z"
+    },
+    {
+      "id": "cmxz7thtb009uav56me73ftnx",
+      "username": "tilda.travels",
+      "email": "tilda@travels.example",
+      "phone": null,
+      "automationName": "Rate card with email",
+      "createdAt": "2026-12-20T17:27:56.561Z"
+    },
+    {
+      "id": "cmxz7thtb009vav561zoo2uof",
+      "username": "coach.elliot",
+      "email": null,
+      "phone": "+1 555 0119",
+      "automationName": "Rate card with email",
+      "createdAt": "2026-12-19T18:27:56.561Z"
+    }
+  ],
+  "notifications": [
+    {
+      "id": "cmxz7thtu00d8av56n1r21a82",
+      "type": "KEYWORD_MATCHED",
+      "title": "Keyword matched",
+      "message": "@nadia.bakes commented \"guide\" on your Reel.",
+      "isRead": false,
+      "metadata": null,
+      "createdAt": "2026-12-22T21:22:56.561Z"
+    },
+    {
+      "id": "cmxz7thtu00d9av56g0gojc4q",
+      "type": "KEYWORD_MATCHED",
+      "title": "Story reply answered",
+      "message": "@theo.on.trails replied to your story.",
+      "isRead": false,
+      "metadata": null,
+      "createdAt": "2026-12-22T21:01:56.561Z"
+    },
+    {
+      "id": "cmxz7thtu00daav56qwc0cows",
+      "type": "KEYWORD_MATCHED",
+      "title": "New lead",
+      "message": "@studio.wren shared an email address.",
+      "isRead": true,
+      "metadata": null,
+      "createdAt": "2026-12-22T20:16:56.561Z"
+    },
+    {
+      "id": "cmxz7thtu00dbav56fmja54bg",
+      "type": "DM_FAILED",
+      "title": "DM not delivered",
+      "message": "@ravi.makes.apps only accepts messages from people they follow.",
+      "isRead": true,
+      "metadata": null,
+      "createdAt": "2026-12-22T18:47:56.561Z"
+    },
+    {
+      "id": "cmxz7thtu00dcav56eb4xl6ce",
+      "type": "KEYWORD_MATCHED",
+      "title": "Keyword matched",
+      "message": "@priya_sketches commented \"course\" on your Reel.",
+      "isRead": true,
+      "metadata": null,
+      "createdAt": "2026-12-22T18:17:56.561Z"
+    },
+    {
+      "id": "cmxz7thtu00ddav56cas1vpns",
+      "type": "AUTOMATION_STARTED",
+      "title": "Automation is live",
+      "message": "\"Free weekly planning guide\" is watching for comments.",
+      "isRead": true,
+      "metadata": null,
+      "createdAt": "2026-12-17T21:27:56.561Z"
+    }
+  ],
+  "dashboard": {
+    "totalAutomations": 7,
+    "activeAutomations": 6,
+    "messagesSent": 4523,
+    "commentsDetected": 4733,
+    "successRate": 98,
+    "messagesTrend": [
+      {
+        "date": "Dec 9",
+        "sent": 50,
+        "failed": 2
+      },
+      {
+        "date": "Dec 10",
+        "sent": 59,
+        "failed": 1
+      },
+      {
+        "date": "Dec 11",
+        "sent": 56,
+        "failed": 0
+      },
+      {
+        "date": "Dec 12",
+        "sent": 65,
+        "failed": 0
+      },
+      {
+        "date": "Dec 13",
+        "sent": 71,
+        "failed": 2
+      },
+      {
+        "date": "Dec 14",
+        "sent": 60,
+        "failed": 0
+      },
+      {
+        "date": "Dec 15",
+        "sent": 48,
+        "failed": 0
+      },
+      {
+        "date": "Dec 16",
+        "sent": 46,
+        "failed": 1
+      },
+      {
+        "date": "Dec 17",
+        "sent": 54,
+        "failed": 2
+      },
+      {
+        "date": "Dec 18",
+        "sent": 55,
+        "failed": 0
+      },
+      {
+        "date": "Dec 19",
+        "sent": 63,
+        "failed": 1
+      },
+      {
+        "date": "Dec 20",
+        "sent": 70,
+        "failed": 0
+      },
+      {
+        "date": "Dec 21",
+        "sent": 64,
+        "failed": 2
+      },
+      {
+        "date": "Dec 22",
+        "sent": 60,
+        "failed": 1
+      }
+    ],
+    "recentActivity": [
+      {
+        "id": "cmxz7thtu00d8av56n1r21a82",
+        "type": "KEYWORD_MATCHED",
+        "title": "Keyword matched",
+        "message": "@nadia.bakes commented \"guide\" on your Reel.",
+        "isRead": false,
+        "metadata": null,
+        "createdAt": "2026-12-22T21:22:56.561Z"
+      },
+      {
+        "id": "cmxz7thtu00d9av56g0gojc4q",
+        "type": "KEYWORD_MATCHED",
+        "title": "Story reply answered",
+        "message": "@theo.on.trails replied to your story.",
+        "isRead": false,
+        "metadata": null,
+        "createdAt": "2026-12-22T21:01:56.561Z"
+      },
+      {
+        "id": "cmxz7thtu00daav56qwc0cows",
+        "type": "KEYWORD_MATCHED",
+        "title": "New lead",
+        "message": "@studio.wren shared an email address.",
+        "isRead": true,
+        "metadata": null,
+        "createdAt": "2026-12-22T20:16:56.561Z"
+      },
+      {
+        "id": "cmxz7thtu00dbav56fmja54bg",
+        "type": "DM_FAILED",
+        "title": "DM not delivered",
+        "message": "@ravi.makes.apps only accepts messages from people they follow.",
+        "isRead": true,
+        "metadata": null,
+        "createdAt": "2026-12-22T18:47:56.561Z"
+      },
+      {
+        "id": "cmxz7thtu00dcav56eb4xl6ce",
+        "type": "KEYWORD_MATCHED",
+        "title": "Keyword matched",
+        "message": "@priya_sketches commented \"course\" on your Reel.",
+        "isRead": true,
+        "metadata": null,
+        "createdAt": "2026-12-22T18:17:56.561Z"
+      },
+      {
+        "id": "cmxz7thtu00ddav56cas1vpns",
+        "type": "AUTOMATION_STARTED",
+        "title": "Automation is live",
+        "message": "\"Free weekly planning guide\" is watching for comments.",
+        "isRead": true,
+        "metadata": null,
+        "createdAt": "2026-12-17T21:27:56.561Z"
+      }
+    ]
+  },
+  "analytics": {
+    "daily": {
+      "range": "daily",
+      "series": [
+        {
+          "label": "Nov 22",
+          "commentsDetected": 68,
+          "dmsSent": 66,
+          "dmsFailed": 1
+        },
+        {
+          "label": "Nov 23",
+          "commentsDetected": 43,
+          "dmsSent": 40,
+          "dmsFailed": 2
+        },
+        {
+          "label": "Nov 24",
+          "commentsDetected": 42,
+          "dmsSent": 41,
+          "dmsFailed": 0
+        },
+        {
+          "label": "Nov 25",
+          "commentsDetected": 50,
+          "dmsSent": 48,
+          "dmsFailed": 1
+        },
+        {
+          "label": "Nov 26",
+          "commentsDetected": 45,
+          "dmsSent": 44,
+          "dmsFailed": 0
+        },
+        {
+          "label": "Nov 27",
+          "commentsDetected": 39,
+          "dmsSent": 36,
+          "dmsFailed": 2
+        },
+        {
+          "label": "Nov 28",
+          "commentsDetected": 62,
+          "dmsSent": 60,
+          "dmsFailed": 1
+        },
+        {
+          "label": "Nov 29",
+          "commentsDetected": 70,
+          "dmsSent": 69,
+          "dmsFailed": 0
+        },
+        {
+          "label": "Nov 30",
+          "commentsDetected": 51,
+          "dmsSent": 50,
+          "dmsFailed": 0
+        },
+        {
+          "label": "Dec 1",
+          "commentsDetected": 49,
+          "dmsSent": 46,
+          "dmsFailed": 2
+        },
+        {
+          "label": "Dec 2",
+          "commentsDetected": 57,
+          "dmsSent": 56,
+          "dmsFailed": 0
+        },
+        {
+          "label": "Dec 3",
+          "commentsDetected": 57,
+          "dmsSent": 56,
+          "dmsFailed": 0
+        },
+        {
+          "label": "Dec 4",
+          "commentsDetected": 46,
+          "dmsSent": 44,
+          "dmsFailed": 1
+        },
+        {
+          "label": "Dec 5",
+          "commentsDetected": 60,
+          "dmsSent": 57,
+          "dmsFailed": 2
+        },
+        {
+          "label": "Dec 6",
+          "commentsDetected": 67,
+          "dmsSent": 66,
+          "dmsFailed": 0
+        },
+        {
+          "label": "Dec 7",
+          "commentsDetected": 51,
+          "dmsSent": 49,
+          "dmsFailed": 1
+        },
+        {
+          "label": "Dec 8",
+          "commentsDetected": 45,
+          "dmsSent": 44,
+          "dmsFailed": 0
+        },
+        {
+          "label": "Dec 9",
+          "commentsDetected": 53,
+          "dmsSent": 50,
+          "dmsFailed": 2
+        },
+        {
+          "label": "Dec 10",
+          "commentsDetected": 61,
+          "dmsSent": 59,
+          "dmsFailed": 1
+        },
+        {
+          "label": "Dec 11",
+          "commentsDetected": 57,
+          "dmsSent": 56,
+          "dmsFailed": 0
+        },
+        {
+          "label": "Dec 12",
+          "commentsDetected": 66,
+          "dmsSent": 65,
+          "dmsFailed": 0
+        },
+        {
+          "label": "Dec 13",
+          "commentsDetected": 74,
+          "dmsSent": 71,
+          "dmsFailed": 2
+        },
+        {
+          "label": "Dec 14",
+          "commentsDetected": 61,
+          "dmsSent": 60,
+          "dmsFailed": 0
+        },
+        {
+          "label": "Dec 15",
+          "commentsDetected": 49,
+          "dmsSent": 48,
+          "dmsFailed": 0
+        },
+        {
+          "label": "Dec 16",
+          "commentsDetected": 48,
+          "dmsSent": 46,
+          "dmsFailed": 1
+        },
+        {
+          "label": "Dec 17",
+          "commentsDetected": 57,
+          "dmsSent": 54,
+          "dmsFailed": 2
+        },
+        {
+          "label": "Dec 18",
+          "commentsDetected": 56,
+          "dmsSent": 55,
+          "dmsFailed": 0
+        },
+        {
+          "label": "Dec 19",
+          "commentsDetected": 65,
+          "dmsSent": 63,
+          "dmsFailed": 1
+        },
+        {
+          "label": "Dec 20",
+          "commentsDetected": 71,
+          "dmsSent": 70,
+          "dmsFailed": 0
+        },
+        {
+          "label": "Dec 21",
+          "commentsDetected": 67,
+          "dmsSent": 64,
+          "dmsFailed": 2
+        },
+        {
+          "label": "Dec 22",
+          "commentsDetected": 62,
+          "dmsSent": 60,
+          "dmsFailed": 1
+        }
+      ],
+      "topKeywords": [
+        {
+          "keyword": "guide",
+          "count": 86
+        },
+        {
+          "keyword": "course",
+          "count": 57
+        },
+        {
+          "keyword": "lessons",
+          "count": 34
+        },
+        {
+          "keyword": "pricing",
+          "count": 29
+        },
+        {
+          "keyword": "send me",
+          "count": 18
+        }
+      ],
+      "mostActiveReel": {
+        "reelId": "mock-reel-18000000000000001",
+        "thumbnailUrl": "http://localhost:8080/sample/reel1.svg",
+        "triggerCount": 534
+      },
+      "conversionRate": 96.8,
+      "totalCommentsDetected": 1749,
+      "totalDmsSent": 1693
+    },
+    "weekly": {
+      "range": "weekly",
+      "series": [
+        {
+          "label": "2026-W40",
+          "commentsDetected": 190,
+          "dmsSent": 181,
+          "dmsFailed": 3
+        },
+        {
+          "label": "2026-W41",
+          "commentsDetected": 238,
+          "dmsSent": 224,
+          "dmsFailed": 7
+        },
+        {
+          "label": "2026-W42",
+          "commentsDetected": 240,
+          "dmsSent": 228,
+          "dmsFailed": 5
+        },
+        {
+          "label": "2026-W43",
+          "commentsDetected": 279,
+          "dmsSent": 268,
+          "dmsFailed": 4
+        },
+        {
+          "label": "2026-W44",
+          "commentsDetected": 298,
+          "dmsSent": 285,
+          "dmsFailed": 6
+        },
+        {
+          "label": "2026-W45",
+          "commentsDetected": 300,
+          "dmsSent": 288,
+          "dmsFailed": 5
+        },
+        {
+          "label": "2026-W46",
+          "commentsDetected": 335,
+          "dmsSent": 322,
+          "dmsFailed": 6
+        },
+        {
+          "label": "2026-W47",
+          "commentsDetected": 355,
+          "dmsSent": 344,
+          "dmsFailed": 4
+        },
+        {
+          "label": "2026-W48",
+          "commentsDetected": 351,
+          "dmsSent": 338,
+          "dmsFailed": 6
+        },
+        {
+          "label": "2026-W49",
+          "commentsDetected": 387,
+          "dmsSent": 375,
+          "dmsFailed": 5
+        },
+        {
+          "label": "2026-W50",
+          "commentsDetected": 407,
+          "dmsSent": 394,
+          "dmsFailed": 6
+        },
+        {
+          "label": "2026-W51",
+          "commentsDetected": 407,
+          "dmsSent": 396,
+          "dmsFailed": 4
+        },
+        {
+          "label": "2026-W52",
+          "commentsDetected": 129,
+          "dmsSent": 124,
+          "dmsFailed": 3
+        }
+      ],
+      "topKeywords": [
+        {
+          "keyword": "guide",
+          "count": 86
+        },
+        {
+          "keyword": "course",
+          "count": 57
+        },
+        {
+          "keyword": "lessons",
+          "count": 34
+        },
+        {
+          "keyword": "pricing",
+          "count": 29
+        },
+        {
+          "keyword": "send me",
+          "count": 18
+        }
+      ],
+      "mostActiveReel": {
+        "reelId": "mock-reel-18000000000000001",
+        "thumbnailUrl": "http://localhost:8080/sample/reel1.svg",
+        "triggerCount": 534
+      },
+      "conversionRate": 96.2,
+      "totalCommentsDetected": 3916,
+      "totalDmsSent": 3767
+    },
+    "monthly": {
+      "range": "monthly",
+      "series": [
+        {
+          "label": "2026-08",
+          "commentsDetected": 134,
+          "dmsSent": 122,
+          "dmsFailed": 5
+        },
+        {
+          "label": "2026-09",
+          "commentsDetected": 738,
+          "dmsSent": 686,
+          "dmsFailed": 22
+        },
+        {
+          "label": "2026-10",
+          "commentsDetected": 1140,
+          "dmsSent": 1086,
+          "dmsFailed": 23
+        },
+        {
+          "label": "2026-11",
+          "commentsDetected": 1442,
+          "dmsSent": 1390,
+          "dmsFailed": 22
+        },
+        {
+          "label": "2026-12",
+          "commentsDetected": 1279,
+          "dmsSent": 1239,
+          "dmsFailed": 18
+        }
+      ],
+      "topKeywords": [
+        {
+          "keyword": "guide",
+          "count": 86
+        },
+        {
+          "keyword": "course",
+          "count": 57
+        },
+        {
+          "keyword": "lessons",
+          "count": 34
+        },
+        {
+          "keyword": "pricing",
+          "count": 29
+        },
+        {
+          "keyword": "send me",
+          "count": 18
+        }
+      ],
+      "mostActiveReel": {
+        "reelId": "mock-reel-18000000000000001",
+        "thumbnailUrl": "http://localhost:8080/sample/reel1.svg",
+        "triggerCount": 534
+      },
+      "conversionRate": 95.6,
+      "totalCommentsDetected": 4733,
+      "totalDmsSent": 4523
+    }
+  }
+}

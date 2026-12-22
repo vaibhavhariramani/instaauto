@@ -16,6 +16,8 @@ const envSchema = z.object({
 
   FRONTEND_URL: z.string().url().default('http://localhost:5173'),
   COOKIE_DOMAIN: z.string().optional(),
+  // Session cookies need HTTPS in production. Set to 'false' only when serving over plain HTTP.
+  COOKIE_SECURE: z.enum(['true', 'false']).optional(),
 
   // The mobile app's custom URL scheme (see apps/mobile/app.config.ts `scheme`) - used to
   // redirect the Instagram OAuth callback straight back into the native app (same scheme for
@@ -34,6 +36,9 @@ const envSchema = z.object({
   APPLE_BUNDLE_ID: z.string().default('com.vaibhavhariramani.instaauto'),
 
   INSTAGRAM_MOCK_MODE: boolFromString,
+
+  // Set when you run InstaAuto for yourself: every account gets the Business plan, without billing.
+  SELF_HOSTED: boolFromString,
 
   META_APP_ID: z.string().optional(),
   META_APP_SECRET: z.string().optional(),
@@ -66,6 +71,7 @@ if (!parsed.success) {
 export const config = parsed.data;
 
 export const isProduction = config.NODE_ENV === 'production';
+export const cookieSecure = config.COOKIE_SECURE ? config.COOKIE_SECURE === 'true' : isProduction;
 
 export const metaConfigured = Boolean(
   config.META_APP_ID && config.META_APP_SECRET && config.META_VERIFY_TOKEN,

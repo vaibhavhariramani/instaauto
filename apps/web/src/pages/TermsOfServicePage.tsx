@@ -1,3 +1,5 @@
+import { Link } from 'react-router-dom';
+
 export default function TermsOfServicePage() {
   return (
     <div className="mx-auto max-w-3xl px-6 py-16">
@@ -20,8 +22,8 @@ export default function TermsOfServicePage() {
           <p className="mt-2">
             You must be at least 18 years old, able to form a binding contract, and the owner or
             authorized administrator of the Instagram Professional (Business or Creator) account you
-            connect. You&apos;re responsible for keeping your Google Sign-In credentials and connected
-            Instagram access secure.
+            connect. You&apos;re responsible for keeping your Google Sign-In credentials and
+            connected Instagram access secure.
           </p>
         </section>
 
@@ -29,27 +31,44 @@ export default function TermsOfServicePage() {
           <h2 className="text-lg font-semibold text-foreground">3. Acceptable use</h2>
           <p className="mt-2">You agree to use InstaAuto only to:</p>
           <ul className="mt-2 list-disc space-y-2 pl-5">
-            <li>Automate replies to comments on Reels and accounts you own or are authorized to manage.</li>
-            <li>Send messages that comply with Meta&apos;s Platform Policies, Instagram&apos;s Community Guidelines, and applicable law (including anti-spam and data protection law).</li>
+            <li>
+              Automate replies to comments on Reels and accounts you own or are authorized to
+              manage.
+            </li>
+            <li>
+              Send messages that comply with Meta&apos;s Platform Policies, Instagram&apos;s
+              Community Guidelines, and applicable law (including anti-spam and data protection
+              law).
+            </li>
           </ul>
           <p className="mt-2">You agree not to:</p>
           <ul className="mt-2 list-disc space-y-2 pl-5">
-            <li>Use InstaAuto to send unsolicited, deceptive, or harassing messages, or to message anyone who has not commented your configured trigger keyword on your own Reel.</li>
-            <li>Scrape, reverse-engineer, or access Instagram outside of the official APIs InstaAuto uses.</li>
+            <li>
+              Use InstaAuto to send unsolicited, deceptive, or harassing messages, or to message
+              anyone who has not commented your configured trigger keyword on your own Reel.
+            </li>
+            <li>
+              Scrape, reverse-engineer, or access Instagram outside of the official APIs InstaAuto
+              uses.
+            </li>
             <li>Use another person&apos;s Instagram account without authorization.</li>
-            <li>Attempt to disrupt, overload, or gain unauthorized access to InstaAuto&apos;s systems.</li>
+            <li>
+              Attempt to disrupt, overload, or gain unauthorized access to InstaAuto&apos;s systems.
+            </li>
           </ul>
         </section>
 
         <section>
-          <h2 className="text-lg font-semibold text-foreground">4. Your content and Instagram data</h2>
+          <h2 className="text-lg font-semibold text-foreground">
+            4. Your content and Instagram data
+          </h2>
           <p className="mt-2">
             You retain ownership of your automation configurations, message templates, and any
             content you create in InstaAuto. We access and store Instagram data (profile info,
             comments, message content) strictly as described in our{' '}
-            <a href="/privacy" className="text-foreground underline">
+            <Link to="/privacy" className="text-foreground underline">
               Privacy Policy
-            </a>{' '}
+            </Link>{' '}
             — solely to operate the automations you configure.
           </p>
         </section>
@@ -70,11 +89,11 @@ export default function TermsOfServicePage() {
           <p className="mt-2">
             We may suspend or terminate your access if you violate these terms, Meta&apos;s
             policies, or applicable law, or if your connected Instagram account loses the
-            permissions InstaAuto needs to operate. You may stop using InstaAuto and disconnect
-            your Instagram account at any time — see our{' '}
-            <a href="/data-deletion" className="text-foreground underline">
+            permissions InstaAuto needs to operate. You may stop using InstaAuto and disconnect your
+            Instagram account at any time — see our{' '}
+            <Link to="/data-deletion" className="text-foreground underline">
               Data Deletion Instructions
-            </a>{' '}
+            </Link>{' '}
             to also remove your stored data.
           </p>
         </section>
@@ -104,8 +123,8 @@ export default function TermsOfServicePage() {
           <h2 className="text-lg font-semibold text-foreground">9. Changes to these terms</h2>
           <p className="mt-2">
             We may update these terms from time to time. If we make material changes, we&apos;ll
-            notify you in-app or by email before they take effect. Continuing to use InstaAuto
-            after changes take effect means you accept the updated terms.
+            notify you in-app or by email before they take effect. Continuing to use InstaAuto after
+            changes take effect means you accept the updated terms.
           </p>
         </section>
 
