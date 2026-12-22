@@ -1,6 +1,6 @@
 # Security-sensitive paths require review from the repo owner before merge. This only actually
 # blocks merging once branch protection has "Require review from Code Owners" enabled on main
-# (see docs/security-billing-audit.md's CI/CD checklist) - this file alone doesn't enforce it.
+# - this file alone doesn't enforce it.
 
 # This file and all CI/CD workflows
 /.github/                                              @vaibhavhariramani

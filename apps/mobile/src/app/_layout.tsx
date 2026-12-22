@@ -72,7 +72,7 @@ function RootNavigator() {
 // cache otherwise rehydrates old-shaped objects from disk on the next launch, straight into
 // screens that assume the new shape (e.g. automation.publicReplyMessages.length crashing
 // because a pre-update cache entry still only has the old publicReplyMessage: string | null).
-const CACHE_SCHEMA_VERSION = 'v2';
+const CACHE_SCHEMA_VERSION = 'v3';
 
 export default function RootLayout() {
   const colorScheme = useColorScheme();

@@ -18,23 +18,35 @@ import { Button } from '@/components/ui/Button';
 import { TextField } from '@/components/ui/TextField';
 import { Card } from '@/components/ui/Card';
 import { HeaderBackButton } from '@/components/ui/HeaderBackButton';
+import { SegmentedControl } from '@/components/ui/SegmentedControl';
 import { MultiTextEditor } from '@/components/ui/MultiTextEditor';
 import { LinkButtonsEditor, type LinkButtonValue } from '@/components/ui/LinkButtonsEditor';
 import { TemplateVariableChips, appendTemplateToken } from '@/components/ui/TemplateVariableChips';
-import { useInstagramAccounts, useReels } from '@/api/instagram';
+import { useInstagramAccounts, usePosts, useReels } from '@/api/instagram';
 import { useCreateAutomation } from '@/api/automations';
 import { extractErrorMessage } from '@/api/client';
-import type { ReelDto } from '@instaauto/shared';
+import type { PostMediaDto, ReelDto } from '@instaauto/shared';
+
+type MediaKind = 'REELS' | 'POSTS';
+type PickableMedia = (ReelDto & { postType: 'REEL' }) | PostMediaDto;
+
+const MEDIA_PAGE_SIZE = 9;
 
 export default function NewAutomationScreen() {
   const { data: accounts, isLoading: accountsLoading } = useInstagramAccounts();
   const [accountId, setAccountId] = useState<string | undefined>(undefined);
   const activeAccountId = accountId ?? accounts?.[0]?.id;
 
-  const { data: reels, isLoading: reelsLoading } = useReels(activeAccountId);
-  const [selectedReel, setSelectedReel] = useState<ReelDto | null>(null);
-  const REELS_PAGE_SIZE = 9;
-  const [visibleReelCount, setVisibleReelCount] = useState(REELS_PAGE_SIZE);
+  const [mediaKind, setMediaKind] = useState<MediaKind>('REELS');
+  const showingReels = mediaKind === 'REELS';
+  const reelsQuery = useReels(showingReels ? activeAccountId : undefined);
+  const postsQuery = usePosts(showingReels ? undefined : activeAccountId);
+  const mediaQuery = showingReels ? reelsQuery : postsQuery;
+  const media: PickableMedia[] = showingReels
+    ? (reelsQuery.data ?? []).map((reel) => ({ ...reel, postType: 'REEL' as const }))
+    : (postsQuery.data ?? []);
+  const [selectedMedia, setSelectedMedia] = useState<PickableMedia | null>(null);
+  const [visibleCount, setVisibleCount] = useState(MEDIA_PAGE_SIZE);
 
   const [name, setName] = useState('');
   const [keywords, setKeywords] = useState('');
@@ -59,7 +71,8 @@ export default function NewAutomationScreen() {
           Connect an Instagram account first
         </Text>
         <Text className="text-center text-xs text-neutral-600 dark:text-neutral-500">
-          Automations reply on a specific Reel, so you'll need a connected account to pick from.
+          Automations reply on a specific Reel or post, so you&apos;ll need a connected account to
+          pick from.
         </Text>
         <Button
           label="Go to Settings"
@@ -72,8 +85,8 @@ export default function NewAutomationScreen() {
 
   const onSubmit = async () => {
     setError(null);
-    if (!activeAccountId || !selectedReel) {
-      setError('Pick a Reel to attach this automation to.');
+    if (!activeAccountId || !selectedMedia) {
+      setError('Pick a Reel or post to attach this automation to.');
       return;
     }
     const parsedKeywords = keywords
@@ -102,11 +115,11 @@ export default function NewAutomationScreen() {
       await create.mutateAsync({
         name: name.trim(),
         instagramAccountId: activeAccountId,
-        postType: 'REEL',
-        reelId: selectedReel.id,
-        reelThumbnailUrl: selectedReel.thumbnailUrl,
-        reelPermalink: selectedReel.permalink,
-        reelCaption: selectedReel.caption,
+        postType: selectedMedia.postType,
+        reelId: selectedMedia.id,
+        reelThumbnailUrl: selectedMedia.thumbnailUrl,
+        reelPermalink: selectedMedia.permalink,
+        reelCaption: selectedMedia.caption,
         triggerKeywords: parsedKeywords,
         matchType: 'CONTAINS',
         replyMessage: replyMessage.trim(),
@@ -157,8 +170,8 @@ export default function NewAutomationScreen() {
                     key={a.id}
                     onPress={() => {
                       setAccountId(a.id);
-                      setSelectedReel(null);
-                      setVisibleReelCount(REELS_PAGE_SIZE);
+                      setSelectedMedia(null);
+                      setVisibleCount(MEDIA_PAGE_SIZE);
                     }}
                     className={`rounded-full border px-3 py-2 ${
                       activeAccountId === a.id
@@ -183,36 +196,60 @@ export default function NewAutomationScreen() {
 
           <View className="gap-2">
             <Text className="px-1 text-xs font-medium uppercase tracking-wide text-neutral-600 dark:text-neutral-500">
-              Pick a Reel
+              Pick a Reel or post
             </Text>
+            <SegmentedControl
+              value={mediaKind}
+              onChange={(kind) => {
+                Haptics.selectionAsync();
+                setMediaKind(kind);
+                setSelectedMedia(null);
+                setVisibleCount(MEDIA_PAGE_SIZE);
+              }}
+              options={[
+                { value: 'REELS', label: 'Reels' },
+                { value: 'POSTS', label: 'Photos & carousels' },
+              ]}
+            />
             <Card>
-              {reelsLoading ? (
+              {mediaQuery.isLoading ? (
                 <ActivityIndicator color="#5e6ad2" />
-              ) : !reels || reels.length === 0 ? (
+              ) : mediaQuery.isError ? (
                 <Text className="py-4 text-center text-sm text-neutral-600 dark:text-neutral-400">
-                  No Reels found on this account yet.
+                  {extractErrorMessage(mediaQuery.error)}
+                </Text>
+              ) : media.length === 0 ? (
+                <Text className="py-4 text-center text-sm text-neutral-600 dark:text-neutral-400">
+                  {showingReels
+                    ? 'No Reels found on this account yet.'
+                    : 'No photos or carousels found on this account yet.'}
                 </Text>
               ) : (
                 <>
                   <View className="flex-row flex-wrap gap-2">
-                    {reels.slice(0, visibleReelCount).map((reel) => {
-                      const active = selectedReel?.id === reel.id;
+                    {media.slice(0, visibleCount).map((item) => {
+                      const active = selectedMedia?.id === item.id;
                       return (
                         <Pressable
-                          key={reel.id}
+                          key={item.id}
                           onPress={() => {
                             Haptics.selectionAsync();
-                            setSelectedReel(reel);
+                            setSelectedMedia(item);
                           }}
                           className={`overflow-hidden rounded-xl border-2 ${
                             active ? 'border-brand-500' : 'border-transparent'
                           }`}
-                          style={{ width: '31%', aspectRatio: 9 / 16 }}
+                          style={{ width: '31%', aspectRatio: showingReels ? 9 / 16 : 1 }}
                         >
                           <Image
-                            source={{ uri: reel.thumbnailUrl }}
+                            source={{ uri: item.thumbnailUrl }}
                             className="h-full w-full bg-neutral-100 dark:bg-neutral-800"
                           />
+                          {item.postType === 'CAROUSEL' && (
+                            <View className="absolute right-1 top-1 rounded-full bg-black/50 p-1">
+                              <Ionicons name="images" size={12} color="white" />
+                            </View>
+                          )}
                           {active && (
                             <View className="absolute inset-0 items-center justify-center bg-black/30">
                               <Ionicons name="checkmark-circle" size={28} color="white" />
@@ -222,16 +259,16 @@ export default function NewAutomationScreen() {
                       );
                     })}
                   </View>
-                  {visibleReelCount < reels.length && (
+                  {visibleCount < media.length && (
                     <Pressable
                       onPress={() => {
                         Haptics.selectionAsync();
-                        setVisibleReelCount((c) => c + REELS_PAGE_SIZE);
+                        setVisibleCount((c) => c + MEDIA_PAGE_SIZE);
                       }}
                       className="mt-3 items-center rounded-xl border border-neutral-200 py-2.5 dark:border-neutral-700"
                     >
                       <Text className="text-sm font-medium text-brand-600 dark:text-brand-400">
-                        Show more ({reels.length - visibleReelCount} left)
+                        Show more ({media.length - visibleCount} left)
                       </Text>
                     </Pressable>
                   )}

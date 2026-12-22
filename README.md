@@ -58,7 +58,10 @@
 ## ✨ Features
 
 - **Comment-to-DM automation** — trigger keywords on specific posts/Reels or globally, with dedupe so the same commenter isn't DMed twice
-- **Automation builder** — create, edit, and toggle keyword-matched automations from the dashboard
+- **Story and DM automations** — reply to every story reply (or one story), story mentions, and DM keywords
+- **Multi-step DMs** — ask for a follow, an email or a phone number before sending the link, then follow up if nobody taps it
+- **Automation builder** — create, edit, duplicate, and toggle automations with a live phone preview
+- **Leads** — collected emails and phone numbers in one list
 - **Live inbox** — view and manually reply to Instagram conversations
 - **Message templates** — reusable DM templates for automations and manual replies
 - **Analytics dashboard** — automation performance, messages sent, and daily/rolling rollups
@@ -353,7 +356,6 @@ payload is processed.
 
 ## 🗺️ Roadmap
 
-- [ ] Story mention/reply automation
 - [ ] Multi-account workspace support
 - [ ] Automation templates library (pre-built keyword flows)
 - [ ] Webhook event debugger in the dashboard

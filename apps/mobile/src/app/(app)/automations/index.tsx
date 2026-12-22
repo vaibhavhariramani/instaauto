@@ -17,8 +17,39 @@ import Animated, { type SharedValue, useAnimatedStyle } from 'react-native-reani
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { AutomationDto } from '@instaauto/shared';
 
+import { SegmentedControl } from '@/components/ui/SegmentedControl';
 import { StatusPill } from '@/components/ui/StatusPill';
 import { useAutomations, useDeleteAutomation, useUpdateAutomation } from '@/api/automations';
+
+type Filter = 'ALL' | 'REELS' | 'POSTS';
+
+const FILTERS: { value: Filter; label: string }[] = [
+  { value: 'ALL', label: 'All' },
+  { value: 'REELS', label: 'Reels' },
+  { value: 'POSTS', label: 'Posts' },
+];
+
+const EMPTY_TEXT: Record<Filter, string> = {
+  ALL: 'Create one from a Reel, photo or carousel on your connected Instagram account.',
+  REELS: 'Create one from a Reel on your connected Instagram account.',
+  POSTS: 'Create one from a photo or carousel on your connected Instagram account.',
+};
+
+function matchesFilter(automation: AutomationDto, filter: Filter): boolean {
+  if (filter === 'ALL') return true;
+  if (automation.triggerType !== 'COMMENT') return false;
+  if (filter === 'REELS') return automation.postType === 'REEL';
+  return automation.postType === 'POST' || automation.postType === 'CAROUSEL';
+}
+
+/** Shown when there is no thumbnail, for example on automations that cover every story. */
+function placeholderIcon(automation: AutomationDto): keyof typeof Ionicons.glyphMap {
+  if (automation.triggerType === 'DM') return 'chatbubble-ellipses-outline';
+  if (automation.triggerType !== 'COMMENT') return 'ellipse-outline';
+  if (automation.postType === 'CAROUSEL') return 'images-outline';
+  if (automation.postType === 'POST') return 'image-outline';
+  return automation.postType === 'REEL' ? 'film-outline' : 'grid-outline';
+}
 
 function DeleteAction({
   progress,
@@ -74,7 +105,7 @@ function AutomationTile({ automation }: { automation: AutomationDto }) {
               />
             ) : (
               <View className="aspect-square w-full items-center justify-center rounded-xl bg-neutral-100 dark:bg-neutral-800">
-                <Ionicons name="film-outline" size={26} color="#a3a3a3" />
+                <Ionicons name={placeholderIcon(automation)} size={26} color="#a3a3a3" />
               </View>
             )}
             <Text
@@ -115,6 +146,9 @@ export default function AutomationsListScreen() {
   const { data, isLoading, refetch } = useAutomations();
   const insets = useSafeAreaInsets();
 
+  const [filter, setFilter] = useState<Filter>('ALL');
+  const automations = (data ?? []).filter((automation) => matchesFilter(automation, filter));
+
   const [manualRefreshing, setManualRefreshing] = useState(false);
   const onManualRefresh = async () => {
     setManualRefreshing(true);
@@ -147,8 +181,18 @@ export default function AutomationsListScreen() {
 
   return (
     <View className="flex-1 bg-neutral-50 dark:bg-neutral-950">
+      <View className="px-4 pt-3">
+        <SegmentedControl
+          value={filter}
+          onChange={(value) => {
+            Haptics.selectionAsync();
+            setFilter(value);
+          }}
+          options={FILTERS}
+        />
+      </View>
       <FlatList
-        data={data ?? []}
+        data={automations}
         keyExtractor={(item) => item.id}
         numColumns={2}
         contentContainerClassName="p-2.5"
@@ -165,7 +209,7 @@ export default function AutomationsListScreen() {
               No automations yet
             </Text>
             <Text className="px-8 text-center text-xs text-neutral-600 dark:text-neutral-500">
-              Create one from a Reel on your connected Instagram account.
+              {EMPTY_TEXT[filter]}
             </Text>
           </View>
         }
