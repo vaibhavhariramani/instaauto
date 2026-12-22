@@ -110,6 +110,7 @@ npm run setup
 
 # A local database
 docker run -d --name instaauto-db -p 5432:5432 -e POSTGRES_PASSWORD=postgres postgres:17-alpine
+until docker exec instaauto-db pg_isready -q -h localhost; do sleep 1; done
 
 # Settings, with fresh secrets
 cat > apps/functions/.env <<EOF
