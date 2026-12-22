@@ -79,7 +79,9 @@ apiClient.interceptors.response.use(
 export function extractErrorMessage(error: unknown): string {
   if (axios.isAxiosError(error)) {
     const body = error.response?.data as ApiErrorBody | undefined;
-    return body?.error?.message ?? error.message;
+    // The API's plan-limit errors suggest upgrading. Plans are sold on the web only,
+    // and App Store rules don't allow pointing people there from the app.
+    return (body?.error?.message ?? error.message).replace(/, or upgrade your plan to/, ' to');
   }
   return error instanceof Error ? error.message : 'Something went wrong';
 }
