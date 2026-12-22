@@ -23,6 +23,7 @@ import { EmptyState } from '@/components/shared/EmptyState';
 import { Pagination } from '@/components/shared/Pagination';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { MessageStatusBadge } from '@/components/messages/MessageStatusBadge';
+import { LeadsPanel } from '@/components/messages/LeadsPanel';
 import { InboxPanel } from '@/components/messages/InboxPanel';
 import {
   useExportMessages,
@@ -196,12 +197,16 @@ export default function MessagesPage() {
         <TabsList>
           <TabsTrigger value="inbox">Inbox</TabsTrigger>
           <TabsTrigger value="log">Automation Log</TabsTrigger>
+          <TabsTrigger value="leads">Leads</TabsTrigger>
         </TabsList>
         <TabsContent value="inbox" className="mt-6">
           <InboxPanel />
         </TabsContent>
         <TabsContent value="log" className="mt-6">
           <AutomationLog />
+        </TabsContent>
+        <TabsContent value="leads" className="mt-6">
+          <LeadsPanel />
         </TabsContent>
       </Tabs>
     </div>

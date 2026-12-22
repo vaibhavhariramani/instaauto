@@ -4,6 +4,7 @@ import { prisma } from '../lib/prisma';
 import { ApiError } from '../middleware/errors';
 import { attemptSend, retryDueMessages } from './dmService';
 import { getEffectivePlan } from './entitlementService';
+import { toCsv } from '../utils/csv';
 
 function messageFilter(userId: string, query: MessagesExportQuery) {
   return {
@@ -66,13 +67,6 @@ export async function retryMessage(userId: string, id: string): Promise<void> {
 
 const EXPORT_MAX_ROWS = 10_000;
 
-/** Quotes a value for CSV, and defuses leading characters a spreadsheet would run as a formula. */
-export function csvCell(value: string | number | null | undefined): string {
-  let text = value == null ? '' : String(value);
-  if (typeof value === 'string' && /^[=+\-@\t\r]/.test(text)) text = `'${text}`;
-  return /[",\r\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
-}
-
 /** The automation log as CSV, newest first. Exports are part of the Business plan. */
 export async function exportMessagesCsv(
   userId: string,
@@ -118,8 +112,7 @@ export async function exportMessagesCsv(
     m.createdAt.toISOString(),
     m.sentAt?.toISOString(),
   ]);
-  // The BOM makes Excel read the file as UTF-8, which emoji and Hindi text need.
-  return `\uFEFF${[header, ...rows].map((row) => row.map(csvCell).join(',')).join('\r\n')}\r\n`;
+  return toCsv([header, ...rows]);
 }
 
 export { retryDueMessages };

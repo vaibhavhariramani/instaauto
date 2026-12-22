@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { automationSchema, dmTextProblem, fitDmText, utf8ByteLength } from '@instaauto/shared';
-import { csvCell } from './messageService';
+import { csvCell } from '../utils/csv';
 
 describe('Instagram DM limits', () => {
   it('counts bytes the way Instagram does', () => {

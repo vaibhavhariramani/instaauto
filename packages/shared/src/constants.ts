@@ -132,6 +132,22 @@ export const IG_GRAPH_OAUTH_BASE_URL = 'https://graph.instagram.com';
 
 // Stored as Automation.reelId when postType is ANY - never a real Instagram media id.
 export const ANY_MEDIA_ID = 'ANY';
+// Stored as Automation.reelId when postType is NEXT, until the post is published.
+export const NEXT_MEDIA_ID = 'NEXT';
+
+export const DEFAULT_OPENING_MESSAGE =
+  "Hey there! Thanks so much for your interest 👋 Tap below and I'll send you the link in just a sec ✨";
+export const DEFAULT_OPENING_BUTTON_LABEL = 'Send me the link';
+export const DEFAULT_FOLLOW_ASK_MESSAGE =
+  "Nearly there! The link is especially for my followers ⭐\n\nFollow me, then tap the button below and I'll send it straight over 🎉";
+export const DEFAULT_EMAIL_PROMPT = "What's the best email to reach you on? Just type it here 📩";
+export const DEFAULT_PHONE_PROMPT =
+  "What's your mobile number? Include the country code, like +353 87 123 4567 📱";
+export const DEFAULT_FOLLOW_UP_MESSAGE =
+  "Just checking you saw the link. It's right here if you still want it 👇";
+// Follow-ups have to land inside Instagram's 24-hour messaging window.
+export const FOLLOW_UP_MIN_MINUTES = 5;
+export const FOLLOW_UP_MAX_MINUTES = 20 * 60;
 
 // Instagram's own limits - see dmText.ts.
 export const DM_TEXT_MAX_BYTES = 1000;

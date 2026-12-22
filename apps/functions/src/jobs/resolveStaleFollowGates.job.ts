@@ -1,4 +1,4 @@
-import { resolveStaleFollowGates } from '../services/dmService';
+import { resolveStaleFollowGates } from '../services/flowService';
 import { logger } from '../lib/logger';
 
 export async function runResolveStaleFollowGates(): Promise<void> {

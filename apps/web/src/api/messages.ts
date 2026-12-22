@@ -1,7 +1,7 @@
-import axios from 'axios';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { MessageDto, PaginatedResult } from '@instaauto/shared';
 import { apiClient } from './client';
+import { downloadCsv } from './downloadCsv';
 import { queryKeys } from '@/constants/queryKeys';
 
 export interface MessagesFilters {
@@ -38,24 +38,7 @@ export function useRetryMessage() {
 export function useExportMessages() {
   return useMutation({
     mutationFn: async (filters: Pick<MessagesFilters, 'status' | 'search'>) => {
-      try {
-        const { data } = await apiClient.get<Blob>('/messages/export', {
-          params: filters,
-          responseType: 'blob',
-        });
-        const url = URL.createObjectURL(data);
-        const link = document.createElement('a');
-        link.href = url;
-        link.download = `instaauto-messages-${new Date().toISOString().slice(0, 10)}.csv`;
-        link.click();
-        URL.revokeObjectURL(url);
-      } catch (err) {
-        // Errors arrive as a blob too on this request - decode so the real message can be shown.
-        if (axios.isAxiosError(err) && err.response?.data instanceof Blob) {
-          err.response.data = JSON.parse(await err.response.data.text());
-        }
-        throw err;
-      }
+      await downloadCsv('/messages/export', 'instaauto-messages', filters);
     },
   });
 }

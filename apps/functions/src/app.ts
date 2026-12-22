@@ -14,6 +14,7 @@ import { instagramRouter } from './routes/instagram.routes';
 import { automationsRouter } from './routes/automations.routes';
 import { templatesRouter } from './routes/templates.routes';
 import { messagesRouter } from './routes/messages.routes';
+import { leadsRouter } from './routes/leads.routes';
 import { conversationsRouter } from './routes/conversations.routes';
 import { analyticsRouter } from './routes/analytics.routes';
 import { notificationsRouter } from './routes/notifications.routes';
@@ -53,6 +54,7 @@ export function createApp() {
   app.use('/api/automation', automationsRouter);
   app.use('/api/templates', templatesRouter);
   app.use('/api/messages', messagesRouter);
+  app.use('/api/leads', leadsRouter);
   app.use('/api/conversations', conversationsRouter);
   app.use('/api/analytics', analyticsRouter);
   app.use('/api/notifications', notificationsRouter);

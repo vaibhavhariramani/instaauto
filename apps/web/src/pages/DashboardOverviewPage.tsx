@@ -26,8 +26,20 @@ export default function DashboardOverviewPage() {
   return (
     <div className="space-y-6">
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <StatCard label="Total Automations" value={String(data.totalAutomations)} icon={Zap} accent="violet" delay={0} />
-        <StatCard label="Messages Sent" value={formatNumber(data.messagesSent)} icon={Send} accent="blue" delay={0.05} />
+        <StatCard
+          label="Total Automations"
+          value={String(data.totalAutomations)}
+          icon={Zap}
+          accent="primary"
+          delay={0}
+        />
+        <StatCard
+          label="Messages Sent"
+          value={formatNumber(data.messagesSent)}
+          icon={Send}
+          accent="blue"
+          delay={0.05}
+        />
         <StatCard
           label="Comments Detected"
           value={formatNumber(data.commentsDetected)}
@@ -35,7 +47,13 @@ export default function DashboardOverviewPage() {
           accent="amber"
           delay={0.1}
         />
-        <StatCard label="Success Rate" value={formatPercent(data.successRate)} icon={CheckCircle2} accent="emerald" delay={0.15} />
+        <StatCard
+          label="Success Rate"
+          value={formatPercent(data.successRate)}
+          icon={CheckCircle2}
+          accent="emerald"
+          delay={0.15}
+        />
       </div>
 
       <div className="grid gap-6 lg:grid-cols-3">

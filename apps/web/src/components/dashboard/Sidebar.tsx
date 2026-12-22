@@ -45,7 +45,7 @@ export function Sidebar() {
       className="sticky top-0 hidden h-screen shrink-0 flex-col border-r border-border bg-card/60 backdrop-blur-xl md:flex"
     >
       <div className="flex h-16 items-center gap-2 px-5">
-        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-violet-600 to-fuchsia-500 text-white">
+        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-primary to-orange-400 text-white">
           <Sparkles className="h-4 w-4" />
         </span>
         {!sidebarCollapsed && (
@@ -62,7 +62,7 @@ export function Sidebar() {
               cn(
                 'group flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors',
                 isActive
-                  ? 'bg-primary/10 text-primary'
+                  ? 'bg-foreground text-background'
                   : 'text-muted-foreground hover:bg-accent hover:text-accent-foreground',
               )
             }

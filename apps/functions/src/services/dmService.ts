@@ -1,13 +1,17 @@
 import { randomUUID } from 'node:crypto';
-import { fitDmText, MAX_DM_RETRY_ATTEMPTS, RETRY_BACKOFF_BASE_MINUTES } from '@instaauto/shared';
 import {
-  InstagramAccountStatus,
+  DEFAULT_OPENING_BUTTON_LABEL,
+  DEFAULT_OPENING_MESSAGE,
+  fitDmText,
+  MAX_DM_RETRY_ATTEMPTS,
+  RETRY_BACKOFF_BASE_MINUTES,
+} from '@instaauto/shared';
+import {
   MessageDirection,
   MessageStatus,
   NotificationType,
   type Automation,
   type Comment,
-  type FollowGateState,
   type InstagramAccount,
   type Message,
 } from '@prisma/client';
@@ -32,7 +36,7 @@ function resolveExternalMessageId(id: string): string {
 }
 
 /** {{reel_title}} is the caption's first line - captions run to 2,200 characters, a DM to 1,000. */
-function reelTitle(automation: Automation): string | undefined {
+export function reelTitle(automation: Automation): string | undefined {
   const firstLine = automation.reelCaption?.trim().split('\n')[0]?.trim();
   if (!firstLine) return undefined;
   const chars = [...firstLine];
@@ -82,43 +86,60 @@ function openingPostbackButtons(automation: Automation): PostbackButton[] | unde
     : undefined;
 }
 
-// The pre-check message is only useful if they answer it, so it gets a button even when the
-// automation has no label of its own (the label field is hidden once link buttons are added).
-const DEFAULT_GATE_BUTTON_LABEL = 'Send me the link';
+/**
+ * Whether the first DM is the opening message rather than the real one. Any step that needs an
+ * answer (follow, email, phone) needs it: Instagram allows one DM per comment until they reply.
+ */
+export function usesOpening(automation: Automation): boolean {
+  return (
+    automation.openingEnabled ||
+    automation.requireFollowBeforeCta ||
+    automation.askEmail ||
+    automation.askPhone
+  );
+}
 
-// Distinct from the automation's own followGateMessage - re-sending the identical ask verbatim
-// on every reply reads as a broken bot repeating itself. This one is deliberately generic/fixed
-// rather than a second per-automation text field to configure.
-const FOLLOW_REMINDER_MESSAGE =
-  "Hey! It seems you're not following me yet 👋 Would love it if you could check out my profile and hit follow 😊";
-
-// Fixed system button, not per-automation config (same reasoning as FOLLOW_REMINDER_MESSAGE
-// above) - tapping it fires a `postback` webhook event (handled in webhookService), which
-// re-triggers resolveFollowGatesForParticipant and rechecks follow status, closing the "keep
-// asking until they follow" loop. Renders alongside the automation's own followButtonLabel (a
-// real web_url button to the creator's profile) in the same button-template card.
-const FOLLOW_RECHECK_POSTBACK: PostbackButton = {
-  title: "I'm following ✅",
-  payload: 'FOLLOW_RECHECK',
-};
+/**
+ * Follow status can only be read for people who have messaged the account before. For them we know
+ * at comment time, so existing followers skip the opening and get the link straight away.
+ */
+async function alreadyFollows(account: InstagramAccount, igUserId: string): Promise<boolean> {
+  const wroteBefore = await prisma.directMessage.findFirst({
+    where: {
+      direction: MessageDirection.INBOUND,
+      conversation: { instagramAccountId: account.id, participantIgUserId: igUserId },
+    },
+    select: { id: true },
+  });
+  if (!wroteBefore) return false;
+  const { followsBusiness } = await instagramService.getFollowStatus(
+    igUserId,
+    decryptAccountToken(account),
+  );
+  return followsBusiness;
+}
 
 export async function sendAutomationReply(
   automation: Automation,
   account: InstagramAccount,
   comment: Comment,
 ): Promise<void> {
-  // Instagram won't let us check follow status until this person has sent an inbound DM (a
-  // comment/our own private reply doesn't establish that consent window) - so the CTA can't be
-  // gated on the very first message. Send the follow-ask instead; conversationService resolves
-  // the gate (and sends the real replyMessage) once they reply, or the hourly sweep force-resolves
-  // it per the automation's sendCtaIfNeverFollows policy.
-  const gated = automation.requireFollowBeforeCta && automation.followGateMessage;
-  const content = renderTemplate(gated ? automation.followGateMessage! : automation.replyMessage, {
+  // With an opening, the rest of the flow (follow, email, phone, link) runs from flowService once
+  // they tap or reply.
+  const followOnly =
+    automation.requireFollowBeforeCta && !automation.askEmail && !automation.askPhone;
+  const opening =
+    usesOpening(automation) &&
+    !(followOnly && (await alreadyFollows(account, comment.commenterIgUserId)));
+  const text = opening
+    ? automation.followGateMessage || DEFAULT_OPENING_MESSAGE
+    : automation.replyMessage;
+  const content = renderTemplate(text, {
     username: comment.commenterUsername,
     reelTitle: reelTitle(automation),
   });
 
-  if (gated) {
+  if (opening) {
     await prisma.followGateState.upsert({
       where: {
         instagramAccountId_participantIgUserId_automationId: {
@@ -132,7 +153,7 @@ export async function sendAutomationReply(
         participantIgUserId: comment.commenterIgUserId,
         automationId: automation.id,
       },
-      update: { asksSent: 1 },
+      update: { asksSent: 1, stage: 'OPENING', invalidAnswers: 0 },
     });
   } else {
     // Left over from before the gate was switched off - this DM already carries the real message.
@@ -195,7 +216,7 @@ type SendableMessage = Message & {
 
 /**
  * The buttons for the DM sent in reply to a comment. Worked out at send time rather than passed
- * in, so a retry carries exactly the same buttons as the first attempt. The gated pre-check
+ * in, so a retry carries exactly the same buttons as the first attempt. The opening
  * always gets a postback button: its whole point is to produce a reply, not send someone away.
  */
 async function openingButtons(
@@ -212,11 +233,12 @@ async function openingButtons(
     },
   });
   if (openGate) {
-    const title = automation.openingButtonLabel || DEFAULT_GATE_BUTTON_LABEL;
+    const title = automation.openingButtonLabel || DEFAULT_OPENING_BUTTON_LABEL;
     return { postbackButtons: [{ title, payload: 'OPENING_ASK' }] };
   }
+  // The label only belongs on the link message in the older, opening-less setup.
   return {
-    postbackButtons: openingPostbackButtons(automation),
+    postbackButtons: usesOpening(automation) ? undefined : openingPostbackButtons(automation),
     linkButtons: await ctaLinkButtonsFor(automation, message.id),
   };
 }
@@ -342,183 +364,89 @@ export async function attemptSend(message: SendableMessage): Promise<void> {
   // retry that sends it a second time.
   await recordSent(message);
   await mirrorToInbox(message, externalMessageId);
+  await scheduleFollowUp(message.automation, message.id);
+}
+
+export interface DirectMessageInput {
+  automation: Automation;
+  account: InstagramAccount;
+  recipientIgUserId: string;
+  recipientUsername: string;
+  content: string;
+  postbackButtons?: PostbackButton[];
+  /** Attach the automation's own link buttons (tracked if it counts clicks). */
+  withCtaLinks?: boolean;
+  linkButtons?: LinkButton[];
 }
 
 /**
- * Sends the final CTA (clearing the gate) or the follow-reminder (incrementing asksSent) for one
- * open gate. Shared by the reply-triggered path (resolveFollowGatesForParticipant) and the hourly
- * sweep (resolveStaleFollowGates) so both resolve a gate identically.
+ * Sends one DM to someone whose 24-hour messaging window is open, with the same plan limit,
+ * logging, counters and inbox mirroring as every other automated DM. Returns the logged message,
+ * or null if it didn't go out (the user has been notified). These aren't retried automatically:
+ * the person's next message moves their flow on anyway.
  */
-async function resolveOneGate(
-  gate: FollowGateState & { automation: Automation },
-  accountUsername: string,
-  participantUsername: string,
-  accessToken: string,
-  followsBusiness: boolean,
-  forceResolve: boolean,
-): Promise<void> {
-  const { automation, participantIgUserId } = gate;
-  const sendCta = followsBusiness || forceResolve;
-
-  const content = sendCta
-    ? renderTemplate(automation.replyMessage, {
-        username: participantUsername,
-        reelTitle: reelTitle(automation),
-      })
-    : FOLLOW_REMINDER_MESSAGE;
-
+export async function sendDirectMessage(input: DirectMessageInput): Promise<Message | null> {
+  const { automation, account, recipientIgUserId, recipientUsername, content } = input;
   const message = await prisma.message.create({
     data: {
       userId: automation.userId,
       automationId: automation.id,
-      instagramAccountId: gate.instagramAccountId,
-      recipientIgUserId: participantIgUserId,
-      recipientUsername: participantUsername,
+      instagramAccountId: account.id,
+      recipientIgUserId,
+      recipientUsername,
       content,
       status: MessageStatus.PENDING,
     },
   });
 
-  // Back to "waiting for a reply": the sweep skips the gate instead of failing on it every hour,
-  // and the person still gets their link the next time they write or tap.
-  const parkGate = () =>
-    prisma.followGateState.update({ where: { id: gate.id }, data: { asksSent: 1 } });
-
   if (!(await canSendDM(automation.userId))) {
     await failForQuota(message);
-    if (forceResolve) await parkGate();
-    return;
+    return null;
   }
 
   let externalMessageId: string;
   try {
-    const linkButtons = sendCta
+    const linkButtons = input.withCtaLinks
       ? await ctaLinkButtonsFor(automation, message.id)
-      : automation.followButtonLabel
-        ? [{ label: automation.followButtonLabel, url: `https://instagram.com/${accountUsername}` }]
-        : undefined;
-    const postbackButtons = sendCta ? undefined : [FOLLOW_RECHECK_POSTBACK];
+      : input.linkButtons;
     const sent = await instagramService.sendMessage(
-      participantIgUserId,
-      fitDmText(content, Boolean(postbackButtons?.length || linkButtons?.length)),
-      accessToken,
-      postbackButtons,
+      recipientIgUserId,
+      fitDmText(content, Boolean(input.postbackButtons?.length || linkButtons?.length)),
+      decryptAccountToken(account),
+      input.postbackButtons,
       linkButtons,
     );
     externalMessageId = sent.externalMessageId;
   } catch (err) {
     const errorMessage = (err as Error).message || 'Unknown error sending DM';
-    logger.warn({ err: errorMessage, gateId: gate.id }, 'Follow-gate message send failed');
+    logger.warn({ err: errorMessage, messageId: message.id }, 'Direct message send failed');
     await prisma.message.update({
       where: { id: message.id },
       data: { status: MessageStatus.FAILED, errorMessage },
     });
-    if (forceResolve) await parkGate();
     await bumpDailyCounters(automation.userId, { dmsFailed: 1 });
     await notificationService.create(
       automation.userId,
       NotificationType.DM_FAILED,
       'DM delivery failed',
-      `Could not message @${participantUsername} — ${errorMessage}`,
+      `Could not message @${recipientUsername} — ${errorMessage}`,
     );
-    return;
+    return null;
   }
 
-  if (sendCta) {
-    await prisma.followGateState.deleteMany({ where: { id: gate.id } });
-  } else {
-    await prisma.followGateState.update({
-      where: { id: gate.id },
-      data: { asksSent: { increment: 1 } },
-    });
-  }
   await recordSent(message);
   await mirrorToInbox(message, externalMessageId);
+  return message;
 }
 
-/**
- * Called from conversationService.processMessagingEvent for every INBOUND message — this is the
- * only point Instagram lets us check is_user_follow_business (see sendAutomationReply). Resolves
- * every open follow-gate for this participant: sends the real CTA if they now follow, otherwise
- * resends the follow-reminder. Never force-resolves on its own — that's the hourly sweep's job
- * (resolveStaleFollowGates), gated on each automation's sendCtaIfNeverFollows policy.
- */
-export async function resolveFollowGatesForParticipant(
-  instagramAccountId: string,
-  accountUsername: string,
-  participantIgUserId: string,
-  participantUsername: string,
-  accessToken: string,
-): Promise<void> {
-  const gates = await prisma.followGateState.findMany({
-    where: { instagramAccountId, participantIgUserId },
-    include: { automation: true },
+/** Books the "did they tap the link?" check for a DM that carried tracked links. */
+export async function scheduleFollowUp(automation: Automation, messageId: string): Promise<void> {
+  if (!automation.followUpEnabled || !automation.trackLinkClicks) return;
+  if (parseLinkButtons(automation).length === 0) return;
+  await prisma.message.update({
+    where: { id: messageId },
+    data: { followUpDueAt: new Date(Date.now() + automation.followUpDelayMinutes * 60_000) },
   });
-  if (gates.length === 0) return;
-
-  for (const gate of gates) {
-    const { followsBusiness } = await instagramService.getFollowStatus(
-      participantIgUserId,
-      accessToken,
-    );
-    await resolveOneGate(
-      gate,
-      accountUsername,
-      participantUsername,
-      accessToken,
-      followsBusiness,
-      false,
-    );
-  }
-}
-
-// People are told "after 24 hours", but Instagram also closes the messaging window 24 hours after
-// their last message - waiting the full day would guarantee a rejection. 22h plus the hourly
-// schedule always lands inside it.
-const FOLLOW_GATE_MAX_AGE_MS = 22 * 60 * 60 * 1000;
-
-/**
- * Scheduled sweep (see index.ts cron wiring) - force-resolves follow-gates that have been open for
- * about a day and whose automation has sendCtaIfNeverFollows on ("send the link anyway").
- *
- * Only gates where a reminder went out (asksSent > 1) qualify: that means the person has written to
- * us. Someone who never replied can't be messaged at all - Instagram allows a single private reply
- * per comment, already used by the opening DM - so their gate stays open and resolves if they
- * reply later, as do gates with the policy off ("only followers get the link").
- */
-export async function resolveStaleFollowGates(limit = 100): Promise<{ resolved: number }> {
-  const stale = await prisma.followGateState.findMany({
-    where: {
-      createdAt: { lte: new Date(Date.now() - FOLLOW_GATE_MAX_AGE_MS) },
-      asksSent: { gt: 1 },
-      automation: {
-        sendCtaIfNeverFollows: true,
-        instagramAccount: { status: InstagramAccountStatus.CONNECTED },
-      },
-    },
-    include: { automation: { include: { instagramAccount: true } } },
-    orderBy: { createdAt: 'asc' },
-    take: limit,
-  });
-
-  for (const gate of stale) {
-    const account = gate.automation.instagramAccount;
-    // The gate doesn't store a username, but the opening DM for it does.
-    const opening = await prisma.message.findFirst({
-      where: { automationId: gate.automationId, recipientIgUserId: gate.participantIgUserId },
-      orderBy: { createdAt: 'desc' },
-      select: { recipientUsername: true },
-    });
-    await resolveOneGate(
-      gate,
-      account.username,
-      opening?.recipientUsername ?? 'unknown',
-      decryptAccountToken(account),
-      false,
-      true,
-    );
-  }
-  return { resolved: stale.length };
 }
 
 /** Re-attempts messages due for retry. Invoked by the scheduled retryFailedMessages job. */

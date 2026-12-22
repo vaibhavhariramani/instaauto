@@ -1,5 +1,9 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import type { AutomationDto, AutomationInput, UpdateAutomationInput } from '@instaauto/shared';
+import type {
+  AutomationCreateInput,
+  AutomationDto,
+  UpdateAutomationInput,
+} from '@instaauto/shared';
 import { apiClient } from './client';
 import { queryKeys } from '@/constants/queryKeys';
 import { useActiveUserId } from '@/store/authStore';
@@ -30,7 +34,7 @@ export function useAutomation(id: string | undefined) {
 export function useCreateAutomation() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async (input: AutomationInput) => {
+    mutationFn: async (input: AutomationCreateInput) => {
       const { data } = await apiClient.post<AutomationDto>('/automation', input);
       return data;
     },

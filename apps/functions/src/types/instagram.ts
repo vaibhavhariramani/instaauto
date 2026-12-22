@@ -70,7 +70,18 @@ export interface LinkButton {
   url: string;
 }
 
+export interface StorySummary {
+  id: string;
+  thumbnailUrl: string;
+  permalink: string;
+  timestamp: string;
+}
+
 export interface InstagramService {
+  /** Stories that are live right now (Instagram drops them after 24 hours). */
+  getStories(accessToken: string): Promise<StorySummary[]>;
+  /** Puts a heart on a message someone sent us. */
+  reactWithHeart(igsid: string, messageId: string, accessToken: string): Promise<void>;
   exchangeCodeForToken(code: string, redirectUri: string): Promise<TokenResult>;
   getLongLivedToken(shortLivedToken: string): Promise<TokenResult>;
   refreshLongLivedToken(currentToken: string): Promise<TokenResult>;

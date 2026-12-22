@@ -7,6 +7,14 @@ export const InstagramAccountStatus = {
 export type InstagramAccountStatus =
   (typeof InstagramAccountStatus)[keyof typeof InstagramAccountStatus];
 
+export const TriggerType = {
+  COMMENT: 'COMMENT',
+  STORY_REPLY: 'STORY_REPLY',
+  STORY_MENTION: 'STORY_MENTION',
+  DM: 'DM',
+} as const;
+export type TriggerType = (typeof TriggerType)[keyof typeof TriggerType];
+
 export const MatchType = {
   EXACT: 'EXACT',
   CONTAINS: 'CONTAINS',
@@ -81,5 +89,10 @@ export const PostType = {
   CAROUSEL: 'CAROUSEL',
   POST: 'POST',
   ANY: 'ANY',
+  // The first post or Reel published after the automation was set up. Replaced by the real media
+  // type and id as soon as that post is known.
+  NEXT: 'NEXT',
+  // One specific story, for story-reply automations.
+  STORY: 'STORY',
 } as const;
 export type PostType = (typeof PostType)[keyof typeof PostType];

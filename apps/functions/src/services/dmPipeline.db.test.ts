@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { AutomationInput } from '@instaauto/shared';
+import { automationSchema, type AutomationInput } from '@instaauto/shared';
 
 // These tests write to the database, so they only ever run against a local one (CI's Postgres
 // service, or your own) - never whatever remote DATABASE_URL a developer's .env points at.
@@ -12,15 +12,21 @@ const ig = vi.hoisted(() => ({
   replyToComment: vi.fn(),
   getFollowStatus: vi.fn(),
   getUserProfileByIgsid: vi.fn(),
+  getMedia: vi.fn(),
+  reactWithHeart: vi.fn(),
 }));
+const ai = vi.hoisted(() => ({ wantsTheSameThing: vi.fn(), continueConversation: vi.fn() }));
 vi.mock('./instagramService', () => ({ instagramService: ig }));
+vi.mock('./aiService', () => ai);
 
 import { prisma } from '../lib/prisma';
 import { encryptSecret } from '../lib/crypto';
 import { processCommentEvent } from './automationEngine';
 import { createAutomation, duplicateAutomation, updateAutomation } from './automationService';
 import { processMessagingEvent } from './conversationService';
-import { resolveStaleFollowGates, retryDueMessages } from './dmService';
+import { retryDueMessages } from './dmService';
+import { resolveStaleFollowGates, sendDueFollowUps } from './flowService';
+import { handleIncomingWebhook } from './webhookService';
 import { resolveTrackedLink } from './linkTrackingService';
 import { exportMessagesCsv, retryMessage } from './messageService';
 
@@ -46,28 +52,16 @@ async function setup() {
   return { user, account };
 }
 
-const input = (
-  instagramAccountId: string,
-  extra: Partial<AutomationInput> = {},
-): AutomationInput => ({
-  name: 'Guide',
-  instagramAccountId,
-  postType: 'REEL',
-  reelId: 'reel-1',
-  triggerKeywords: ['guide'],
-  matchType: 'CONTAINS',
-  replyMessage: 'Here you go {{username}}',
-  publicReplyEnabled: false,
-  publicReplyMessages: [],
-  requireFollowBeforeCta: false,
-  sendCtaIfNeverFollows: true,
-  ctaLinkButtons: [],
-  trackLinkClicks: false,
-  dmOncePerUser: true,
-  ignoreCreatorComments: true,
-  isActive: true,
-  ...extra,
-});
+// Parsed by the real schema, so every field a client may leave out gets its real default.
+const input = (instagramAccountId: string, extra: Partial<AutomationInput> = {}): AutomationInput =>
+  automationSchema.parse({
+    name: 'Guide',
+    instagramAccountId,
+    reelId: 'reel-1',
+    triggerKeywords: ['guide'],
+    replyMessage: 'Here you go {{username}}',
+    ...extra,
+  });
 
 const comment = (instagramAccountId: string, extra = {}) => ({
   instagramAccountId,
@@ -79,12 +73,12 @@ const comment = (instagramAccountId: string, extra = {}) => ({
   ...extra,
 });
 
-const inbound = (account: { id: string; username: string }) => ({
+const inbound = (account: { id: string; username: string }, content = 'Send me the link') => ({
   instagramAccountId: account.id,
   accountUsername: account.username,
   otherPartyIgUserId: 'fan',
   direction: 'INBOUND' as const,
-  content: 'Send me the link',
+  content,
   externalMessageId: uid('mid'),
   timestamp: new Date(),
   accessToken: 'token',
@@ -97,6 +91,32 @@ const GATED = {
   ctaLinkButtons: [LINK],
 };
 
+/** Delivers a messaging webhook exactly as Meta sends it. */
+async function webhook(account: { instagramBusinessId: string }, event: object) {
+  const body = {
+    object: 'instagram',
+    entry: [
+      {
+        id: account.instagramBusinessId,
+        time: Date.now(),
+        messaging: [
+          {
+            sender: { id: 'fan' },
+            recipient: { id: account.instagramBusinessId },
+            timestamp: Date.now(),
+            ...event,
+          },
+        ],
+      },
+    ],
+  };
+  await handleIncomingWebhook(Buffer.from(JSON.stringify(body)), undefined);
+}
+const storyReply = (storyId: string, text = 'wow') => ({
+  message: { mid: uid('mid'), text, reply_to: { story: { id: storyId, url: 'https://x' } } },
+});
+const dmTexts = () => ig.sendMessage.mock.calls.map((c) => c[1]);
+
 describe.skipIf(!hasLocalDb)('comment to DM pipeline', () => {
   beforeEach(() => {
     vi.clearAllMocks();
@@ -105,6 +125,10 @@ describe.skipIf(!hasLocalDb)('comment to DM pipeline', () => {
     ig.replyToComment.mockImplementation(async () => ({ externalMessageId: uid('r') }));
     ig.getFollowStatus.mockResolvedValue({ followsBusiness: false });
     ig.getUserProfileByIgsid.mockResolvedValue({ username: 'fan_name' });
+    ig.getMedia.mockResolvedValue([]);
+    ig.reactWithHeart.mockResolvedValue(undefined);
+    ai.wantsTheSameThing.mockResolvedValue(false);
+    ai.continueConversation.mockResolvedValue(null);
   });
   afterEach(async () => {
     await prisma.user.deleteMany({ where: { id: { in: userIds.splice(0) } } });
@@ -194,7 +218,10 @@ describe.skipIf(!hasLocalDb)('comment to DM pipeline', () => {
     expect(ig.sendPrivateReply.mock.calls[0]![4]).toBeUndefined();
 
     await processMessagingEvent(inbound(account));
-    expect(ig.sendMessage.mock.calls[0]![4]).toBeUndefined();
+    // The ask links to the profile, never to what they're being asked to follow for.
+    expect(ig.sendMessage.mock.calls[0]![4]).toEqual([
+      { label: 'Follow me', url: 'https://instagram.com/creator' },
+    ]);
 
     ig.getFollowStatus.mockResolvedValue({ followsBusiness: true });
     await processMessagingEvent(inbound(account));
@@ -304,5 +331,200 @@ describe.skipIf(!hasLocalDb)('comment to DM pipeline', () => {
   it('keeps CSV export on the Business plan', async () => {
     const { user } = await setup();
     await expect(exportMessagesCsv(user.id, { status: 'ALL' })).rejects.toThrow(/Business/);
+  });
+
+  it('answers replies to every story, and prefers an automation made for that story', async () => {
+    const { user, account } = await setup();
+    const story = { triggerType: 'STORY_REPLY', triggerOnAny: true, dmOncePerUser: false } as const;
+    await createAutomation(
+      user.id,
+      input(account.id, { ...story, replyMessage: 'any story', reactWithHeart: true }),
+    );
+    await createAutomation(
+      user.id,
+      input(account.id, { ...story, postType: 'STORY', reelId: 's2', replyMessage: 'story two' }),
+    );
+    await webhook(account, storyReply('s1'));
+    await webhook(account, storyReply('s2'));
+    await webhook(account, storyReply('s3', '😍'));
+    expect(dmTexts()).toEqual(['any story', 'story two', 'any story']);
+    expect(ig.reactWithHeart).toHaveBeenCalledTimes(2);
+
+    // An ordinary DM is not a story reply, and neither trigger answers comments.
+    await webhook(account, { message: { mid: uid('mid'), text: 'hello' } });
+    await processCommentEvent(comment(account.id));
+    expect(ig.sendMessage).toHaveBeenCalledTimes(3);
+    expect(ig.sendPrivateReply).not.toHaveBeenCalled();
+  });
+
+  it('thanks people who mention the account in their story, once per delivery', async () => {
+    const { user, account } = await setup();
+    await createAutomation(
+      user.id,
+      input(account.id, { triggerType: 'STORY_MENTION', triggerOnAny: true }),
+    );
+    const event = {
+      message: { mid: uid('mid'), attachments: [{ type: 'story_mention', payload: { url: 'x' } }] },
+    };
+    await webhook(account, event);
+    await webhook(account, event);
+    expect(dmTexts()).toEqual(['Here you go fan_name']);
+  });
+
+  it('collects an email and phone number before sending the link', async () => {
+    const { user, account } = await setup();
+    const automation = await createAutomation(
+      user.id,
+      input(account.id, {
+        triggerType: 'DM',
+        askEmail: true,
+        emailPrompt: 'email?',
+        askPhone: true,
+        phonePrompt: 'phone?',
+        ctaLinkButtons: [LINK],
+      }),
+    );
+    await processMessagingEvent(inbound(account, 'guide'));
+    await processMessagingEvent(inbound(account, 'what?'));
+    // A tap on an old button is not an answer.
+    await webhook(account, { postback: { mid: uid('mid'), payload: 'OPENING_ASK' } });
+    await processMessagingEvent(inbound(account, 'Sure, Fan@Example.com!'));
+    await processMessagingEvent(inbound(account, '+353 87 123 4567'));
+    expect(dmTexts()).toEqual([
+      'email?',
+      expect.stringContaining('look like an email'),
+      'phone?',
+      'Here you go fan_name',
+    ]);
+    expect(ig.sendMessage.mock.calls.at(-1)![4]).toEqual([LINK]);
+    const lead = await prisma.lead.findFirstOrThrow({ where: { automationId: automation.id } });
+    expect(lead).toMatchObject({ email: 'fan@example.com', phone: '+353871234567' });
+
+    // Already known, so the next automation doesn't ask again.
+    await createAutomation(
+      user.id,
+      input(account.id, { triggerType: 'DM', triggerKeywords: ['price'], askEmail: true }),
+    );
+    await processMessagingEvent(inbound(account, 'price'));
+    expect(dmTexts().at(-1)).toBe('Here you go fan_name');
+  });
+
+  it('sends the link after two unusable answers or a skip', async () => {
+    const { user, account } = await setup();
+    await createAutomation(
+      user.id,
+      input(account.id, { triggerType: 'DM', askEmail: true, dmOncePerUser: false }),
+    );
+    for (const text of ['guide', 'nah', 'whatever']) {
+      await processMessagingEvent(inbound(account, text));
+    }
+    expect(ig.sendMessage).toHaveBeenCalledTimes(3);
+    expect(dmTexts().at(-1)).toBe('Here you go fan_name');
+    for (const text of ['guide', 'skip']) await processMessagingEvent(inbound(account, text));
+    expect(ig.sendMessage).toHaveBeenCalledTimes(5);
+    expect(await prisma.lead.count({ where: { instagramAccountId: account.id } })).toBe(0);
+  });
+
+  it('skips the opening for people it already knows are followers', async () => {
+    const { user, account } = await setup();
+    await createAutomation(user.id, input(account.id, { ...GATED, dmOncePerUser: false }));
+    ig.getFollowStatus.mockResolvedValue({ followsBusiness: true });
+    await processCommentEvent(comment(account.id));
+    expect(ig.sendPrivateReply.mock.calls[0]![1]).toBe('Tap below'); // never wrote to us yet
+    await processMessagingEvent(inbound(account));
+    await processCommentEvent(comment(account.id));
+    expect(ig.sendPrivateReply.mock.calls[1]![1]).toBe('Here you go fan_name');
+  });
+
+  it('follows up once, only when the link was not tapped', async () => {
+    const { user, account } = await setup();
+    await createAutomation(
+      user.id,
+      input(account.id, {
+        triggerType: 'DM',
+        dmOncePerUser: false,
+        ctaLinkButtons: [LINK],
+        followUpEnabled: true,
+        followUpMessage: 'still there?',
+      }),
+    );
+    const due = () =>
+      prisma.message.updateMany({
+        where: { userId: user.id, followUpDueAt: { not: null } },
+        data: { followUpDueAt: new Date(0) },
+      });
+    await processMessagingEvent(inbound(account, 'guide'));
+    expect((await sendDueFollowUps()).sent).toBe(0); // not due yet
+    await due();
+    await sendDueFollowUps();
+    await sendDueFollowUps();
+    expect(dmTexts()).toEqual(['Here you go fan_name', 'still there?']);
+
+    await processMessagingEvent(inbound(account, 'guide'));
+    const url: string = ig.sendMessage.mock.calls.at(-1)![4][0].url;
+    await resolveTrackedLink(url.split('/api/r/')[1]!, 'Mozilla/5.0 Instagram 400');
+    await due();
+    await sendDueFollowUps();
+    expect(ig.sendMessage).toHaveBeenCalledTimes(3);
+  });
+
+  it('binds "next post" to the first post published after it was set up', async () => {
+    const { user, account } = await setup();
+    const automation = await createAutomation(
+      user.id,
+      input(account.id, { postType: 'NEXT', reelId: 'x', triggerOnAny: true, triggerKeywords: [] }),
+    );
+    const post = (id: string, offsetMs: number) => ({
+      id,
+      mediaType: 'CAROUSEL',
+      thumbnailUrl: '',
+      permalink: 'https://instagram.com/p/x',
+      caption: id,
+      timestamp: new Date(automation.nextPostSince!.getTime() + offsetMs).toISOString(),
+    });
+    ig.getMedia.mockResolvedValue([post('old', -5000)]);
+    await processCommentEvent(comment(account.id, { reelId: 'old' }));
+    expect(ig.sendPrivateReply).not.toHaveBeenCalled();
+    ig.getMedia.mockResolvedValue([post('second', 9000), post('first', 5000), post('old', -5000)]);
+    await processCommentEvent(comment(account.id, { reelId: 'second' }));
+    expect(ig.sendPrivateReply).not.toHaveBeenCalled();
+    await processCommentEvent(comment(account.id, { reelId: 'first', text: 'nice' }));
+    expect(ig.sendPrivateReply).toHaveBeenCalledTimes(1);
+    const bound = await prisma.automation.findUniqueOrThrow({ where: { id: automation.id } });
+    expect(bound).toMatchObject({ reelId: 'first', postType: 'CAROUSEL' });
+  });
+
+  it('uses AI only when no keyword matched, and only where it is on', async () => {
+    const { user, account } = await setup();
+    await createAutomation(user.id, input(account.id, { aiCoverage: true, dmOncePerUser: false }));
+    await processCommentEvent(comment(account.id));
+    expect(ai.wantsTheSameThing).not.toHaveBeenCalled();
+    ai.wantsTheSameThing.mockResolvedValueOnce(true);
+    await processCommentEvent(comment(account.id, { text: 'how do I get this?' }));
+    await processCommentEvent(comment(account.id, { text: 'lol' }));
+    expect(ig.sendPrivateReply).toHaveBeenCalledTimes(2);
+  });
+
+  it('continues a conversation on paid plans only', async () => {
+    const { user, account } = await setup();
+    const talk = { triggerType: 'DM', conversationEnabled: true } as const;
+    await expect(createAutomation(user.id, input(account.id, talk))).rejects.toThrow(/Pro plan/);
+    await prisma.user.update({
+      where: { id: user.id },
+      data: { subscriptionPlan: 'PRO', subscriptionStatus: 'ACTIVE' },
+    });
+    await createAutomation(user.id, input(account.id, talk));
+    ai.continueConversation.mockResolvedValue('Yes, it is free.');
+    await processMessagingEvent(inbound(account, 'guide'));
+    await processMessagingEvent(inbound(account, 'is it free?'));
+    expect(dmTexts()).toEqual(['Here you go fan_name', 'Yes, it is free.']);
+  });
+
+  it('keeps targets and keywords valid through partial updates', async () => {
+    const { user, account } = await setup();
+    const { id } = await createAutomation(user.id, input(account.id));
+    await expect(updateAutomation(user.id, id, { triggerKeywords: [] })).rejects.toThrow(/keyword/);
+    const moved = await updateAutomation(user.id, id, { triggerType: 'STORY_REPLY' });
+    expect(moved).toMatchObject({ postType: 'ANY', reelId: 'ANY' });
   });
 });

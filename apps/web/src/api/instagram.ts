@@ -4,6 +4,7 @@ import type {
   PostMediaDto,
   ReelDto,
   RecentCommentDto,
+  StoryDto,
 } from '@instaauto/shared';
 import { apiClient } from './client';
 import { queryKeys } from '@/constants/queryKeys';
@@ -74,6 +75,19 @@ export function usePosts(accountId: string | undefined, enabled = true) {
     },
     enabled: Boolean(accountId) && enabled,
     staleTime: 5 * 60_000,
+  });
+}
+
+/** Stories that are live right now. */
+export function useStories(accountId: string | undefined, enabled = true) {
+  return useQuery({
+    queryKey: queryKeys.stories(accountId ?? ''),
+    queryFn: async () => {
+      const { data } = await apiClient.get<StoryDto[]>(`/instagram/${accountId}/stories`);
+      return data;
+    },
+    enabled: Boolean(accountId) && enabled,
+    staleTime: 60_000,
   });
 }
 

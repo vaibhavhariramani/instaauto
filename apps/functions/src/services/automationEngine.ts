@@ -1,7 +1,8 @@
 import { ANY_MEDIA_ID } from '@instaauto/shared';
 import { NotificationType, Prisma, type Automation, type Comment } from '@prisma/client';
 import { prisma } from '../lib/prisma';
-import { matchKeyword } from './automationMatcher';
+import { hasMessaged, pickAutomation } from './automationSelection';
+import { bindNextPostAutomations } from './nextPostService';
 import { sendAutomationReply } from './dmService';
 import { bumpDailyCounters } from './analyticsRollup';
 import { notificationService } from './notificationService';
@@ -41,20 +42,17 @@ export async function processCommentEvent(event: CommentEvent): Promise<void> {
     return;
   }
 
-  const candidates = await prisma.automation.findMany({
+  await bindNextPostAutomations(account, event.reelId);
+  const automations = await prisma.automation.findMany({
     where: {
       instagramAccountId: account.id,
+      triggerType: 'COMMENT',
       reelId: { in: [event.reelId, ANY_MEDIA_ID] },
       isActive: true,
     },
     orderBy: { createdAt: 'asc' },
   });
-  if (candidates.length === 0) return;
-  // An automation set up for this exact post beats an account-wide one.
-  const automations = [
-    ...candidates.filter((a) => a.reelId !== ANY_MEDIA_ID),
-    ...candidates.filter((a) => a.reelId === ANY_MEDIA_ID),
-  ];
+  if (automations.length === 0) return;
 
   const base = {
     instagramCommentId: event.instagramCommentId,
@@ -75,30 +73,31 @@ export async function processCommentEvent(event: CommentEvent): Promise<void> {
     return;
   }
 
-  // Instagram accepts one private reply per comment, so exactly one automation answers: the first
-  // match that hasn't already messaged this person.
-  let match: { automation: Automation; keyword: string; isDuplicate: boolean } | null = null;
+  // Instagram accepts one private reply per comment, so exactly one automation answers. Those that
+  // already messaged this person step aside; a match among them is only logged, as a duplicate.
+  const available: Automation[] = [];
+  const alreadyDone: Automation[] = [];
   for (const automation of eligible) {
-    const keyword = matchKeyword(event.text, automation.triggerKeywords, automation.matchType);
-    if (!keyword) continue;
-    const isDuplicate =
+    const done =
       automation.dmOncePerUser && (await hasMessaged(automation.id, event.commenterIgUserId));
-    if (!match || !isDuplicate) match = { automation, keyword, isDuplicate };
-    if (!isDuplicate) break;
+    (done ? alreadyDone : available).push(automation);
   }
+  const fresh = await pickAutomation(available, event.text, { any: true, ai: true });
+  const match = fresh ?? (await pickAutomation(alreadyDone, event.text, { any: true, ai: false }));
+  const isDuplicate = Boolean(match && !fresh);
 
   const comment = await recordComment({
     ...base,
     automationId: (match?.automation ?? eligible[0]!).id,
     matchedKeyword: match?.keyword ?? null,
-    isDuplicate: match?.isDuplicate ?? false,
+    isDuplicate,
     isCreatorComment,
   });
   if (!comment) return;
   await bumpDailyCounters(account.userId, { commentsDetected: 1 });
   if (!match) return;
 
-  const { automation, keyword, isDuplicate } = match;
+  const { automation, keyword } = match;
   await prisma.automation.update({
     where: { id: automation.id },
     data: { totalTriggers: { increment: 1 } },
@@ -106,22 +105,11 @@ export async function processCommentEvent(event: CommentEvent): Promise<void> {
   await notificationService.create(
     account.userId,
     NotificationType.KEYWORD_MATCHED,
-    'Keyword matched',
-    `@${event.commenterUsername} commented "${keyword}" on "${automation.name}".`,
+    keyword ? 'Keyword matched' : 'Automation triggered',
+    `@${event.commenterUsername} commented "${keyword ?? event.text.slice(0, 80)}" on "${automation.name}".`,
   );
 
   if (!isDuplicate) await sendAutomationReply(automation, account, comment);
-}
-
-async function hasMessaged(automationId: string, recipientIgUserId: string): Promise<boolean> {
-  const prior = await prisma.message.findFirst({
-    where: {
-      automationId,
-      recipientIgUserId,
-      status: { in: ['PENDING', 'SENT', 'DELIVERED', 'RETRYING'] },
-    },
-  });
-  return Boolean(prior);
 }
 
 /** Null means another delivery of the same webhook got there first and is handling the comment. */

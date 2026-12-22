@@ -1,22 +1,41 @@
-import { useEffect, useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
-import { useForm, Controller } from 'react-hook-form';
+import { useEffect, useMemo, useState } from 'react';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { Controller, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { toast } from 'sonner';
-import { ArrowLeft, Save } from 'lucide-react';
+import {
+  ArrowLeft,
+  Clock,
+  Heart,
+  Link2,
+  Mail,
+  MessageCircle,
+  MessagesSquare,
+  MousePointerClick,
+  Phone,
+  Plus,
+  Sparkles,
+  Trash2,
+  UserPlus,
+  UserRound,
+  UserX,
+} from 'lucide-react';
 import {
   ANY_MEDIA_ID,
   automationSchema,
+  DM_BUTTON_TEXT_MAX_CHARS,
+  FOLLOW_UP_MIN_MINUTES,
   MatchType,
+  NEXT_MEDIA_ID,
   PostType,
+  TriggerType,
   type AutomationInput,
-  type ReelDto,
 } from '@instaauto/shared';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Textarea } from '@/components/ui/textarea';
+import { Skeleton } from '@/components/ui/skeleton';
 import {
   Select,
   SelectContent,
@@ -24,69 +43,117 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { Skeleton } from '@/components/ui/skeleton';
-import { ReelSelector } from '@/components/automations/ReelSelector';
 import { KeywordInput } from '@/components/automations/KeywordInput';
-import { ReplyMessageEditor } from '@/components/automations/ReplyMessageEditor';
 import { MultiTextEditor } from '@/components/automations/MultiTextEditor';
-import { LinkButtonsEditor } from '@/components/automations/LinkButtonsEditor';
-import { DmFlowPreview } from '@/components/automations/DmFlowPreview';
-import { Textarea } from '@/components/ui/textarea';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { useInstagramAccounts, usePosts, useReels } from '@/api/instagram';
-import { useAutomation, useCreateAutomation, useUpdateAutomation } from '@/api/automations';
+import { ReplyMessageEditor } from '@/components/automations/ReplyMessageEditor';
+import { InsightsPanel } from '@/components/automations/builder/InsightsPanel';
+import { MediaPicker, type PickableMedia } from '@/components/automations/builder/MediaPicker';
+import { PhonePreview, type PreviewStep } from '@/components/automations/builder/PhonePreview';
+import {
+  Field,
+  Pill,
+  PillTabs,
+  RadioCards,
+  RowGroup,
+  StepCard,
+  ToggleRow,
+} from '@/components/automations/builder/parts';
+import {
+  countSteps,
+  DEFAULT_PUBLIC_REPLIES,
+  fromDto,
+  needsOpening,
+  newAutomation,
+  realLinks,
+  sanitize,
+  showsOpening,
+  TRIGGER_LABELS,
+} from '@/components/automations/builder/flow';
+import { useInstagramAccounts, usePosts, useReels, useStories } from '@/api/instagram';
+import {
+  useAutomation,
+  useAutomationCapabilities,
+  useCreateAutomation,
+  useUpdateAutomation,
+} from '@/api/automations';
 import { useTemplates } from '@/api/templates';
 import { extractErrorMessage } from '@/api/client';
 import { ROUTES } from '@/constants/routes';
 
-const MATCH_TYPE_LABELS: Record<MatchType, string> = {
-  [MatchType.EXACT]: 'Exact match — comment must equal the keyword exactly',
-  [MatchType.CONTAINS]: 'Contains — keyword appears anywhere in the comment',
-  [MatchType.ANY_KEYWORD]: 'Any keyword — matches a whole word from the list',
+const baseResolver = zodResolver(automationSchema);
+
+const TRIGGER_OPTIONS = [
+  { value: TriggerType.COMMENT, label: 'Comment', description: 'On a post or reel' },
+  { value: TriggerType.STORY_REPLY, label: 'Story reply', description: 'On one or every story' },
+  { value: TriggerType.STORY_MENTION, label: 'Story mention', description: 'They tag you' },
+  { value: TriggerType.DM, label: 'DM', description: 'They message you' },
+];
+
+const STEP_ONE_TEXT: Record<TriggerType, string> = {
+  COMMENT: 'Pick the post and the words.',
+  STORY_REPLY: 'Pick the story and the words.',
+  STORY_MENTION: 'Runs whenever someone tags you in their story.',
+  DM: 'Pick the words.',
 };
 
-type TargetTab = 'reels' | 'posts' | 'any';
+const MATCH_HINTS: Record<MatchType, string> = {
+  [MatchType.EXACT]: 'It has to be the whole thing: “Guide!” yes, “send me the guide” no.',
+  [MatchType.CONTAINS]: 'Matches anywhere: “send me the guide” yes, and “guidebook” too.',
+  [MatchType.ANY_KEYWORD]: 'Matches whole words: “send me the guide” yes, “guidebook” no.',
+};
 
-function tabForPostType(postType: PostType | undefined): TargetTab {
-  if (postType === PostType.ANY) return 'any';
-  return postType === PostType.CAROUSEL || postType === PostType.POST ? 'posts' : 'reels';
-}
+const FOLLOW_UP_DELAYS = [
+  { minutes: FOLLOW_UP_MIN_MINUTES, label: '5 minutes later' },
+  { minutes: 30, label: '30 minutes later' },
+  { minutes: 60, label: '1 hour later' },
+  { minutes: 240, label: '4 hours later' },
+  { minutes: 720, label: '12 hours later' },
+  { minutes: 1200, label: '20 hours later' },
+];
 
-// Blank rows in the variation / link-button editors are normal while typing, so they're dropped
-// here before validation rather than surfacing as confusing per-row schema errors.
-function sanitizeInput(values: AutomationInput): AutomationInput {
-  const requireFollow = Boolean(values.requireFollowBeforeCta);
-  const ctaLinkButtons = (values.ctaLinkButtons ?? [])
-    .map((b) => ({ label: b.label.trim(), url: b.url.trim() }))
-    .filter((b) => b.label || b.url);
-  return {
-    ...values,
-    publicReplyMessages: (values.publicReplyMessages ?? []).map((m) => m.trim()).filter(Boolean),
-    ctaLinkButtons,
-    followGateMessage: requireFollow ? values.followGateMessage?.trim() || null : null,
-    followButtonLabel: requireFollow ? values.followButtonLabel?.trim() || null : null,
-    openingButtonLabel:
-      ctaLinkButtons.length === 0 ? values.openingButtonLabel?.trim() || null : null,
-  };
-}
-
-const baseResolver = zodResolver(automationSchema);
+type Target = 'any' | 'next' | 'specific';
+type SidePanel = 'preview' | 'stats' | 'deliverability';
 
 export default function AutomationBuilderPage() {
   const { id } = useParams<{ id: string }>();
-  const isEditMode = Boolean(id);
-  const navigate = useNavigate();
+  const { data: existing, isError } = useAutomation(id);
 
-  const { data: accounts, isLoading: accountsLoading } = useInstagramAccounts();
-  const { data: existing, isLoading: existingLoading } = useAutomation(id);
-  const { data: templates } = useTemplates();
+  if (isError) {
+    return <p className="text-muted-foreground">This automation couldn&apos;t be loaded.</p>;
+  }
+  if (id && !existing) return <Skeleton className="h-96 w-full rounded-3xl" />;
+  // Keyed, so the form always starts from the right automation instead of being reset into it.
+  return (
+    <Builder
+      key={id ?? 'new'}
+      id={id}
+      initial={existing && fromDto(existing)}
+      wasActive={existing?.isActive ?? false}
+    />
+  );
+}
+
+function Builder({
+  id,
+  initial,
+  wasActive,
+}: {
+  id: string | undefined;
+  initial: AutomationInput | undefined;
+  wasActive: boolean;
+}) {
+  const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const requestedTrigger = searchParams.get('trigger') as TriggerType | null;
+
   const createAutomation = useCreateAutomation();
   const updateAutomation = useUpdateAutomation(id ?? '');
-  const [templateId, setTemplateId] = useState<string>('');
+  const { data: accounts } = useInstagramAccounts();
+  const { data: templates } = useTemplates();
+  const { data: capabilities } = useAutomationCapabilities();
 
-  const connectedAccount = accounts?.find((a) => a.status === 'CONNECTED');
-  const [targetTab, setTargetTab] = useState<TargetTab>('reels');
-  const [formReady, setFormReady] = useState(!isEditMode);
+  const [panel, setPanel] = useState<SidePanel>('preview');
+  const [previewStep, setPreviewStep] = useState<PreviewStep | null>(null);
 
   const {
     register,
@@ -94,588 +161,815 @@ export default function AutomationBuilderPage() {
     handleSubmit,
     watch,
     setValue,
+    getValues,
     reset,
-    formState: { errors },
+    formState: { errors, submitCount },
   } = useForm<AutomationInput>({
-    resolver: (values, context, options) =>
-      baseResolver(sanitizeInput(values as AutomationInput), context, options),
-    defaultValues: {
-      name: '',
-      instagramAccountId: '',
-      postType: PostType.REEL,
-      reelId: '',
-      triggerKeywords: [],
-      matchType: MatchType.CONTAINS,
-      replyMessage: '',
-      publicReplyEnabled: false,
-      publicReplyMessages: [],
-      requireFollowBeforeCta: false,
-      followGateMessage: '',
-      followButtonLabel: '',
-      sendCtaIfNeverFollows: true,
-      openingButtonLabel: '',
-      ctaLinkButtons: [],
-      trackLinkClicks: true,
-      dmOncePerUser: true,
-      ignoreCreatorComments: true,
-      isActive: true,
-    },
+    resolver: (values, context, options) => baseResolver(sanitize(values), context, options),
+    defaultValues:
+      initial ??
+      newAutomation(
+        requestedTrigger && requestedTrigger in TRIGGER_LABELS
+          ? requestedTrigger
+          : TriggerType.COMMENT,
+      ),
   });
+  const values = watch();
+  const { triggerType } = values;
+  const isComment = triggerType === TriggerType.COMMENT;
+  const isStoryReply = triggerType === TriggerType.STORY_REPLY;
 
+  const connected = accounts?.filter((a) => a.status === 'CONNECTED') ?? [];
+  const accountId = values.instagramAccountId;
+  const firstAccountId = connected[0]?.id;
   useEffect(() => {
-    if (connectedAccount && !watch('instagramAccountId')) {
-      setValue('instagramAccountId', connectedAccount.id);
+    if (firstAccountId && !accountId) setValue('instagramAccountId', firstAccountId);
+  }, [firstAccountId, accountId, setValue]);
+
+  const [target, setTarget] = useState<Target>(() => {
+    if (values.postType === PostType.ANY) return 'any';
+    return values.postType === PostType.NEXT ? 'next' : 'specific';
+  });
+  const pickingPost = isComment && target === 'specific';
+  const pickingStory = isStoryReply && target === 'specific';
+  const reels = useReels(pickingPost ? accountId || undefined : undefined);
+  const posts = usePosts(accountId || undefined, pickingPost);
+  const stories = useStories(accountId || undefined, pickingStory);
+
+  const media = useMemo(() => {
+    if (pickingStory) {
+      return (stories.data ?? []).map((s) => ({
+        id: s.id,
+        thumbnailUrl: s.thumbnailUrl,
+        permalink: s.permalink,
+        title: `Story from ${new Date(s.timestamp).toLocaleString()}`,
+        caption: null,
+        postType: PostType.STORY as PostType,
+        isVideo: false,
+        timestamp: s.timestamp,
+      }));
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [connectedAccount]);
+    const all = [
+      ...(reels.data ?? []).map((r) => ({ ...r, postType: PostType.REEL as PostType })),
+      ...(posts.data ?? []),
+    ];
+    return all
+      .map((m) => ({ ...m, title: m.caption, isVideo: m.postType === PostType.REEL }))
+      .sort((a, b) => b.timestamp.localeCompare(a.timestamp));
+  }, [pickingStory, reels.data, posts.data, stories.data]);
 
-  useEffect(() => {
-    if (existing) {
-      reset({
-        name: existing.name,
-        instagramAccountId: existing.instagramAccountId,
-        postType: existing.postType,
-        reelId: existing.reelId,
-        reelThumbnailUrl: existing.reelThumbnailUrl,
-        reelPermalink: existing.reelPermalink,
-        reelCaption: existing.reelCaption,
-        triggerKeywords: existing.triggerKeywords,
-        matchType: existing.matchType,
-        replyMessage: existing.replyMessage,
-        templateId: existing.templateId,
-        publicReplyEnabled: existing.publicReplyEnabled,
-        publicReplyMessages: existing.publicReplyMessages,
-        requireFollowBeforeCta: existing.requireFollowBeforeCta,
-        followGateMessage: existing.followGateMessage ?? '',
-        followButtonLabel: existing.followButtonLabel ?? '',
-        sendCtaIfNeverFollows: existing.sendCtaIfNeverFollows,
-        openingButtonLabel: existing.openingButtonLabel ?? '',
-        ctaLinkButtons: existing.ctaLinkButtons,
-        trackLinkClicks: existing.trackLinkClicks,
-        dmOncePerUser: existing.dmOncePerUser,
-        ignoreCreatorComments: existing.ignoreCreatorComments,
-        isActive: existing.isActive,
-      });
-      setTargetTab(tabForPostType(existing.postType));
-      if (existing.templateId) setTemplateId(existing.templateId);
-      // Defer mounting the real form (in particular the Radix Select bound to matchType) until
-      // after reset() has applied the loaded values — mounting it first with the useForm hook's
-      // static defaultValues and then transitioning to the loaded value via reset() causes Radix
-      // Select to misfire onValueChange('') shortly after mount.
-      setFormReady(true);
-    }
-  }, [existing, reset]);
+  // An expired story, or a post further back than Instagram lists, still shows as the current pick.
+  const pickable: (PickableMedia & Partial<(typeof media)[number]>)[] =
+    values.reelThumbnailUrl && !media.some((m) => m.id === values.reelId)
+      ? [
+          {
+            id: values.reelId,
+            thumbnailUrl: values.reelThumbnailUrl,
+            title: values.reelCaption ?? 'Current selection',
+            isVideo: values.postType === PostType.REEL,
+          },
+          ...media,
+        ]
+      : media;
 
-  const requireFollow = watch('requireFollowBeforeCta');
-  const sendCtaIfNeverFollows = watch('sendCtaIfNeverFollows');
-  const ctaLinkButtons = watch('ctaLinkButtons') ?? [];
-  const accountId = watch('instagramAccountId');
-  const { data: reels, isLoading: reelsLoading } = useReels(accountId || undefined);
-  const { data: posts, isLoading: postsLoading } = usePosts(
-    accountId || undefined,
-    targetTab === 'posts',
-  );
-
-  const selectMedia = (media: ReelDto, postType: PostType) => {
+  const clearPost = (postType: PostType, reelId: string) => {
     setValue('postType', postType);
-    setValue('reelId', media.id, { shouldValidate: true });
-    // Instagram leaves the thumbnail out for some media, e.g. with copyrighted audio.
-    setValue('reelThumbnailUrl', media.thumbnailUrl || null);
-    setValue('reelPermalink', media.permalink || null);
-    setValue('reelCaption', media.caption);
-  };
-
-  const clearMedia = (postType: PostType, reelId: string) => {
-    setValue('postType', postType);
-    setValue('reelId', reelId);
+    setValue('reelId', reelId, { shouldValidate: submitCount > 0 });
     setValue('reelThumbnailUrl', null);
     setValue('reelPermalink', null);
     setValue('reelCaption', null);
   };
 
-  const changeTargetTab = (tab: TargetTab) => {
-    setTargetTab(tab);
-    if (tab === 'any') clearMedia(PostType.ANY, ANY_MEDIA_ID);
-    // Only drop "any" - browsing between Reels and posts keeps the current pick.
-    else if (watch('postType') === PostType.ANY) {
-      clearMedia(tab === 'posts' ? PostType.POST : PostType.REEL, '');
-    }
+  const changeTarget = (next: Target) => {
+    setTarget(next);
+    if (next === 'any') clearPost(PostType.ANY, ANY_MEDIA_ID);
+    else if (next === 'next') clearPost(PostType.NEXT, NEXT_MEDIA_ID);
+    else clearPost(isStoryReply ? PostType.STORY : PostType.REEL, '');
   };
 
-  const onSubmit = async (values: AutomationInput) => {
-    try {
-      if (isEditMode && id) {
-        await updateAutomation.mutateAsync(values);
-        toast.success('Automation updated');
-      } else {
-        await createAutomation.mutateAsync(values);
-        toast.success('Automation created');
-      }
-      navigate(ROUTES.automations);
-    } catch (err) {
-      toast.error(extractErrorMessage(err));
-    }
+  const changeTrigger = (next: TriggerType) => {
+    const { name, instagramAccountId, replyMessage, ctaLinkButtons, triggerKeywords } = getValues();
+    setTarget('any');
+    // Each trigger has its own sensible defaults, but never throw away what's been typed.
+    reset({
+      ...newAutomation(next),
+      name,
+      instagramAccountId,
+      replyMessage,
+      ctaLinkButtons,
+      triggerKeywords,
+    });
   };
 
-  if (isEditMode && (existingLoading || !formReady)) {
-    return <Skeleton className="h-96 w-full" />;
-  }
+  const save = (isActive: boolean) =>
+    handleSubmit(
+      async (data) => {
+        try {
+          if (id) await updateAutomation.mutateAsync({ ...data, isActive });
+          else await createAutomation.mutateAsync({ ...data, isActive });
+          toast.success(isActive ? 'Saved. Your automation is live.' : 'Saved and turned off.');
+          navigate(ROUTES.automations);
+        } catch (err) {
+          toast.error(extractErrorMessage(err));
+        }
+      },
+      () => toast.error('Something is missing. Check the fields marked in red.'),
+    )();
 
   const isSaving = createAutomation.isPending || updateAutomation.isPending;
+  const links = values.ctaLinkButtons ?? [];
+  const hasLinks = realLinks(values).length > 0;
+  const hasOpening = showsOpening(values);
+  const steps = countSteps(values);
+  const aiAvailable = capabilities?.aiAvailable ?? false;
+  const conversationIncluded = capabilities?.conversationIncluded ?? false;
+  const aiSetupNote = 'Not available yet: no AI provider is set up on the server.';
+  const thing = isComment ? 'comment' : isStoryReply ? 'reply' : 'message';
+
+  const setLink = (index: number, patch: Partial<(typeof links)[number]>) =>
+    setValue(
+      'ctaLinkButtons',
+      links.map((l, i) => (i === index ? { ...l, ...patch } : l)),
+      { shouldValidate: submitCount > 0 },
+    );
+  /** Highlights the matching bubble in the preview while its fields have focus. */
+  const focusStep = (step: PreviewStep) => ({ onFocus: () => setPreviewStep(step) });
+  const toggleStep = (
+    field:
+      | 'requireFollowBeforeCta'
+      | 'askEmail'
+      | 'askPhone'
+      | 'followUpEnabled'
+      | 'conversationEnabled',
+    step: PreviewStep,
+  ) => ({
+    checked: values[field],
+    onChange: (on: boolean) => {
+      setValue(field, on, { shouldValidate: submitCount > 0 });
+      setPreviewStep(on ? step : null);
+    },
+  });
 
   return (
-    <div className="mx-auto max-w-3xl space-y-6">
-      <div className="flex items-center gap-3">
-        <Button variant="ghost" size="icon" onClick={() => navigate(ROUTES.automations)}>
-          <ArrowLeft className="h-4 w-4" />
+    <div className="mx-auto max-w-[1500px] pb-16">
+      <div className="sticky top-16 z-20 -mx-2 mb-4 flex flex-wrap items-center gap-3 bg-background/95 px-2 py-4 backdrop-blur">
+        <Button
+          variant="ghost"
+          size="icon"
+          aria-label="Back to automations"
+          onClick={() => navigate(ROUTES.automations)}
+        >
+          <ArrowLeft className="h-5 w-5" />
         </Button>
-        <div>
+        <div className="min-w-0 flex-1 basis-3/4 sm:basis-0">
           <h2 className="text-xl font-semibold tracking-tight">
-            {isEditMode ? 'Edit automation' : 'New automation'}
+            {id ? 'Edit' : 'New'} {TRIGGER_LABELS[triggerType]} automation
           </h2>
           <p className="text-sm text-muted-foreground">
-            Reply to comments on a Reel, a post, or everything you publish.
+            {!id
+              ? 'Nothing is sent until you go live.'
+              : wasActive
+                ? 'Live. Changes apply as soon as you save.'
+                : 'Off. Nothing is sent until you turn it on.'}
           </p>
         </div>
+        <Button variant="ghost" disabled={isSaving} onClick={() => save(false)}>
+          {!id ? 'Save as draft' : wasActive ? 'Save and turn off' : 'Save and keep off'}
+        </Button>
+        <Button variant="gradient" size="lg" loading={isSaving} onClick={() => save(true)}>
+          {!id ? 'Go live' : wasActive ? 'Save changes' : 'Save and turn on'}
+        </Button>
       </div>
 
-      <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-base">Details</CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="space-y-2">
-              <Label htmlFor="name">Automation name</Label>
-              <Input id="name" placeholder="Free Guide — Reel #1" {...register('name')} />
-              {errors.name && <p className="text-xs text-destructive">{errors.name.message}</p>}
-            </div>
+      <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(320px,380px)] xl:gap-14">
+        <form className="space-y-5" onSubmit={(e) => e.preventDefault()}>
+          <StepCard number={1} title="When" description={STEP_ONE_TEXT[triggerType]}>
+            <Field label="Automation name" htmlFor="name" error={errors.name?.message}>
+              <Input id="name" placeholder="Free guide" {...register('name')} />
+            </Field>
 
-            {accounts && accounts.length > 1 && (
-              <div className="space-y-2">
-                <Label>Instagram account</Label>
+            {connected.length > 1 && (
+              <Field label="Instagram account">
                 <Controller
                   control={control}
                   name="instagramAccountId"
                   render={({ field }) => (
-                    <Select value={field.value} onValueChange={field.onChange}>
-                      <SelectTrigger>
+                    <Select value={field.value} onValueChange={(v) => v && field.onChange(v)}>
+                      <SelectTrigger aria-label="Instagram account">
                         <SelectValue placeholder="Select account" />
                       </SelectTrigger>
                       <SelectContent>
-                        {accounts.map((acc) => (
-                          <SelectItem key={acc.id} value={acc.id}>
-                            @{acc.username}
+                        {connected.map((a) => (
+                          <SelectItem key={a.id} value={a.id}>
+                            @{a.username}
                           </SelectItem>
                         ))}
                       </SelectContent>
                     </Select>
                   )}
                 />
-              </div>
+              </Field>
             )}
-          </CardContent>
-        </Card>
+            {errors.instagramAccountId && (
+              <p className="text-sm text-destructive">
+                <Link to={ROUTES.instagram} className="underline">
+                  Connect an Instagram account
+                </Link>{' '}
+                first.
+              </p>
+            )}
 
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-base">Where should it run?</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <Tabs value={targetTab} onValueChange={(v) => changeTargetTab(v as TargetTab)}>
-              <TabsList>
-                <TabsTrigger value="reels">Reels</TabsTrigger>
-                <TabsTrigger value="posts">Posts</TabsTrigger>
-                <TabsTrigger value="any">All content</TabsTrigger>
-              </TabsList>
-              <TabsContent value="reels" className="mt-4">
-                {accountsLoading ? (
-                  <Skeleton className="h-40 w-full" />
-                ) : (
-                  <ReelSelector
-                    reels={reels}
-                    isLoading={reelsLoading}
-                    selectedReelId={watch('reelId')}
-                    onSelect={(reel) => selectMedia(reel, PostType.REEL)}
-                  />
-                )}
-              </TabsContent>
-              <TabsContent value="posts" className="mt-4">
-                <ReelSelector
-                  kind="post"
-                  reels={posts}
-                  isLoading={postsLoading}
-                  selectedReelId={watch('reelId')}
-                  onSelect={(post) =>
-                    selectMedia(
-                      post,
-                      posts?.find((p) => p.id === post.id)?.postType ?? PostType.POST,
-                    )
+            {!id && (
+              <Field label="Start it with a">
+                <RadioCards
+                  label="Trigger"
+                  value={triggerType}
+                  onChange={changeTrigger}
+                  options={TRIGGER_OPTIONS}
+                />
+              </Field>
+            )}
+
+            {(isComment || isStoryReply) && (
+              <Field
+                label={isComment ? 'When someone comments on' : 'When someone replies to'}
+                error={
+                  errors.reelId &&
+                  (isComment ? 'Select a post or reel' : 'Select one of your stories')
+                }
+              >
+                <RadioCards<Target>
+                  label="Where it runs"
+                  value={target}
+                  onChange={changeTarget}
+                  options={
+                    isComment
+                      ? [
+                          {
+                            value: 'any',
+                            label: 'Any post or reel',
+                            description: 'Past, present & future',
+                          },
+                          {
+                            value: 'next',
+                            label: 'Next post or reel',
+                            description: 'The first one you publish from now, just that one',
+                          },
+                          { value: 'specific', label: 'A specific post or reel' },
+                        ]
+                      : [
+                          {
+                            value: 'any',
+                            label: 'Every story',
+                            description: 'Live now and all future ones',
+                          },
+                          { value: 'specific', label: 'A specific story' },
+                        ]
                   }
                 />
-              </TabsContent>
-              <TabsContent value="any" className="mt-4">
-                <p className="text-sm text-muted-foreground">
-                  Runs on every Reel, photo and carousel on this account, including ones you publish
-                  later. If a post has its own automation with a matching keyword, that one answers
-                  instead.
-                </p>
-              </TabsContent>
-            </Tabs>
-            {errors.reelId && (
-              <p className="mt-2 text-xs text-destructive">{errors.reelId.message}</p>
-            )}
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-base">Trigger keywords</CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <Controller
-              control={control}
-              name="triggerKeywords"
-              render={({ field }) => <KeywordInput value={field.value} onChange={field.onChange} />}
-            />
-            {errors.triggerKeywords && (
-              <p className="text-xs text-destructive">{errors.triggerKeywords.message}</p>
+                {target === 'specific' && (
+                  <MediaPicker
+                    label={isComment ? 'Select post' : 'Select story'}
+                    items={pickable}
+                    isLoading={
+                      pickingStory ? stories.isLoading : reels.isLoading || posts.isLoading
+                    }
+                    selectedId={values.reelId}
+                    emptyText={
+                      isComment
+                        ? 'No posts or reels on this account yet.'
+                        : 'You have no live story right now. Post one first, or choose “Every story”.'
+                    }
+                    onSelect={(item) => {
+                      if (!item.postType) return; // already the current pick
+                      setValue('postType', item.postType);
+                      setValue('reelId', item.id, { shouldValidate: true });
+                      // Instagram leaves these out for some media, e.g. with copyrighted audio.
+                      setValue('reelThumbnailUrl', item.thumbnailUrl || null);
+                      setValue('reelPermalink', item.permalink || null);
+                      setValue('reelCaption', item.caption ?? null);
+                    }}
+                  />
+                )}
+              </Field>
             )}
 
-            <div className="space-y-2">
-              <Label>Match type</Label>
-              <Controller
-                control={control}
-                name="matchType"
-                render={({ field }) => (
-                  <Select value={field.value} onValueChange={field.onChange}>
-                    <SelectTrigger>
+            {triggerType !== TriggerType.STORY_MENTION && (
+              <Field
+                label={
+                  !values.triggerOnAny && values.matchType === MatchType.EXACT
+                    ? `When the whole ${thing} is`
+                    : `When the ${thing} has`
+                }
+                error={errors.triggerKeywords?.message}
+              >
+                <RadioCards
+                  label="Words"
+                  value={values.triggerOnAny ? 'any' : 'keywords'}
+                  onChange={(v) =>
+                    setValue('triggerOnAny', v === 'any', { shouldValidate: submitCount > 0 })
+                  }
+                  options={[
+                    { value: 'keywords', label: 'One of my keywords' },
+                    { value: 'any', label: 'Anything' },
+                  ]}
+                />
+                {!values.triggerOnAny && (
+                  <>
+                    <Controller
+                      control={control}
+                      name="triggerKeywords"
+                      render={({ field }) => (
+                        <KeywordInput value={field.value} onChange={field.onChange} />
+                      )}
+                    />
+                    <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+                      <Controller
+                        control={control}
+                        name="matchType"
+                        render={({ field }) => (
+                          <Select value={field.value} onValueChange={(v) => v && field.onChange(v)}>
+                            <SelectTrigger aria-label="How to match" className="sm:w-52">
+                              <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value={MatchType.CONTAINS}>Anywhere in it</SelectItem>
+                              <SelectItem value={MatchType.ANY_KEYWORD}>As a whole word</SelectItem>
+                              <SelectItem value={MatchType.EXACT}>The whole {thing}</SelectItem>
+                            </SelectContent>
+                          </Select>
+                        )}
+                      />
+                      <p className="text-sm text-muted-foreground">
+                        {MATCH_HINTS[values.matchType]}
+                      </p>
+                    </div>
+                  </>
+                )}
+              </Field>
+            )}
+
+            {(isComment || (!values.triggerOnAny && triggerType !== TriggerType.STORY_MENTION)) && (
+              <RowGroup>
+                {!values.triggerOnAny && (
+                  <ToggleRow
+                    icon={Sparkles}
+                    title="AI coverage"
+                    badge={<Pill>Auto DM</Pill>}
+                    description={
+                      aiAvailable ? "Replies even if they don't type your word." : aiSetupNote
+                    }
+                    disabled={!aiAvailable && !values.aiCoverage}
+                    checked={values.aiCoverage}
+                    onChange={(on) => setValue('aiCoverage', on)}
+                  />
+                )}
+                {isComment && (
+                  <ToggleRow
+                    icon={MessageCircle}
+                    title="Reply to their comment publicly"
+                    description={
+                      values.publicReplyEnabled
+                        ? `${values.publicReplyMessages.filter((m) => m.trim()).length} replies, rotated`
+                        : 'Under their comment, as well as the DM'
+                    }
+                    checked={values.publicReplyEnabled}
+                    onChange={(on) => {
+                      setValue('publicReplyEnabled', on);
+                      if (on && !values.publicReplyMessages.some((m) => m.trim())) {
+                        setValue('publicReplyMessages', DEFAULT_PUBLIC_REPLIES);
+                      }
+                    }}
+                  >
+                    <Controller
+                      control={control}
+                      name="publicReplyMessages"
+                      render={({ field }) => (
+                        <MultiTextEditor
+                          values={field.value}
+                          onChange={field.onChange}
+                          placeholder="Sent you a DM! 📩"
+                        />
+                      )}
+                    />
+                  </ToggleRow>
+                )}
+                {errors.publicReplyMessages && (
+                  <p className="pt-2 text-sm text-destructive">
+                    {errors.publicReplyMessages.message ?? 'Check your public replies.'}
+                  </p>
+                )}
+              </RowGroup>
+            )}
+          </StepCard>
+
+          <StepCard number={2} title="What they get" description="The DM with your link.">
+            {isComment && (
+              <div {...focusStep('opening')}>
+                <Field
+                  label="Opening message"
+                  hint={
+                    hasOpening
+                      ? 'Sent first. Your link follows once they tap the button.'
+                      : 'Off. They get your link straight away.'
+                  }
+                  htmlFor="followGateMessage"
+                  error={errors.followGateMessage?.message}
+                  action={
+                    needsOpening(values) ? (
+                      <span className="text-right text-sm text-muted-foreground">
+                        Needed by the steps below
+                      </span>
+                    ) : (
+                      <Button
+                        variant="ghost"
+                        type="button"
+                        onClick={() => setValue('openingEnabled', !values.openingEnabled)}
+                      >
+                        {values.openingEnabled ? 'Remove' : 'Add'}
+                      </Button>
+                    )
+                  }
+                >
+                  {hasOpening && (
+                    <>
+                      <Textarea
+                        id="followGateMessage"
+                        rows={3}
+                        maxLength={DM_BUTTON_TEXT_MAX_CHARS}
+                        {...register('followGateMessage')}
+                      />
+                      <Input
+                        aria-label="Opening button text"
+                        className="sm:w-64"
+                        maxLength={20}
+                        placeholder="Send me the link"
+                        {...register('openingButtonLabel')}
+                      />
+                    </>
+                  )}
+                </Field>
+              </div>
+            )}
+
+            <div {...focusStep('link')}>
+              <Field
+                label="Link to send"
+                action={
+                  <Switch
+                    aria-label="Link to send"
+                    checked={links.length > 0}
+                    onCheckedChange={(on) =>
+                      setValue('ctaLinkButtons', on ? [{ label: '', url: '' }] : [])
+                    }
+                  />
+                }
+                error={
+                  errors.ctaLinkButtons
+                    ? 'Each link needs a full address (https://…) and a button text of up to 20 characters.'
+                    : undefined
+                }
+              >
+                {links.map((link, i) => (
+                  <div key={i} className="flex flex-col gap-2 sm:flex-row">
+                    <div className="relative flex-[2]">
+                      <Link2 className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                      <Input
+                        type="url"
+                        aria-label="Link address"
+                        className="pl-10"
+                        placeholder="https://example.com/guide"
+                        value={link.url}
+                        onChange={(e) => setLink(i, { url: e.target.value })}
+                      />
+                    </div>
+                    <div className="flex flex-1 gap-1">
+                      <Input
+                        aria-label="Button text"
+                        maxLength={20}
+                        placeholder="Button text"
+                        value={link.label}
+                        onChange={(e) => setLink(i, { label: e.target.value })}
+                      />
+                      {links.length > 1 && (
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="icon"
+                          aria-label="Remove button"
+                          onClick={() =>
+                            setValue(
+                              'ctaLinkButtons',
+                              links.filter((_, idx) => idx !== i),
+                            )
+                          }
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </Button>
+                      )}
+                    </div>
+                  </div>
+                ))}
+                {links.length > 0 && links.length < 3 && (
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    onClick={() => setValue('ctaLinkButtons', [...links, { label: '', url: '' }])}
+                  >
+                    <Plus className="h-4 w-4" /> Add button
+                  </Button>
+                )}
+              </Field>
+            </div>
+
+            <div {...focusStep('link')}>
+              <Field
+                label="Message"
+                required
+                error={errors.replyMessage?.message}
+                action={
+                  templates &&
+                  templates.length > 0 && (
+                    <Select
+                      value=""
+                      onValueChange={(templateId) => {
+                        const template = templates.find((t) => t.id === templateId);
+                        if (!template) return;
+                        setValue('replyMessage', template.content, {
+                          shouldValidate: submitCount > 0,
+                        });
+                        setValue('templateId', template.id);
+                      }}
+                    >
+                      <SelectTrigger aria-label="Use a template" className="w-44">
+                        <SelectValue placeholder="Use a template" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {templates.map((t) => (
+                          <SelectItem key={t.id} value={t.id}>
+                            {t.name}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  )
+                }
+              >
+                <Controller
+                  control={control}
+                  name="replyMessage"
+                  render={({ field }) => (
+                    <ReplyMessageEditor
+                      value={field.value}
+                      onChange={field.onChange}
+                      hasButtons={hasLinks}
+                    />
+                  )}
+                />
+              </Field>
+            </div>
+          </StepCard>
+
+          <StepCard
+            number={3}
+            title="More steps"
+            description="Optional. Grow followers, collect leads."
+            aside={steps > 0 ? `${steps} on` : undefined}
+          >
+            {isComment && values.requireFollowBeforeCta && !values.askEmail && !values.askPhone && (
+              <p className="text-sm text-muted-foreground">
+                Followers who have messaged you before get your link DM straight away, without the
+                opening.
+              </p>
+            )}
+            <RowGroup>
+              <div {...focusStep('follow')}>
+                <ToggleRow
+                  icon={UserPlus}
+                  title="A DM asking them to follow first"
+                  description={
+                    values.requireFollowBeforeCta
+                      ? values.followAskMessage || 'Uses the standard text'
+                      : 'Only followers get the link'
+                  }
+                  {...toggleStep('requireFollowBeforeCta', 'follow')}
+                >
+                  <Textarea
+                    aria-label="Message asking them to follow"
+                    rows={4}
+                    maxLength={DM_BUTTON_TEXT_MAX_CHARS}
+                    {...register('followAskMessage')}
+                  />
+                  <Input
+                    aria-label="Follow button text"
+                    className="sm:w-64"
+                    maxLength={20}
+                    placeholder="Follow me"
+                    {...register('followButtonLabel')}
+                  />
+                  <p className="text-sm text-muted-foreground">
+                    This button opens your profile. We add an “I&apos;m following ✅” button that
+                    checks again.
+                  </p>
+                </ToggleRow>
+              </div>
+              <div {...focusStep('email')}>
+                <ToggleRow
+                  icon={Mail}
+                  title="A DM asking for their email"
+                  badge={<Pill tone="warn">Fewer people tap</Pill>}
+                  description="Collect their email"
+                  {...toggleStep('askEmail', 'email')}
+                >
+                  <Textarea
+                    aria-label="Message asking for their email"
+                    rows={2}
+                    maxLength={DM_BUTTON_TEXT_MAX_CHARS}
+                    {...register('emailPrompt')}
+                  />
+                  <p className="text-sm text-muted-foreground">
+                    Find what you collect under Messages, in the Leads tab. We ask each person once.
+                  </p>
+                </ToggleRow>
+              </div>
+              <div {...focusStep('phone')}>
+                <ToggleRow
+                  icon={Phone}
+                  title="A DM asking for their mobile number"
+                  badge={<Pill tone="warn">Fewer people tap</Pill>}
+                  description="Collect their number"
+                  {...toggleStep('askPhone', 'phone')}
+                >
+                  <Textarea
+                    aria-label="Message asking for their mobile number"
+                    rows={2}
+                    maxLength={DM_BUTTON_TEXT_MAX_CHARS}
+                    {...register('phonePrompt')}
+                  />
+                </ToggleRow>
+              </div>
+            </RowGroup>
+
+            {values.requireFollowBeforeCta && (
+              <Field label="If they never follow">
+                <RadioCards
+                  label="If they never follow"
+                  stacked
+                  value={values.sendCtaIfNeverFollows ? 'send' : 'hold'}
+                  onChange={(v) => setValue('sendCtaIfNeverFollows', v === 'send')}
+                  options={[
+                    {
+                      value: 'send',
+                      label: 'Send the link anyway',
+                      description: isComment
+                        ? 'After 22 hours, to people who tapped your opening'
+                        : 'After 22 hours, while Instagram still allows it',
+                    },
+                    {
+                      value: 'hold',
+                      label: "Don't send the link",
+                      description: 'Only followers get the link',
+                    },
+                  ]}
+                />
+              </Field>
+            )}
+
+            <RowGroup>
+              <div {...focusStep('followUp')}>
+                <ToggleRow
+                  icon={Clock}
+                  title="A follow-up DM if they don't click"
+                  description={
+                    hasLinks ? "If they don't tap the link" : 'Add a link in step 2 to use this'
+                  }
+                  disabled={!hasLinks && !values.followUpEnabled}
+                  {...toggleStep('followUpEnabled', 'followUp')}
+                >
+                  <Textarea
+                    aria-label="Follow-up message"
+                    rows={2}
+                    maxLength={DM_BUTTON_TEXT_MAX_CHARS}
+                    {...register('followUpMessage')}
+                  />
+                  <Select
+                    value={String(values.followUpDelayMinutes)}
+                    onValueChange={(v) => v && setValue('followUpDelayMinutes', Number(v))}
+                  >
+                    <SelectTrigger aria-label="When to follow up" className="sm:w-64">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      {Object.values(MatchType).map((mt) => (
-                        <SelectItem key={mt} value={mt}>
-                          {MATCH_TYPE_LABELS[mt]}
+                      {FOLLOW_UP_DELAYS.map((d) => (
+                        <SelectItem key={d.minutes} value={String(d.minutes)}>
+                          {d.label}
                         </SelectItem>
                       ))}
                     </SelectContent>
                   </Select>
-                )}
-              />
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-base">
-              {requireFollow
-                ? 'Opening message — sent once they follow'
-                : 'Opening DM — sent first, every time'}
-            </CardTitle>
-            <p className="text-xs text-muted-foreground">
-              {requireFollow
-                ? 'Since "Require follow" is on below, this is sent after they tap to confirm they follow you, not as the very first message.'
-                : 'This message (and its button) is what they see right after commenting.'}
-            </p>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            {templates && templates.length > 0 && (
-              <div className="space-y-2">
-                <Label>Start from a template (optional)</Label>
-                <Select
-                  value={templateId}
-                  onValueChange={(v) => {
-                    setTemplateId(v);
-                    const template = templates.find((t) => t.id === v);
-                    if (template) {
-                      setValue('replyMessage', template.content);
-                      setValue('templateId', template.id);
-                    }
-                  }}
-                >
-                  <SelectTrigger>
-                    <SelectValue placeholder="Choose a template" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {templates.map((t) => (
-                      <SelectItem key={t.id} value={t.id}>
-                        {t.name}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                  <p className="text-sm text-muted-foreground">
+                    Sent once. Instagram only allows it within 24 hours of their last message or tap
+                    {isComment && !hasOpening && ', so turn on the opening message as well'}.
+                  </p>
+                </ToggleRow>
               </div>
-            )}
-            <Controller
-              control={control}
-              name="replyMessage"
-              render={({ field }) => (
-                <ReplyMessageEditor
-                  value={field.value}
-                  onChange={field.onChange}
-                  hasButtons={
-                    ctaLinkButtons.length > 0 ||
-                    (!requireFollow && Boolean(watch('openingButtonLabel')?.trim()))
+              <div {...focusStep('conversation')}>
+                <ToggleRow
+                  icon={MessagesSquare}
+                  title="Conversation"
+                  badge={<Pill>Pro</Pill>}
+                  description={
+                    !aiAvailable ? (
+                      aiSetupNote
+                    ) : conversationIncluded ? (
+                      'Keeps talking after the first reply. Uses your notes.'
+                    ) : (
+                      <>
+                        Keeps talking after the first reply.{' '}
+                        <Link to={ROUTES.billing} className="underline">
+                          Upgrade to Pro
+                        </Link>
+                      </>
+                    )
                   }
-                />
-              )}
-            />
-            {errors.replyMessage && (
-              <p className="text-xs text-destructive">{errors.replyMessage.message}</p>
-            )}
-
-            <div className="space-y-2 border-t border-border pt-4">
-              <Label>Link buttons (optional)</Label>
-              <p className="text-xs text-muted-foreground">
-                Up to 3 real tappable buttons that open a URL — shown under this message. No link
-                yet? Use a plain button label instead; tapping it just sends a reply, it won&apos;t
-                open anything.
-              </p>
-              <Controller
-                control={control}
-                name="ctaLinkButtons"
-                render={({ field }) => (
-                  <LinkButtonsEditor values={field.value ?? []} onChange={field.onChange} />
-                )}
-              />
-              {errors.ctaLinkButtons && (
-                <p className="text-xs text-destructive">
-                  {errors.ctaLinkButtons.message ??
-                    'Each link button needs a label (max 20 characters) and a valid URL.'}
-                </p>
-              )}
-              {ctaLinkButtons.length > 0 && (
-                <div className="flex items-center justify-between gap-4 pt-2">
-                  <div>
-                    <p className="text-sm font-medium">Count link clicks</p>
-                    <p className="text-xs text-muted-foreground">
-                      Buttons open through a short InstaAuto redirect, so you can see how many
-                      people tapped.
-                    </p>
-                  </div>
-                  <Controller
-                    control={control}
-                    name="trackLinkClicks"
-                    render={({ field }) => (
-                      <Switch checked={field.value} onCheckedChange={field.onChange} />
-                    )}
-                  />
-                </div>
-              )}
-              {ctaLinkButtons.length === 0 && (
-                <div className="space-y-2 pt-2">
-                  <Label htmlFor="openingButtonLabel">Plain button label (optional, no link)</Label>
-                  <Input
-                    id="openingButtonLabel"
-                    maxLength={20}
-                    placeholder="e.g. Send me the link"
-                    {...register('openingButtonLabel')}
-                  />
-                </div>
-              )}
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-base">Public comment reply</CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm font-medium">Reply to the comment publicly</p>
-                <p className="text-xs text-muted-foreground">
-                  Post a visible reply under the commenter&apos;s comment before sending the DM.
-                </p>
-              </div>
-              <Controller
-                control={control}
-                name="publicReplyEnabled"
-                render={({ field }) => (
-                  <Switch checked={field.value} onCheckedChange={field.onChange} />
-                )}
-              />
-            </div>
-            {watch('publicReplyEnabled') && (
-              <div className="space-y-2">
-                <Label>Public reply messages</Label>
-                <p className="text-xs text-muted-foreground">
-                  Add a few variations — one is picked at random each time, so replies don&apos;t
-                  look repetitive.
-                </p>
-                <Controller
-                  control={control}
-                  name="publicReplyMessages"
-                  render={({ field }) => (
-                    <MultiTextEditor
-                      values={field.value ?? []}
-                      onChange={field.onChange}
-                      placeholder="Sent you a DM! 📩 Check your inbox."
-                    />
-                  )}
-                />
-                {errors.publicReplyMessages && (
-                  <p className="text-xs text-destructive">
-                    {errors.publicReplyMessages.message ?? 'Check your public reply messages.'}
-                  </p>
-                )}
-              </div>
-            )}
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-base">Follow gate</CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="flex items-center justify-between gap-4">
-              <div>
-                <p className="text-sm font-medium">Require follow before sending the DM</p>
-                <p className="text-xs text-muted-foreground">
-                  Checks if they follow before sending the real message above — if not, loops a
-                  follow reminder until they do (or about a day passes).
-                </p>
-              </div>
-              <Controller
-                control={control}
-                name="requireFollowBeforeCta"
-                render={({ field }) => (
-                  <Switch checked={field.value} onCheckedChange={field.onChange} />
-                )}
-              />
-            </div>
-
-            {requireFollow && (
-              <div className="space-y-4 border-t border-border pt-4">
-                <p className="text-xs text-muted-foreground">
-                  With this on, the real message above is sent only once they&apos;re confirmed
-                  following. The message below goes out first instead — keep it generic, since we
-                  don&apos;t know their follow status yet.
-                </p>
-                <div className="space-y-2">
-                  <Label htmlFor="followGateMessage">Pre-check message (sent first)</Label>
+                  disabled={(!aiAvailable || !conversationIncluded) && !values.conversationEnabled}
+                  {...toggleStep('conversationEnabled', 'conversation')}
+                >
                   <Textarea
-                    id="followGateMessage"
-                    rows={2}
-                    maxLength={640}
-                    placeholder="Thanks for stopping by! Tap below and I'll send you access shortly ✨"
-                    {...register('followGateMessage')}
+                    aria-label="Notes for the AI"
+                    rows={5}
+                    maxLength={4000}
+                    placeholder="What you offer, prices, opening hours, answers to common questions…"
+                    {...register('conversationNotes')}
                   />
-                  {errors.followGateMessage && (
-                    <p className="text-xs text-destructive">{errors.followGateMessage.message}</p>
-                  )}
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="followButtonLabel">Visit-profile button label (optional)</Label>
-                  <Input
-                    id="followButtonLabel"
-                    maxLength={20}
-                    placeholder="e.g. Visit Profile"
-                    {...register('followButtonLabel')}
-                  />
-                  <p className="text-xs text-muted-foreground">
-                    Opens your profile. If they are not following yet, we also add a fixed
-                    &ldquo;I&apos;m following ✅&rdquo; button that rechecks their follow status
-                    when tapped.
+                  <p className="text-sm text-muted-foreground">
+                    The AI only uses these notes and your message above. Up to 10 DMs per person a
+                    day.
                   </p>
-                </div>
-                <div className="flex items-center justify-between gap-4 border-t border-border pt-4">
-                  <div>
-                    <p className="text-sm font-medium">If they never follow</p>
-                    <p className="text-xs text-muted-foreground">
-                      {sendCtaIfNeverFollows
-                        ? 'Send the link anyway after about a day, if they replied'
-                        : "Only followers get the link — they'll keep getting reminded"}
-                    </p>
-                  </div>
-                  <Controller
-                    control={control}
-                    name="sendCtaIfNeverFollows"
-                    render={({ field }) => (
-                      <Switch checked={field.value} onCheckedChange={field.onChange} />
-                    )}
-                  />
-                </div>
+                </ToggleRow>
               </div>
-            )}
-          </CardContent>
-        </Card>
+            </RowGroup>
 
-        <DmFlowPreview
-          requireFollow={requireFollow}
-          openingMessage={watch('replyMessage') ?? ''}
-          preCheckMessage={watch('followGateMessage') ?? ''}
-          followButtonLabel={watch('followButtonLabel') ?? ''}
-          plainButtonLabel={watch('openingButtonLabel') ?? ''}
-          linkButtons={ctaLinkButtons}
-          sendCtaIfNeverFollows={sendCtaIfNeverFollows}
-        />
+            <RowGroup>
+              <ToggleRow
+                icon={UserRound}
+                title="Only once per person"
+                description="They get this automation one time, however often they trigger it"
+                checked={values.dmOncePerUser}
+                onChange={(on) => setValue('dmOncePerUser', on)}
+              />
+              {isComment ? (
+                <ToggleRow
+                  icon={UserX}
+                  title="Ignore my own comments"
+                  description="Turn off to test it on yourself"
+                  checked={values.ignoreCreatorComments}
+                  onChange={(on) => setValue('ignoreCreatorComments', on)}
+                />
+              ) : (
+                <ToggleRow
+                  icon={Heart}
+                  title="Like their message"
+                  description="Adds a ❤️ before the reply"
+                  checked={values.reactWithHeart}
+                  onChange={(on) => setValue('reactWithHeart', on)}
+                />
+              )}
+              {hasLinks && !values.followUpEnabled && (
+                <ToggleRow
+                  icon={MousePointerClick}
+                  title="Count link clicks"
+                  description="Links open through a short InstaAuto redirect"
+                  checked={values.trackLinkClicks}
+                  onChange={(on) => setValue('trackLinkClicks', on)}
+                />
+              )}
+            </RowGroup>
+          </StepCard>
+        </form>
 
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-base">Automation logic</CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm font-medium">Only once per user</p>
-                <p className="text-xs text-muted-foreground">
-                  Never DM the same commenter twice for this automation.
-                </p>
-              </div>
-              <Controller
-                control={control}
-                name="dmOncePerUser"
-                render={({ field }) => (
-                  <Switch checked={field.value} onCheckedChange={field.onChange} />
-                )}
-              />
-            </div>
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm font-medium">Ignore your own comments</p>
-                <p className="text-xs text-muted-foreground">
-                  Don&apos;t trigger a DM when you comment on your own post.
-                </p>
-              </div>
-              <Controller
-                control={control}
-                name="ignoreCreatorComments"
-                render={({ field }) => (
-                  <Switch checked={field.value} onCheckedChange={field.onChange} />
-                )}
-              />
-            </div>
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm font-medium">Active</p>
-                <p className="text-xs text-muted-foreground">
-                  Turn off to pause this automation without deleting it.
-                </p>
-              </div>
-              <Controller
-                control={control}
-                name="isActive"
-                render={({ field }) => (
-                  <Switch checked={field.value} onCheckedChange={field.onChange} />
-                )}
-              />
-            </div>
-          </CardContent>
-        </Card>
-
-        <div className="flex justify-end gap-3">
-          <Button type="button" variant="outline" onClick={() => navigate(ROUTES.automations)}>
-            Cancel
-          </Button>
-          <Button type="submit" variant="gradient" loading={isSaving}>
-            <Save className="h-4 w-4" /> {isEditMode ? 'Save changes' : 'Create automation'}
-          </Button>
-        </div>
-      </form>
+        <aside className="space-y-5 lg:sticky lg:top-44">
+          <PillTabs<SidePanel>
+            label="Side panel"
+            value={panel}
+            onChange={setPanel}
+            tabs={[
+              { value: 'preview', label: 'Preview' },
+              { value: 'stats', label: 'Stats' },
+              { value: 'deliverability', label: 'Deliverability' },
+            ]}
+          />
+          {panel === 'preview' ? (
+            <PhonePreview
+              values={values}
+              account={connected.find((a) => a.id === accountId)}
+              step={previewStep}
+            />
+          ) : (
+            <InsightsPanel automationId={id} view={panel} />
+          )}
+        </aside>
+      </div>
     </div>
   );
 }

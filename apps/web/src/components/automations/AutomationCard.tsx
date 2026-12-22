@@ -5,14 +5,18 @@ import { toast } from 'sonner';
 import {
   Copy,
   FlaskConical,
+  AtSign,
+  CirclePlay,
   Layers,
   MessageSquare,
+  MessagesSquare,
   MousePointerClick,
   Pencil,
   Send,
   Trash2,
+  type LucideIcon,
 } from 'lucide-react';
-import type { AutomationDto } from '@instaauto/shared';
+import type { AutomationDto, TriggerType } from '@instaauto/shared';
 import { Card, CardContent, CardFooter, CardHeader } from '@/components/ui/card';
 import { Switch } from '@/components/ui/switch';
 import { Button } from '@/components/ui/button';
@@ -28,6 +32,28 @@ import { extractErrorMessage } from '@/api/client';
 import { ROUTES } from '@/constants/routes';
 import { config } from '@/constants/config';
 
+const TRIGGER_ICONS: Record<TriggerType, LucideIcon> = {
+  COMMENT: Layers,
+  STORY_REPLY: CirclePlay,
+  STORY_MENTION: AtSign,
+  DM: MessagesSquare,
+};
+
+function describeTarget(automation: AutomationDto): string {
+  switch (automation.triggerType) {
+    case 'STORY_REPLY':
+      return automation.postType === 'STORY' ? 'Replies to one story' : 'Replies to every story';
+    case 'STORY_MENTION':
+      return 'Mentions in their story';
+    case 'DM':
+      return 'Direct messages';
+    default:
+      if (automation.postType === 'ANY') return 'All posts and Reels';
+      if (automation.postType === 'NEXT') return 'Waiting for your next post or Reel';
+      return automation.reelCaption || 'One post or Reel';
+  }
+}
+
 export function AutomationCard({
   automation,
   index,
@@ -35,6 +61,7 @@ export function AutomationCard({
   automation: AutomationDto;
   index: number;
 }) {
+  const TriggerIcon = TRIGGER_ICONS[automation.triggerType];
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [simulateOpen, setSimulateOpen] = useState(false);
   const updateAutomation = useUpdateAutomation(automation.id);
@@ -78,9 +105,9 @@ export function AutomationCard({
       <Card className="overflow-hidden transition-shadow hover:shadow-md">
         <div className="flex gap-4 p-4">
           <div className="h-20 w-14 shrink-0 overflow-hidden rounded-lg bg-muted">
-            {automation.postType === 'ANY' && (
+            {!automation.reelThumbnailUrl && (
               <div className="flex h-full w-full items-center justify-center text-muted-foreground">
-                <Layers className="h-5 w-5" />
+                <TriggerIcon className="h-5 w-5" />
               </div>
             )}
             {automation.reelThumbnailUrl && (
@@ -96,12 +123,15 @@ export function AutomationCard({
               <div className="min-w-0">
                 <h3 className="truncate font-semibold">{automation.name}</h3>
                 <p className="mt-0.5 line-clamp-1 text-xs text-muted-foreground">
-                  {automation.postType === 'ANY' ? 'All posts and Reels' : automation.reelCaption}
+                  {describeTarget(automation)}
                 </p>
               </div>
               <Switch checked={automation.isActive} onCheckedChange={handleToggle} />
             </div>
-            <KeywordChips keywords={automation.triggerKeywords} className="mt-2" />
+            <KeywordChips
+              keywords={automation.triggerOnAny ? ['anything'] : automation.triggerKeywords}
+              className="mt-2"
+            />
           </CardHeader>
         </div>
 
@@ -158,7 +188,7 @@ export function AutomationCard({
         open={deleteOpen}
         onOpenChange={setDeleteOpen}
         title="Delete automation?"
-        description={`"${automation.name}" will stop watching for comments immediately. This can't be undone.`}
+        description={`"${automation.name}" will stop replying immediately. This can't be undone.`}
         confirmLabel="Delete"
         loading={deleteAutomation.isPending}
         onConfirm={handleDelete}

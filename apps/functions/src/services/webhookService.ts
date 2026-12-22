@@ -5,6 +5,7 @@ import { config } from '../config/env';
 import { logger } from '../lib/logger';
 import { processCommentEvent } from './automationEngine';
 import { processMessagingEvent } from './conversationService';
+import type { InboundSource } from './inboundService';
 import { decryptAccountToken } from './instagramConnectService';
 import { ApiError } from '../middleware/errors';
 
@@ -24,7 +25,14 @@ interface MetaMessagingEvent {
   sender: { id: string };
   recipient: { id: string };
   timestamp: number;
-  message?: { mid: string; text?: string; is_echo?: boolean };
+  message?: {
+    mid: string;
+    text?: string;
+    is_echo?: boolean;
+    // Present when the message is a reply to one of the account's stories.
+    reply_to?: { story?: { id: string; url?: string } };
+    attachments?: { type: string }[];
+  };
   // Fired when a postback-type button (not a quick-reply) is tapped - see
   // instagramService.real.ts's buildMessagePayload for why buttons use this type. Always
   // user-initiated, never echoed.
@@ -56,6 +64,19 @@ export function verifySignature(rawBody: Buffer, signatureHeader: string | undef
   if (!config.META_APP_SECRET) return config.INSTAGRAM_MOCK_MODE; // allow through in mock/demo mode
   return verifyMetaSignature(rawBody, signatureHeader, config.META_APP_SECRET);
 }
+
+function messageSource(message: NonNullable<MetaMessagingEvent['message']>): InboundSource {
+  if (message.reply_to?.story) return { kind: 'story_reply', storyId: message.reply_to.story.id };
+  if (message.attachments?.some((a) => a.type === 'story_mention'))
+    return { kind: 'story_mention' };
+  return { kind: 'text' };
+}
+
+// What the inbox shows for story events that carry no text (a sticker or GIF reply, a mention).
+const PLACEHOLDER_CONTENT: Partial<Record<InboundSource['kind'], string>> = {
+  story_reply: 'Replied to your story',
+  story_mention: 'Mentioned you in their story',
+};
 
 export async function handleIncomingWebhook(
   rawBody: Buffer,
@@ -125,14 +146,19 @@ export async function handleIncomingWebhook(
               event.postback.mid ?? `postback-${event.sender.id}-${event.timestamp}`,
             timestamp: new Date(event.timestamp),
             accessToken: token,
+            source: { kind: 'postback' },
           });
           continue;
         }
 
-        // Skip read/delivery receipts and anything without actual message content.
-        if (!event.message?.text) continue;
+        // Skip read/delivery receipts and anything we can neither show nor react to.
+        const { message } = event;
+        if (!message) continue;
+        const source = messageSource(message);
+        const content = message.text ?? PLACEHOLDER_CONTENT[source.kind];
+        if (!content) continue;
 
-        const isEcho = event.message.is_echo === true;
+        const isEcho = message.is_echo === true;
         const otherPartyIgUserId = isEcho ? event.recipient.id : event.sender.id;
 
         const token = decryptAccountToken(account);
@@ -141,10 +167,11 @@ export async function handleIncomingWebhook(
           accountUsername: account.username,
           otherPartyIgUserId,
           direction: isEcho ? MessageDirection.OUTBOUND : MessageDirection.INBOUND,
-          content: event.message.text,
-          externalMessageId: event.message.mid,
+          content,
+          externalMessageId: message.mid,
           timestamp: new Date(event.timestamp),
           accessToken: token,
+          source,
         });
       }
     }

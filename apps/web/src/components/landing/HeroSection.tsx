@@ -8,9 +8,9 @@ export function HeroSection() {
   return (
     <section className="relative overflow-hidden pb-24 pt-16 sm:pt-24">
       <div className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
-        <div className="absolute -left-32 -top-32 h-96 w-96 rounded-full bg-violet-500/30 blur-3xl animate-blob" />
-        <div className="absolute -right-16 top-20 h-96 w-96 rounded-full bg-fuchsia-500/25 blur-3xl animate-blob [animation-delay:2s]" />
-        <div className="absolute left-1/3 top-96 h-96 w-96 rounded-full bg-indigo-500/20 blur-3xl animate-blob [animation-delay:4s]" />
+        <div className="absolute -left-32 -top-32 h-96 w-96 rounded-full bg-orange-400/25 blur-3xl animate-blob" />
+        <div className="absolute -right-16 top-20 h-96 w-96 rounded-full bg-amber-400/25 blur-3xl animate-blob [animation-delay:2s]" />
+        <div className="absolute left-1/3 top-96 h-96 w-96 rounded-full bg-rose-400/15 blur-3xl animate-blob [animation-delay:4s]" />
       </div>
 
       <div className="mx-auto max-w-6xl px-6 text-center">
@@ -39,9 +39,10 @@ export function HeroSection() {
           transition={{ duration: 0.5, delay: 0.2 }}
           className="mx-auto mt-6 max-w-xl text-lg text-muted-foreground"
         >
-          Someone comments <span className="font-medium text-foreground">&ldquo;send me&rdquo;</span> on your Reel — InstaAuto
-          sends your guide, course link, or discount code straight to their DMs. No spreadsheets, no copy-paste, no
-          missed leads.
+          Someone comments{' '}
+          <span className="font-medium text-foreground">&ldquo;send me&rdquo;</span> on your Reel —
+          InstaAuto sends your guide, course link, or discount code straight to their DMs. No
+          spreadsheets, no copy-paste, no missed leads.
         </motion.p>
 
         <motion.div
@@ -67,7 +68,7 @@ export function HeroSection() {
           className="glass relative mx-auto mt-20 max-w-3xl rounded-3xl p-6 text-left shadow-2xl sm:p-8"
         >
           <div className="flex items-center gap-3 border-b border-border/60 pb-4">
-            <div className="h-9 w-9 rounded-full bg-gradient-to-br from-violet-500 to-fuchsia-500" />
+            <div className="h-9 w-9 rounded-full bg-gradient-to-br from-primary to-orange-400" />
             <div>
               <p className="text-sm font-semibold">demo.creator</p>
               <p className="text-xs text-muted-foreground">Reel · 24.8K followers</p>

@@ -9,7 +9,9 @@ export const automationsRouter = Router();
 automationsRouter.use(requireAuth);
 
 automationsRouter.get('/', asyncHandler(automationsController.list));
+automationsRouter.get('/capabilities', asyncHandler(automationsController.capabilities));
 automationsRouter.get('/:id', asyncHandler(automationsController.getOne));
+automationsRouter.get('/:id/insights', asyncHandler(automationsController.insights));
 automationsRouter.post(
   '/',
   validateRequest({ body: automationSchema }),

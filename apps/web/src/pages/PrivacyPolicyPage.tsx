@@ -35,8 +35,10 @@ export default function PrivacyPolicyPage() {
             <li>
               <strong className="text-foreground">Comment and message data</strong> needed to run
               your automations: the text of comments on your Reels, the commenter&apos;s Instagram
-              username and user ID, the content of automated replies we send on your behalf, and, if
-              you turn on link click counting, how often and when the links in them are opened.
+              username and user ID, replies to and mentions in stories and direct messages sent to
+              your account, email addresses and phone numbers people give when your automations ask
+              for them, the content of automated replies we send on your behalf, and, if you turn on
+              link click counting, how often and when the links in them are opened.
             </li>
             <li>
               <strong className="text-foreground">Usage and billing data</strong>: automation
@@ -64,9 +66,10 @@ export default function PrivacyPolicyPage() {
           <h2 className="text-lg font-semibold text-foreground">4. How we share information</h2>
           <p className="mt-2">
             We share data only with the service providers required to run the product: Meta
-            (Instagram Graph API, to send the replies you configure), our database host, and Stripe
-            (for billing, only if you subscribe to a paid plan). We do not share your data with any
-            other third party.
+            (Instagram Graph API, to send the replies you configure), our database host, Stripe (for
+            billing, only if you subscribe to a paid plan), and an AI provider (only if you turn on
+            AI coverage or Conversation, to read the comment or messages being answered). We do not
+            share your data with any other third party.
           </p>
         </section>
 

@@ -14,6 +14,14 @@ export async function getOne(req: AuthedRequest, res: Response): Promise<void> {
   res.json(toAutomationDto(automation));
 }
 
+export async function capabilities(req: AuthedRequest, res: Response): Promise<void> {
+  res.json(await automationService.getCapabilities(req.userId));
+}
+
+export async function insights(req: AuthedRequest, res: Response): Promise<void> {
+  res.json(await automationService.getInsights(req.userId, req.params.id!));
+}
+
 export async function create(req: AuthedRequest, res: Response): Promise<void> {
   const automation = await automationService.createAutomation(
     req.userId,

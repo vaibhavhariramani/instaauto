@@ -48,6 +48,11 @@ const envSchema = z.object({
   STRIPE_PRICE_PRO_YEARLY: z.string().optional(),
   STRIPE_PRICE_BUSINESS_MONTHLY: z.string().optional(),
   STRIPE_PRICE_BUSINESS_YEARLY: z.string().optional(),
+
+  // Any OpenAI-compatible chat-completions endpoint. AI steps stay off until all three are set.
+  AI_API_KEY: z.string().optional(),
+  AI_BASE_URL: z.string().url().optional().or(z.literal('')),
+  AI_MODEL: z.string().optional(),
 });
 
 const parsed = envSchema.safeParse(process.env);
@@ -65,6 +70,7 @@ export const isProduction = config.NODE_ENV === 'production';
 export const metaConfigured = Boolean(
   config.META_APP_ID && config.META_APP_SECRET && config.META_VERIFY_TOKEN,
 );
+export const aiConfigured = Boolean(config.AI_API_KEY && config.AI_BASE_URL && config.AI_MODEL);
 export const stripeConfigured = Boolean(config.STRIPE_SECRET_KEY && config.STRIPE_WEBHOOK_SECRET);
 
 if (!metaConfigured) {

@@ -14,6 +14,7 @@ import type {
   PostbackButton,
   RecentComment,
   SendReplyResult,
+  StorySummary,
   TokenResult,
 } from '../types/instagram';
 
@@ -223,6 +224,40 @@ class RealInstagramService implements InstagramService {
         },
       ];
     });
+  }
+
+  async getStories(accessToken: string): Promise<StorySummary[]> {
+    const { data } = await axios.get(`${IG_GRAPH_BASE_URL}/me/stories`, {
+      params: {
+        fields: 'id,media_url,thumbnail_url,permalink,timestamp',
+        access_token: accessToken,
+      },
+    });
+    const stories = (data.data ?? []) as Array<{
+      id: string;
+      media_url?: string;
+      thumbnail_url?: string;
+      permalink?: string;
+      timestamp: string;
+    }>;
+    return stories.map((s) => ({
+      id: s.id,
+      thumbnailUrl: s.thumbnail_url ?? s.media_url ?? '',
+      permalink: s.permalink ?? '',
+      timestamp: s.timestamp,
+    }));
+  }
+
+  async reactWithHeart(igsid: string, messageId: string, accessToken: string): Promise<void> {
+    await axios.post(
+      `${IG_GRAPH_BASE_URL}/me/messages`,
+      {
+        recipient: { id: igsid },
+        sender_action: 'react',
+        payload: { message_id: messageId, reaction: 'love' },
+      },
+      { params: { access_token: accessToken } },
+    );
   }
 
   /**

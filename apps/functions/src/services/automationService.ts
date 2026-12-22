@@ -1,9 +1,15 @@
-import { ANY_MEDIA_ID, type AutomationInput, type UpdateAutomationInput } from '@instaauto/shared';
+import {
+  ANY_MEDIA_ID,
+  NEXT_MEDIA_ID,
+  type AutomationCapabilitiesDto,
+  type AutomationInput,
+  type AutomationInsightsDto,
+  type UpdateAutomationInput,
+} from '@instaauto/shared';
 import {
   InstagramAccountStatus,
   NotificationType,
   type Automation,
-  type MatchType,
   type Prisma,
 } from '@prisma/client';
 import { prisma } from '../lib/prisma';
@@ -11,7 +17,13 @@ import { ApiError } from '../middleware/errors';
 import { notificationService } from './notificationService';
 import { instagramService } from './instagramService';
 import { decryptAccountToken } from './instagramConnectService';
-import { assertCanCreateAutomation } from './entitlementService';
+import {
+  assertCanCreateAutomation,
+  dmUsageThisPeriod,
+  getEffectivePlan,
+  getEffectiveTier,
+} from './entitlementService';
+import { aiConfigured } from '../config/env';
 import { logger } from '../lib/logger';
 
 // Per-account cooldown so rapid repeat list loads (switching tabs, pull-to-refresh)
@@ -95,16 +107,32 @@ export async function getAutomation(userId: string, id: string) {
   return automation;
 }
 
-/** Account-wide automations have no single post, so any leftover selection is cleared. */
-function normalizeTarget<T extends UpdateAutomationInput>(input: T): T {
-  if (input.postType !== 'ANY') return input;
-  return {
-    ...input,
-    reelId: ANY_MEDIA_ID,
-    reelThumbnailUrl: null,
-    reelPermalink: null,
-    reelCaption: null,
-  };
+/** Only comment and story-reply automations can be tied to one post; the rest cover everything. */
+function targetFor(automation: Pick<Automation, 'triggerType' | 'postType'>) {
+  const { triggerType, postType } = automation;
+  const noPost = { reelThumbnailUrl: null, reelPermalink: null, reelCaption: null };
+  if (triggerType === 'COMMENT' && postType === 'NEXT') {
+    return { postType, reelId: NEXT_MEDIA_ID, ...noPost };
+  }
+  const isSpecific =
+    triggerType === 'COMMENT'
+      ? postType !== 'ANY' && postType !== 'STORY'
+      : triggerType === 'STORY_REPLY' && postType === 'STORY';
+  return isSpecific ? {} : { postType: 'ANY' as const, reelId: ANY_MEDIA_ID, ...noPost };
+}
+
+/** Checked on the merged automation, so it also holds after a partial update. */
+function assertHasTrigger(automation: Pick<Automation, 'triggerOnAny' | 'triggerKeywords'>): void {
+  if (!automation.triggerOnAny && automation.triggerKeywords.length === 0) {
+    throw ApiError.badRequest('Add at least one trigger keyword');
+  }
+}
+
+async function assertCanUseConversation(userId: string): Promise<void> {
+  const user = await prisma.user.findUniqueOrThrow({ where: { id: userId } });
+  if (getEffectivePlan(user) === 'STARTER') {
+    throw ApiError.forbidden('Conversation is included in the Pro plan. Upgrade to turn it on.');
+  }
 }
 
 async function assertOwnsAccount(userId: string, instagramAccountId: string): Promise<void> {
@@ -119,39 +147,26 @@ async function assertOwnsTemplate(userId: string, templateId: string): Promise<v
   if (!template) throw ApiError.badRequest('Template not found');
 }
 
-export async function createAutomation(userId: string, rawInput: AutomationInput) {
-  const input = normalizeTarget(rawInput);
+export async function createAutomation(userId: string, input: AutomationInput) {
+  assertHasTrigger(input);
   await assertOwnsAccount(userId, input.instagramAccountId);
   if (input.templateId) await assertOwnsTemplate(userId, input.templateId);
   // Only paused/inactive automations are exempt - they don't consume the "active automations" quota.
   if (input.isActive) await assertCanCreateAutomation(userId);
+  if (input.conversationEnabled) await assertCanUseConversation(userId);
 
   const automation = await prisma.automation.create({
     data: {
+      ...input,
+      ...targetFor(input),
       userId,
-      instagramAccountId: input.instagramAccountId,
-      name: input.name,
-      postType: input.postType,
-      reelId: input.reelId,
-      reelThumbnailUrl: input.reelThumbnailUrl,
-      reelPermalink: input.reelPermalink,
-      reelCaption: input.reelCaption,
-      triggerKeywords: input.triggerKeywords,
-      matchType: input.matchType as MatchType,
-      replyMessage: input.replyMessage,
       templateId: input.templateId || null,
-      publicReplyEnabled: input.publicReplyEnabled,
       publicReplyMessages: input.publicReplyEnabled ? input.publicReplyMessages : [],
-      requireFollowBeforeCta: input.requireFollowBeforeCta,
-      followGateMessage: input.requireFollowBeforeCta ? input.followGateMessage : null,
       followButtonLabel: input.requireFollowBeforeCta ? input.followButtonLabel || null : null,
-      sendCtaIfNeverFollows: input.sendCtaIfNeverFollows,
       openingButtonLabel: input.openingButtonLabel || null,
-      ctaLinkButtons: input.ctaLinkButtons,
-      trackLinkClicks: input.trackLinkClicks,
-      dmOncePerUser: input.dmOncePerUser,
-      ignoreCreatorComments: input.ignoreCreatorComments,
-      isActive: input.isActive,
+      // The follow-up can only tell who didn't tap if clicks are counted.
+      trackLinkClicks: input.trackLinkClicks || input.followUpEnabled,
+      nextPostSince: input.postType === 'NEXT' ? new Date() : null,
     },
   });
 
@@ -169,7 +184,7 @@ export async function createAutomation(userId: string, rawInput: AutomationInput
       userId,
       NotificationType.AUTOMATION_STARTED,
       'Automation activated',
-      `"${automation.name}" is now live and watching for comments.`,
+      `"${automation.name}" is now live.`,
     );
   }
 
@@ -189,11 +204,24 @@ export async function updateAutomation(userId: string, id: string, input: Update
   // Reactivating a paused automation consumes quota the same as creating a new one - toggling
   // isActive true->true or leaving it unset isn't a reactivation, so only check on the transition.
   if (input.isActive && !existing.isActive) await assertCanCreateAutomation(userId);
-  const automation = await prisma.automation.update({
+  if (input.conversationEnabled && !existing.conversationEnabled) {
+    await assertCanUseConversation(userId);
+  }
+  const merged = { ...existing, ...input };
+  assertHasTrigger(merged);
+  const startsWaitingForNextPost =
+    merged.postType === 'NEXT' &&
+    (existing.postType !== 'NEXT' || (merged.isActive && !existing.isActive));
+
+  return prisma.automation.update({
     where: { id },
-    data: normalizeTarget(input) as Prisma.AutomationUpdateInput,
+    data: {
+      ...input,
+      ...targetFor(merged),
+      ...(merged.followUpEnabled ? { trackLinkClicks: true } : {}),
+      ...(startsWaitingForNextPost ? { nextPostSince: new Date() } : {}),
+    } as Prisma.AutomationUpdateInput,
   });
-  return automation;
 }
 
 export async function deleteAutomation(userId: string, id: string): Promise<void> {
@@ -219,4 +247,52 @@ export async function duplicateAutomation(userId: string, id: string) {
       totalLinkClicks: 0,
     },
   });
+}
+
+export async function getCapabilities(userId: string): Promise<AutomationCapabilitiesDto> {
+  const user = await prisma.user.findUniqueOrThrow({ where: { id: userId } });
+  return {
+    aiAvailable: aiConfigured,
+    conversationIncluded: getEffectivePlan(user) !== 'STARTER',
+  };
+}
+
+const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
+
+/** What the editor's Stats and Deliverability tabs show. */
+export async function getInsights(userId: string, id: string): Promise<AutomationInsightsDto> {
+  const automation = await getAutomation(userId, id);
+  const lastWeek = { automationId: id, createdAt: { gte: new Date(Date.now() - WEEK_MS) } };
+  const [user, account, people, leads, waiting, sent, failed, lastFailure] = await Promise.all([
+    prisma.user.findUniqueOrThrow({ where: { id: userId } }),
+    prisma.instagramAccount.findUniqueOrThrow({ where: { id: automation.instagramAccountId } }),
+    prisma.message.groupBy({
+      by: ['recipientIgUserId'],
+      where: { automationId: id, status: 'SENT' },
+    }),
+    prisma.lead.count({ where: { automationId: id } }),
+    prisma.followGateState.count({ where: { automationId: id } }),
+    prisma.message.count({ where: { ...lastWeek, status: 'SENT' } }),
+    prisma.message.count({ where: { ...lastWeek, status: 'FAILED' } }),
+    prisma.message.findFirst({
+      where: { ...lastWeek, errorMessage: { not: null } },
+      orderBy: { createdAt: 'desc' },
+      select: { errorMessage: true },
+    }),
+  ]);
+  return {
+    triggers: automation.totalTriggers,
+    dmsSent: automation.totalDMsSent,
+    peopleReached: people.length,
+    linkClicks: automation.totalLinkClicks,
+    leads,
+    waiting,
+    accountConnected: account.status === InstagramAccountStatus.CONNECTED,
+    tokenExpiresAt: account.tokenExpiresAt?.toISOString() ?? null,
+    sentLast7Days: sent,
+    failedLast7Days: failed,
+    lastError: lastFailure?.errorMessage ?? null,
+    dmsUsedThisPeriod: await dmUsageThisPeriod(user),
+    dmLimit: getEffectiveTier(user).dmLimitPerMonth,
+  };
 }

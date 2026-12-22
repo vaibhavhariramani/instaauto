@@ -7,9 +7,9 @@ export function AuthLayout() {
   return (
     <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-background px-4">
       <div className="pointer-events-none absolute inset-0 overflow-hidden">
-        <div className="absolute -left-24 -top-24 h-96 w-96 rounded-full bg-violet-500/30 blur-3xl animate-blob" />
-        <div className="absolute -right-24 top-1/3 h-96 w-96 rounded-full bg-fuchsia-500/20 blur-3xl animate-blob [animation-delay:2s]" />
-        <div className="absolute bottom-0 left-1/3 h-96 w-96 rounded-full bg-indigo-500/20 blur-3xl animate-blob [animation-delay:4s]" />
+        <div className="absolute -left-24 -top-24 h-96 w-96 rounded-full bg-orange-400/25 blur-3xl animate-blob" />
+        <div className="absolute -right-24 top-1/3 h-96 w-96 rounded-full bg-amber-400/20 blur-3xl animate-blob [animation-delay:2s]" />
+        <div className="absolute bottom-0 left-1/3 h-96 w-96 rounded-full bg-rose-400/15 blur-3xl animate-blob [animation-delay:4s]" />
       </div>
 
       <motion.div
@@ -18,8 +18,11 @@ export function AuthLayout() {
         transition={{ duration: 0.4, ease: 'easeOut' }}
         className="glass relative z-10 w-full max-w-md rounded-3xl p-8 shadow-2xl"
       >
-        <Link to={ROUTES.home} className="mb-6 flex items-center justify-center gap-2 font-semibold">
-          <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-gradient-to-br from-violet-600 to-fuchsia-500 text-white">
+        <Link
+          to={ROUTES.home}
+          className="mb-6 flex items-center justify-center gap-2 font-semibold"
+        >
+          <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-gradient-to-br from-primary to-orange-400 text-white">
             <Sparkles className="h-4 w-4" />
           </span>
           <span className="text-xl tracking-tight">InstaAuto</span>

@@ -4,7 +4,13 @@ import { EmptyState } from '@/components/shared/EmptyState';
 
 export function TopKeywordsList({ keywords }: { keywords: AnalyticsDto['topKeywords'] }) {
   if (keywords.length === 0) {
-    return <EmptyState icon={Hash} title="No keyword data yet" description="Once comments start matching, top keywords appear here." />;
+    return (
+      <EmptyState
+        icon={Hash}
+        title="No keyword data yet"
+        description="Once comments start matching, top keywords appear here."
+      />
+    );
   }
 
   const max = Math.max(...keywords.map((k) => k.count), 1);
@@ -19,7 +25,7 @@ export function TopKeywordsList({ keywords }: { keywords: AnalyticsDto['topKeywo
           </div>
           <div className="h-2 w-full overflow-hidden rounded-full bg-muted">
             <div
-              className="h-full rounded-full bg-gradient-to-r from-violet-500 to-fuchsia-500"
+              className="h-full rounded-full bg-gradient-to-r from-primary to-orange-400"
               style={{ width: `${(k.count / max) * 100}%` }}
             />
           </div>

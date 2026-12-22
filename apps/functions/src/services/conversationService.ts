@@ -2,7 +2,7 @@ import { InstagramAccountStatus, MessageDirection } from '@prisma/client';
 import { prisma } from '../lib/prisma';
 import { instagramService } from './instagramService';
 import { decryptAccountToken } from './instagramConnectService';
-import { resolveFollowGatesForParticipant } from './dmService';
+import { handleInboundMessage, type InboundSource } from './inboundService';
 import { upsertConversationMessage } from './conversationUpsert';
 import { ApiError } from '../middleware/errors';
 
@@ -15,6 +15,8 @@ interface MessagingEventInput {
   externalMessageId: string;
   timestamp: Date;
   accessToken: string;
+  /** What kind of message this is. Plain text when left out. */
+  source?: InboundSource;
 }
 
 /** Upserts the conversation thread and appends one message, deduping by Instagram's own message id. */
@@ -44,18 +46,16 @@ export async function processMessagingEvent(event: MessagingEventInput): Promise
     externalMessageId: event.externalMessageId,
     timestamp: event.timestamp,
   });
-  // A redelivered webhook (Meta retries on timeout) must not repeat the follow-gate check below.
+  // A redelivered webhook (Meta retries on timeout) must not trigger anything twice.
   if (!inserted) return;
 
-  // An inbound reply is the earliest point Instagram allows a follow-status check (see
-  // dmService.sendAutomationReply) - this is where any pending "please follow" gate resolves.
   if (event.direction === MessageDirection.INBOUND) {
-    await resolveFollowGatesForParticipant(
+    await handleInboundMessage(
       event.instagramAccountId,
-      event.accountUsername,
-      event.otherPartyIgUserId,
-      participantUsername,
-      event.accessToken,
+      { igUserId: event.otherPartyIgUserId, username: participantUsername },
+      event.content,
+      event.externalMessageId,
+      event.source ?? { kind: 'text' },
     );
   }
 }

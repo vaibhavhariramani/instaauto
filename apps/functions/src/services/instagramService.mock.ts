@@ -9,6 +9,7 @@ import type {
   PostbackButton,
   RecentComment,
   SendReplyResult,
+  StorySummary,
   TokenResult,
 } from '../types/instagram';
 
@@ -112,6 +113,20 @@ class MockInstagramService implements InstagramService {
     }));
 
     return [...reels, ...carousels, ...posts];
+  }
+
+  async getStories(): Promise<StorySummary[]> {
+    await wait(150);
+    return [1, 2, 3].map((n) => ({
+      id: `mock-story-${n}`,
+      thumbnailUrl: `https://picsum.photos/seed/story${n}/400/700`,
+      permalink: `https://instagram.com/stories/demo.creator/${n}`,
+      timestamp: new Date(Date.now() - n * 3_600_000).toISOString(),
+    }));
+  }
+
+  async reactWithHeart(igsid: string, messageId: string): Promise<void> {
+    logger.info({ igsid, messageId }, '[mock] Reacted with a heart');
   }
 
   async getRecentComments(
