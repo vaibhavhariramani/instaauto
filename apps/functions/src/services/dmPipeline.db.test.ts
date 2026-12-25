@@ -13,6 +13,7 @@ const ig = vi.hoisted(() => ({
   getFollowStatus: vi.fn(),
   getUserProfileByIgsid: vi.fn(),
   getMedia: vi.fn(),
+  getComment: vi.fn(),
   reactWithHeart: vi.fn(),
 }));
 const ai = vi.hoisted(() => ({ wantsTheSameThing: vi.fn(), continueConversation: vi.fn() }));
@@ -21,7 +22,7 @@ vi.mock('./aiService', () => ai);
 
 import { prisma } from '../lib/prisma';
 import { encryptSecret } from '../lib/crypto';
-import { processCommentEvent } from './automationEngine';
+import { processCommentEvent, recheckEditedComments } from './automationEngine';
 import { createAutomation, duplicateAutomation, updateAutomation } from './automationService';
 import { processMessagingEvent } from './conversationService';
 import { retryDueMessages } from './dmService';
@@ -126,6 +127,7 @@ describe.skipIf(!hasLocalDb)('comment to DM pipeline', () => {
     ig.getFollowStatus.mockResolvedValue({ followsBusiness: false });
     ig.getUserProfileByIgsid.mockResolvedValue({ username: 'fan_name' });
     ig.getMedia.mockResolvedValue([]);
+    ig.getComment.mockResolvedValue(null);
     ig.reactWithHeart.mockResolvedValue(undefined);
     ai.wantsTheSameThing.mockResolvedValue(false);
     ai.continueConversation.mockResolvedValue(null);
@@ -161,6 +163,43 @@ describe.skipIf(!hasLocalDb)('comment to DM pipeline', () => {
     const event = comment(account.id);
     await Promise.all([processCommentEvent(event), processCommentEvent(event)]);
     expect(ig.sendPrivateReply).toHaveBeenCalledTimes(1);
+  });
+
+  it('answers a comment whose typo was fixed after posting, once', async () => {
+    const { user, account } = await setup();
+    const automation = await createAutomation(
+      user.id,
+      input(account.id, { triggerKeywords: ['tax'] }),
+    );
+    const event = comment(account.id, { text: 'Tac' });
+    await processCommentEvent(event);
+    ig.getComment.mockResolvedValue({ text: 'Tac', mediaId: 'reel-1' });
+    expect(await recheckEditedComments()).toEqual({ answered: 0 });
+    expect(ig.sendPrivateReply).not.toHaveBeenCalled();
+
+    ig.getComment.mockResolvedValue({ text: 'TAX', mediaId: 'reel-1' });
+    const runs = await Promise.all([recheckEditedComments(), recheckEditedComments()]);
+    expect(runs.map((r) => r.answered).sort()).toEqual([0, 1]);
+    await recheckEditedComments();
+    expect(ig.sendPrivateReply).toHaveBeenCalledTimes(1);
+    expect(ig.sendPrivateReply.mock.calls[0]![0]).toBe(event.instagramCommentId);
+    expect(
+      await prisma.comment.findFirst({ where: { automationId: automation.id } }),
+    ).toMatchObject({ text: 'TAX', matchedKeyword: 'tax' });
+  });
+
+  it('stops rechecking comments once they can no longer be edited', async () => {
+    const { user, account } = await setup();
+    const automation = await createAutomation(user.id, input(account.id));
+    await processCommentEvent(comment(account.id, { text: 'giude' }));
+    await prisma.comment.updateMany({
+      where: { automationId: automation.id },
+      data: { createdAt: new Date(Date.now() - 60 * 60_000) },
+    });
+    ig.getComment.mockResolvedValue({ text: 'guide', mediaId: 'reel-1' });
+    await recheckEditedComments();
+    expect(ig.getComment).not.toHaveBeenCalled();
+    expect(ig.sendPrivateReply).not.toHaveBeenCalled();
   });
 
   it("never triggers on the creator's own replies", async () => {

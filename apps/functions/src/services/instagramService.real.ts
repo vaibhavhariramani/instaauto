@@ -4,6 +4,7 @@ import { config } from '../config/env';
 import { logger } from '../lib/logger';
 import { ApiError } from '../middleware/errors';
 import type {
+  CommentSnapshot,
   FacebookPage,
   InstagramProfile,
   InstagramService,
@@ -246,6 +247,21 @@ class RealInstagramService implements InstagramService {
       permalink: s.permalink ?? '',
       timestamp: s.timestamp,
     }));
+  }
+
+  async getComment(commentId: string, accessToken: string): Promise<CommentSnapshot | null> {
+    try {
+      const { data } = await axios.get(`${IG_GRAPH_BASE_URL}/${commentId}`, {
+        params: { fields: 'text,media', access_token: accessToken },
+      });
+      return { text: data.text ?? '', mediaId: data.media?.id ? String(data.media.id) : null };
+    } catch (err) {
+      logger.warn(
+        { err: axios.isAxiosError(err) ? err.response?.data : (err as Error).message, commentId },
+        'Comment lookup failed',
+      );
+      return null;
+    }
   }
 
   async reactWithHeart(igsid: string, messageId: string, accessToken: string): Promise<void> {
