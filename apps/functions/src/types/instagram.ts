@@ -77,9 +77,16 @@ export interface StorySummary {
   timestamp: string;
 }
 
+export interface CommentSnapshot {
+  text: string;
+  mediaId: string | null;
+}
+
 export interface InstagramService {
   /** Stories that are live right now (Instagram drops them after 24 hours). */
   getStories(accessToken: string): Promise<StorySummary[]>;
+  /** A comment as it reads right now, or null if it's gone (deleted, hidden) or can't be read. */
+  getComment(commentId: string, accessToken: string): Promise<CommentSnapshot | null>;
   /** Puts a heart on a message someone sent us. */
   reactWithHeart(igsid: string, messageId: string, accessToken: string): Promise<void>;
   exchangeCodeForToken(code: string, redirectUri: string): Promise<TokenResult>;
