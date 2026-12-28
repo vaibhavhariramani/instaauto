@@ -1,5 +1,6 @@
 import { PLAN_TIERS, type SubscriptionPlan } from '@instaauto/shared';
 import { SubscriptionStatus, type User } from '@prisma/client';
+import { config } from '../config/env';
 import { prisma } from '../lib/prisma';
 import { ApiError } from '../middleware/errors';
 
@@ -19,6 +20,7 @@ const ENTITLED_STATUSES: SubscriptionStatus[] = [
 export function getEffectivePlan(
   user: Pick<User, 'subscriptionPlan' | 'subscriptionStatus'>,
 ): SubscriptionPlan {
+  if (config.SELF_HOSTED) return 'BUSINESS';
   if (user.subscriptionPlan !== 'STARTER' && ENTITLED_STATUSES.includes(user.subscriptionStatus)) {
     return user.subscriptionPlan;
   }

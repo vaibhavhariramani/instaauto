@@ -1,0 +1,44 @@
+<!doctype html>
+<!-- Source of docs/banner.jpg. Rebuild: npx -y -p playwright node scripts/banner.mjs -->
+<html lang="en">
+  <meta charset="utf-8" />
+  <style>
+    @font-face {
+      font-family: Geist;
+      src: url('../../node_modules/@fontsource-variable/geist/files/geist-latin-wght-normal.woff2');
+      font-weight: 100 900;
+    }
+    * { box-sizing: border-box; margin: 0; }
+    body {
+      width: 1280px; height: 640px; overflow: hidden; position: relative;
+      font-family: Geist, system-ui, sans-serif; color: #171410; background: #f6f3ec;
+    }
+    .glow { position: absolute; border-radius: 50%; filter: blur(70px); }
+    .copy { position: absolute; left: 76px; top: 0; height: 100%; width: 560px; display: flex; flex-direction: column; justify-content: center; }
+    .brand { display: flex; align-items: center; gap: 18px; font-size: 44px; font-weight: 700; letter-spacing: -0.03em; }
+    .brand svg { width: 68px; height: 68px; }
+    h1 { margin-top: 34px; font-size: 66px; line-height: 1.02; letter-spacing: -0.045em; font-weight: 750; }
+    h1 em { font-style: normal; color: #f4502a; }
+    p { margin-top: 24px; font-size: 23px; line-height: 1.45; color: #5c554a; }
+    .phone {
+      position: absolute; width: 268px; padding: 9px; border-radius: 44px; background: #171410;
+      box-shadow: 0 40px 70px -24px rgb(60 25 5 / 45%);
+    }
+    .phone img { display: block; width: 100%; border-radius: 35px; }
+  </style>
+  <body>
+    <div class="glow" style="width: 560px; height: 560px; right: -60px; top: -120px; background: #fdba74"></div>
+    <div class="glow" style="width: 420px; height: 420px; right: 380px; bottom: -220px; background: #f4502a55"></div>
+    <div class="phone" style="right: 420px; top: 122px; transform: rotate(-9deg)"><img src="../screenshots/phone-messages.jpg" alt="" /></div>
+    <div class="phone" style="right: 38px; top: 122px; transform: rotate(9deg)"><img src="../screenshots/phone-dashboard-dark.jpg" alt="" /></div>
+    <div class="phone" style="right: 226px; top: 44px"><img src="../screenshots/phone-automations.jpg" alt="" /></div>
+    <div class="copy">
+      <div class="brand">
+        <svg viewBox="0 0 32 32"><defs><linearGradient id="g" x2="1" y2="1"><stop stop-color="#F4502A" /><stop offset="1" stop-color="#FB923C" /></linearGradient></defs><rect width="32" height="32" rx="8" fill="url(#g)" /><path d="M16 8l1.8 4.6 4.6 1.8-4.6 1.8L16 20.8l-1.8-4.6-4.6-1.8 4.6-1.8L16 8z" fill="#fff" /></svg>
+        InstaAuto
+      </div>
+      <h1>Comments in.<br /><em>DMs out.</em></h1>
+      <p>Open-source Instagram replies<br />you can host yourself.</p>
+    </div>
+  </body>
+</html>

@@ -1,0 +1,55 @@
+# Try it:   docker compose up
+# Open:     http://localhost:8080
+# Sign in:  demo@example.com / instaauto-demo   (or create your own account)
+name: instaauto
+
+services:
+  app:
+    image: ghcr.io/vaibhavhariramani/instaauto:latest
+    # `docker compose up --build` uses your local copy of the code instead of the published image.
+    build: .
+    ports:
+      - '127.0.0.1:${PORT:-8080}:8080'
+    environment:
+      DATABASE_URL: postgresql://instaauto:instaauto@db:5432/instaauto
+      FRONTEND_URL: ${FRONTEND_URL:-http://localhost:${PORT:-8080}}
+      # Session cookies need HTTPS unless this is false. Set it to true behind an HTTPS proxy.
+      COOKIE_SECURE: ${COOKIE_SECURE:-false}
+      # Mock mode: a pretend Instagram account with sample data. Set both to false to go live.
+      INSTAGRAM_MOCK_MODE: ${INSTAGRAM_MOCK_MODE:-true}
+      SEED_DEMO: ${SEED_DEMO:-true}
+      # Everyone on this server gets every feature, without plan limits or billing.
+      SELF_HOSTED: ${SELF_HOSTED:-true}
+      META_APP_ID: ${META_APP_ID:-}
+      META_APP_SECRET: ${META_APP_SECRET:-}
+      META_VERIFY_TOKEN: ${META_VERIFY_TOKEN:-}
+      META_REDIRECT_URI: ${META_REDIRECT_URI:-}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      AI_API_KEY: ${AI_API_KEY:-}
+      AI_BASE_URL: ${AI_BASE_URL:-}
+      AI_MODEL: ${AI_MODEL:-}
+    volumes:
+      - app-data:/data
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: instaauto
+      POSTGRES_PASSWORD: instaauto # Not reachable from outside this compose network.
+      POSTGRES_DB: instaauto
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U instaauto']
+      interval: 5s
+      timeout: 5s
+      retries: 12
+    restart: unless-stopped
+
+volumes:
+  app-data:
+  db-data:

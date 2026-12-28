@@ -8,13 +8,13 @@ import type {
 import * as authService from '../services/authService';
 import { toUserDto } from '../utils/mappers';
 import { REFRESH_COOKIE_MAX_AGE_MS, REFRESH_COOKIE_NAME } from '../lib/jwt';
-import { isProduction, config } from '../config/env';
+import { config, cookieSecure } from '../config/env';
 import { ApiError } from '../middleware/errors';
 
 function cookieOptions() {
   return {
     httpOnly: true,
-    secure: isProduction,
+    secure: cookieSecure,
     sameSite: 'lax' as const,
     path: '/api/auth',
     maxAge: REFRESH_COOKIE_MAX_AGE_MS,

@@ -1,3 +1,5 @@
+import { Link } from 'react-router-dom';
+
 export default function PrivacyPolicyPage() {
   return (
     <div className="mx-auto max-w-3xl px-6 py-16">
@@ -79,9 +81,9 @@ export default function PrivacyPolicyPage() {
             We retain your account and automation data for as long as your account is active.
             Disconnecting an Instagram account revokes our stored access token immediately. You can
             request full deletion of your data at any time — see our{' '}
-            <a href="/data-deletion" className="text-foreground underline">
+            <Link to="/data-deletion" className="text-foreground underline">
               Data Deletion Instructions
-            </a>
+            </Link>
             .
           </p>
         </section>

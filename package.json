@@ -1,8 +1,8 @@
 {
   "name": "instaauto",
   "private": true,
-  "version": "1.0.0",
-  "description": "Instagram comment-to-DM automation SaaS",
+  "version": "1.1.0",
+  "description": "Open-source Instagram automation: turn comments, story replies and DMs into instant replies",
   "license": "MIT",
   "homepage": "https://instaautomation-1da00.web.app",
   "repository": {
@@ -14,6 +14,7 @@
     "packages/*"
   ],
   "scripts": {
+    "setup": "npm install --workspace=packages/shared --no-audit --no-fund --ignore-scripts && npm run build -w packages/shared && npm pack --pack-destination apps/functions -w packages/shared && npm ci && npm run prisma:generate -w apps/functions",
     "predev": "npm run build -w packages/shared",
     "dev": "concurrently -n web,api -c blue,magenta \"npm run dev -w apps/web\" \"npm run dev -w apps/functions\"",
     "sync:shared": "npm run build -w packages/shared && npm pack --pack-destination apps/functions -w packages/shared && node -e \"require('fs').rmSync('apps/functions/node_modules/@instaauto/shared',{recursive:true,force:true})\" && npm install",
@@ -24,6 +25,7 @@
     "format": "prettier --write \"apps/**/src/**/*.{ts,tsx}\" \"packages/**/src/**/*.ts\"",
     "prisma:generate": "npm run prisma:generate -w apps/functions",
     "prisma:migrate": "npm run prisma:migrate -w apps/functions",
+    "build:demo": "npm run build -w packages/shared && npm run build:demo -w apps/web",
     "prisma:seed": "npm run prisma:seed -w apps/functions",
     "prepare": "husky"
   },

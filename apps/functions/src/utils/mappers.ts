@@ -18,6 +18,7 @@ import type {
   TemplateDto,
   UserDto,
 } from '@instaauto/shared';
+import { config } from '../config/env';
 
 export function toUserDto(user: User): UserDto {
   return {
@@ -28,7 +29,7 @@ export function toUserDto(user: User): UserDto {
     timezone: user.timezone,
     theme: user.theme,
     onboardingCompleted: user.onboardingCompleted,
-    subscriptionPlan: user.subscriptionPlan,
+    subscriptionPlan: config.SELF_HOSTED ? 'BUSINESS' : user.subscriptionPlan,
     subscriptionStatus: user.subscriptionStatus,
     subscriptionCurrentPeriodEnd: user.subscriptionCurrentPeriodEnd?.toISOString() ?? null,
     emailOnDmFailed: user.emailOnDmFailed,
