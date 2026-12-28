@@ -9,6 +9,23 @@ const iosUrlScheme = iosClientId
   ? `com.googleusercontent.apps.${iosClientId.replace(/\.apps\.googleusercontent\.com$/, '')}`
   : undefined;
 
+// Matches the "Information we collect" section of the privacy policy. None of it
+// is used for tracking. Keep the App Store privacy answers in step with this.
+const collectedDataTypes = [
+  'Name',
+  'EmailAddress',
+  'PhoneNumber',
+  'UserID',
+  'DeviceID',
+  'EmailsOrTextMessages',
+  'OtherUserContent',
+].map((type) => ({
+  NSPrivacyCollectedDataType: `NSPrivacyCollectedDataType${type}`,
+  NSPrivacyCollectedDataTypeLinked: true,
+  NSPrivacyCollectedDataTypeTracking: false,
+  NSPrivacyCollectedDataTypePurposes: ['NSPrivacyCollectedDataTypePurposeAppFunctionality'],
+}));
+
 const config: ExpoConfig = {
   name: 'InstaAuto',
   slug: 'instaauto',
@@ -24,10 +41,18 @@ const config: ExpoConfig = {
     },
   },
   ios: {
-    icon: './assets/expo.icon',
+    icon: './assets/images/icon.png',
     bundleIdentifier: 'com.vaibhavhariramani.instaauto',
+    // Builds 1 and 2 were uploaded in September 2026. App Store Connect refuses
+    // a repeated number, so raise this before every upload.
+    buildNumber: '3',
+    appleTeamId: 'Q3QN2FFXT6',
     supportsTablet: false,
     usesAppleSignIn: true,
+    privacyManifests: {
+      NSPrivacyTracking: false,
+      NSPrivacyCollectedDataTypes: collectedDataTypes,
+    },
     infoPlist: {
       // Only standard HTTPS/TLS is used - no custom or non-exempt encryption,
       // so this is exempt and skips App Store Connect's export compliance
@@ -38,7 +63,7 @@ const config: ExpoConfig = {
   android: {
     package: 'com.vaibhavhariramani.instaauto',
     adaptiveIcon: {
-      backgroundColor: '#E6F4FE',
+      backgroundColor: '#F4502A',
       foregroundImage: './assets/images/android-icon-foreground.png',
       backgroundImage: './assets/images/android-icon-background.png',
       monochromeImage: './assets/images/android-icon-monochrome.png',
@@ -63,7 +88,8 @@ const config: ExpoConfig = {
         },
       },
     ],
-    'expo-secure-store',
+    // No Face ID prompt in the app, so leave its permission text out.
+    ['expo-secure-store', { faceIDPermission: false }],
     'expo-notifications',
     'expo-apple-authentication',
     './plugins/withDisableScriptSandboxing',

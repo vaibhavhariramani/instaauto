@@ -34,6 +34,12 @@ export function AuthForm({ onSuccess }: { onSuccess?: () => void }) {
   const register = useEmailRegister();
   const pending = login.isPending || register.isPending;
 
+  const onChangeMode = (next: Mode) => {
+    setMode(next);
+    setFieldErrors({});
+    setFormError(null);
+  };
+
   const onSubmit = async () => {
     setFormError(null);
     setFieldErrors({});
@@ -69,7 +75,7 @@ export function AuthForm({ onSuccess }: { onSuccess?: () => void }) {
     <View className="gap-4">
       <SegmentedControl
         value={mode}
-        onChange={setMode}
+        onChange={onChangeMode}
         options={[
           { value: 'login', label: 'Sign in' },
           { value: 'register', label: 'Create account' },
