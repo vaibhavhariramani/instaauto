@@ -1,5 +1,6 @@
 import { logger } from '../lib/logger';
 import type {
+  CommentSnapshot,
   FacebookPage,
   InstagramProfile,
   InstagramService,
@@ -123,6 +124,10 @@ class MockInstagramService implements InstagramService {
       permalink: `https://instagram.com/stories/demo.creator/${n}`,
       timestamp: new Date(Date.now() - n * 3_600_000).toISOString(),
     }));
+  }
+
+  async getComment(): Promise<CommentSnapshot | null> {
+    return null; // simulated comments are never edited
   }
 
   async reactWithHeart(igsid: string, messageId: string): Promise<void> {
