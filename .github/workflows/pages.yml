@@ -33,7 +33,7 @@ jobs:
           cp -r docs/index.html docs/404.html docs/styles.css docs/banner.jpg docs/assets docs/screenshots site/
           cp -r apps/web/dist-demo site/demo
           find site -name '*.map' -delete
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: site
 
