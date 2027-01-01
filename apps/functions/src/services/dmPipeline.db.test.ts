@@ -28,6 +28,8 @@ import { processMessagingEvent } from './conversationService';
 import { retryDueMessages } from './dmService';
 import { resolveStaleFollowGates, sendDueFollowUps } from './flowService';
 import { handleIncomingWebhook } from './webhookService';
+import { InstagramAccessLostError } from '../lib/instagramErrors';
+import { resumeWaitingMessages } from './instagramConnectService';
 import { resolveTrackedLink } from './linkTrackingService';
 import { exportMessagesCsv, retryMessage } from './messageService';
 
@@ -186,6 +188,60 @@ describe.skipIf(!hasLocalDb)('comment to DM pipeline', () => {
     expect(
       await prisma.comment.findFirst({ where: { automationId: automation.id } }),
     ).toMatchObject({ text: 'TAX', matchedKeyword: 'tax' });
+  });
+
+  it('holds replies while Instagram access is lost and sends them after a reconnect', async () => {
+    const { user, account } = await setup();
+    await createAutomation(
+      user.id,
+      input(account.id, { publicReplyEnabled: true, publicReplyMessages: ['Sent!'] }),
+    );
+    const lost = new InstagramAccessLostError('session invalidated');
+    ig.replyToComment.mockRejectedValue(lost);
+    ig.sendPrivateReply.mockRejectedValue(lost);
+    await processCommentEvent(comment(account.id));
+    await processCommentEvent(comment(account.id, { commenterIgUserId: 'fan2' }));
+    await retryDueMessages();
+    const where = { instagramAccountId: account.id };
+    const held = await prisma.message.findMany({ where });
+    expect(held.map((m) => [m.status, m.nextRetryAt, m.retryCount])).toEqual([
+      ['RETRYING', null, 0],
+      ['RETRYING', null, 0],
+    ]);
+    const warnings = { userId: user.id, type: 'INSTAGRAM_DISCONNECTED' } as const;
+    expect(await prisma.notification.count({ where: warnings })).toBe(1);
+
+    // One of them has been waiting for longer than Instagram allows.
+    await prisma.message.update({
+      where: { id: held[1]!.id },
+      data: { createdAt: new Date(Date.now() - 8 * 24 * 60 * 60_000) },
+    });
+    ig.replyToComment.mockReset().mockResolvedValue({ externalMessageId: 'r' });
+    ig.sendPrivateReply.mockReset().mockResolvedValue({ externalMessageId: uid('m') });
+    await resumeWaitingMessages(account.id);
+    await retryDueMessages();
+    await retryDueMessages();
+    expect(ig.replyToComment).toHaveBeenCalledTimes(1);
+    expect(ig.sendPrivateReply).toHaveBeenCalledTimes(1);
+    const after = await prisma.message.findMany({ where });
+    expect(after.map((m) => m.status).sort()).toEqual(['FAILED', 'SENT']);
+  });
+
+  it('does not repeat a public reply when only the DM needs another try', async () => {
+    const { user, account } = await setup();
+    await createAutomation(
+      user.id,
+      input(account.id, { publicReplyEnabled: true, publicReplyMessages: ['Sent!'] }),
+    );
+    ig.sendPrivateReply.mockRejectedValueOnce(new Error('temporary'));
+    await processCommentEvent(comment(account.id));
+    await prisma.message.updateMany({
+      where: { instagramAccountId: account.id },
+      data: { nextRetryAt: new Date(0) },
+    });
+    await retryDueMessages();
+    expect(ig.sendPrivateReply).toHaveBeenCalledTimes(2);
+    expect(ig.replyToComment).toHaveBeenCalledTimes(1);
   });
 
   it('stops rechecking comments once they can no longer be edited', async () => {

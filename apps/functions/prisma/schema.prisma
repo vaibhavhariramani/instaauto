@@ -201,6 +201,8 @@ model InstagramAccount {
   connectedAt    DateTime               @default(now())
   lastSyncedAt   DateTime?
   disconnectedAt DateTime?
+  // Set when Instagram stops accepting the token. Cleared when the owner reconnects.
+  accessLostAt   DateTime?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -434,13 +436,16 @@ model Message {
   instagramAccountId String
   instagramAccount   InstagramAccount @relation(fields: [instagramAccountId], references: [id], onDelete: Cascade)
 
-  recipientIgUserId String
-  recipientUsername String
-  content           String
-  status            MessageStatus @default(PENDING)
-  errorMessage      String?
-  retryCount        Int           @default(0)
-  nextRetryAt       DateTime?
+  recipientIgUserId  String
+  recipientUsername  String
+  content            String
+  status             MessageStatus @default(PENDING)
+  errorMessage       String?
+  retryCount         Int           @default(0)
+  // RETRYING with no time set means it waits for the account to be reconnected.
+  nextRetryAt        DateTime?
+  // The public reply under the comment still has to be posted.
+  publicReplyPending Boolean       @default(false)
 
   sentAt      DateTime?
   deliveredAt DateTime?

@@ -5,7 +5,11 @@ import { sendPushNotifications } from '../lib/pushNotifications';
 // Only these events are worth an OS-level push - the rest (webhook pings,
 // automation-started, etc.) still show up in the in-app activity feed but
 // would just be noise as push notifications.
-const PUSH_NOTIFIED_TYPES: NotificationType[] = ['KEYWORD_MATCHED', 'DM_SENT'];
+const PUSH_NOTIFIED_TYPES: NotificationType[] = [
+  'KEYWORD_MATCHED',
+  'DM_SENT',
+  'INSTAGRAM_DISCONNECTED',
+];
 
 export const notificationService = {
   async create(
