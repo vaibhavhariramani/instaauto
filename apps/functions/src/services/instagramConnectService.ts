@@ -7,7 +7,7 @@ import { instagramService } from './instagramService';
 import { notificationService } from './notificationService';
 import { assertCanConnectInstagramAccount } from './entitlementService';
 import { ApiError } from '../middleware/errors';
-import { InstagramAccountStatus, NotificationType } from '@prisma/client';
+import { InstagramAccountStatus, MessageStatus, NotificationType } from '@prisma/client';
 import type { InstagramAccount } from '@prisma/client';
 
 // Scopes for the Instagram API with Instagram Login (direct business login, no Facebook Page).
@@ -107,6 +107,7 @@ async function persistConnectedAccount(
       tokenExpiresAt: new Date(Date.now() + expiresInSeconds * 1000),
       status: InstagramAccountStatus.CONNECTED,
       disconnectedAt: null,
+      accessLostAt: null,
       lastSyncedAt: new Date(),
     },
   });
@@ -157,6 +158,8 @@ export async function handleOAuthCallback(code: string, state: string): Promise<
     },
   );
 
+  await resumeWaitingMessages(account.id);
+
   await notificationService.create(
     userId,
     NotificationType.AUTOMATION_STARTED,
@@ -165,6 +168,46 @@ export async function handleOAuthCallback(code: string, state: string): Promise<
   );
 
   return account;
+}
+
+/**
+ * Notes that Instagram rejected the account's token, and tells the owner once. The account stays
+ * CONNECTED so comments are still matched and their replies wait for the reconnect.
+ */
+export async function recordAccessLost(
+  account: Pick<InstagramAccount, 'id' | 'userId' | 'username'>,
+): Promise<void> {
+  const { count } = await prisma.instagramAccount.updateMany({
+    where: { id: account.id, accessLostAt: null },
+    data: { accessLostAt: new Date() },
+  });
+  if (count === 0) return;
+  await notificationService.create(
+    account.userId,
+    NotificationType.INSTAGRAM_DISCONNECTED,
+    'Reconnect Instagram',
+    `Instagram cancelled access to @${account.username}, so replies and DMs can't be sent. Reconnect it on the Instagram page and the waiting ones go out.`,
+  );
+}
+
+// Instagram accepts a DM in reply to a comment for 7 days.
+const PRIVATE_REPLY_WINDOW_MS = 7 * 24 * 60 * 60 * 1000;
+
+/** Hands messages that were waiting for a reconnect to the next run of the retry job. */
+export async function resumeWaitingMessages(instagramAccountId: string): Promise<void> {
+  const waiting = { instagramAccountId, status: MessageStatus.RETRYING, nextRetryAt: null };
+  const oldest = new Date(Date.now() - PRIVATE_REPLY_WINDOW_MS);
+  await prisma.message.updateMany({
+    where: { ...waiting, createdAt: { lt: oldest } },
+    data: {
+      status: MessageStatus.FAILED,
+      errorMessage: 'Instagram was reconnected more than 7 days after the comment',
+    },
+  });
+  await prisma.message.updateMany({
+    where: { ...waiting, createdAt: { gte: oldest } },
+    data: { nextRetryAt: new Date() },
+  });
 }
 
 export async function connectMockAccount(userId: string): Promise<InstagramAccount> {

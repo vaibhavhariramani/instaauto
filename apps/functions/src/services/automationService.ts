@@ -287,7 +287,7 @@ export async function getInsights(userId: string, id: string): Promise<Automatio
     linkClicks: automation.totalLinkClicks,
     leads,
     waiting,
-    accountConnected: account.status === InstagramAccountStatus.CONNECTED,
+    accountConnected: account.status === InstagramAccountStatus.CONNECTED && !account.accessLostAt,
     tokenExpiresAt: account.tokenExpiresAt?.toISOString() ?? null,
     sentLast7Days: sent,
     failedLast7Days: failed,

@@ -48,6 +48,7 @@ export function toInstagramAccountDto(account: InstagramAccount): InstagramAccou
     profilePictureUrl: account.profilePictureUrl,
     followersCount: account.followersCount,
     status: account.status,
+    accessLost: account.accessLostAt !== null,
     connectedAt: account.connectedAt.toISOString(),
     lastSyncedAt: account.lastSyncedAt?.toISOString() ?? null,
     tokenExpiresAt: account.tokenExpiresAt?.toISOString() ?? null,

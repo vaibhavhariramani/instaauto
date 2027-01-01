@@ -2,6 +2,7 @@ import axios from 'axios';
 import { IG_GRAPH_BASE_URL, IG_GRAPH_OAUTH_BASE_URL, IG_OAUTH_TOKEN_URL } from '@instaauto/shared';
 import { config } from '../config/env';
 import { logger } from '../lib/logger';
+import { toInstagramError } from '../lib/instagramErrors';
 import { ApiError } from '../middleware/errors';
 import type {
   CommentSnapshot,
@@ -378,9 +379,7 @@ class RealInstagramService implements InstagramService {
         ? err.response?.data?.error?.message
         : (err as Error).message;
       logger.error({ err: detail, commentId }, 'Instagram private reply failed');
-      throw ApiError.badRequest(
-        `Instagram rejected the private reply: ${detail ?? 'unknown error'}`,
-      );
+      throw toInstagramError(err, 'Instagram rejected the private reply');
     }
   }
 
@@ -403,9 +402,7 @@ class RealInstagramService implements InstagramService {
         ? err.response?.data?.error?.message
         : (err as Error).message;
       logger.error({ err: detail, commentId }, 'Instagram public comment reply failed');
-      throw ApiError.badRequest(
-        `Instagram rejected the public reply: ${detail ?? 'unknown error'}`,
-      );
+      throw toInstagramError(err, 'Instagram rejected the public reply');
     }
   }
 
@@ -452,7 +449,7 @@ class RealInstagramService implements InstagramService {
         ? err.response?.data?.error?.message
         : (err as Error).message;
       logger.error({ err: detail, igsid }, 'Instagram direct message send failed');
-      throw ApiError.badRequest(`Instagram rejected the message: ${detail ?? 'unknown error'}`);
+      throw toInstagramError(err, 'Instagram rejected the message');
     }
   }
 

@@ -53,6 +53,8 @@ export interface InstagramAccountDto {
   profilePictureUrl: string | null;
   followersCount: number;
   status: InstagramAccountStatus;
+  /** Instagram stopped accepting the token. Nothing can be sent until the owner reconnects. */
+  accessLost: boolean;
   connectedAt: string;
   lastSyncedAt: string | null;
   tokenExpiresAt: string | null;

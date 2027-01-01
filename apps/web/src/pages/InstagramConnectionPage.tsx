@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { toast } from 'sonner';
-import { CheckCircle2, Instagram, Unlink } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, Instagram, Unlink } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -95,9 +95,15 @@ export default function InstagramConnectionPage() {
             <Card key={account.id}>
               <CardHeader className="flex-row items-center justify-between space-y-0">
                 <CardTitle className="text-base">Connected account</CardTitle>
-                <Badge variant="success" className="gap-1">
-                  <CheckCircle2 className="h-3 w-3" /> Connected
-                </Badge>
+                {account.accessLost ? (
+                  <Badge variant="destructive" className="gap-1">
+                    <AlertTriangle className="h-3 w-3" /> Access lost
+                  </Badge>
+                ) : (
+                  <Badge variant="success" className="gap-1">
+                    <CheckCircle2 className="h-3 w-3" /> Connected
+                  </Badge>
+                )}
               </CardHeader>
               <CardContent className="flex flex-col items-center gap-4 sm:flex-row sm:justify-between">
                 <div className="flex items-center gap-4">
@@ -111,9 +117,20 @@ export default function InstagramConnectionPage() {
                     <p className="mt-1 text-sm text-muted-foreground">
                       {formatNumber(account.followersCount)} followers
                     </p>
+                    {account.accessLost && (
+                      <p className="mt-2 max-w-sm text-sm text-destructive">
+                        Instagram cancelled access, so replies and DMs are waiting. Reconnect by
+                        signing in to Instagram as @{account.username}.
+                      </p>
+                    )}
                   </div>
                 </div>
                 <div className="flex gap-2">
+                  {account.accessLost && (
+                    <Button variant="gradient" onClick={handleConnect} loading={connect.isPending}>
+                      Reconnect
+                    </Button>
+                  )}
                   <Button
                     variant="outline"
                     className="text-destructive hover:text-destructive"

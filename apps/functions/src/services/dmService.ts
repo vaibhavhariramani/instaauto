@@ -17,13 +17,14 @@ import {
 } from '@prisma/client';
 import { prisma } from '../lib/prisma';
 import { instagramService } from './instagramService';
-import { decryptAccountToken } from './instagramConnectService';
+import { decryptAccountToken, recordAccessLost } from './instagramConnectService';
 import { renderTemplate } from './automationMatcher';
 import { bumpDailyCounters } from './analyticsRollup';
 import { notificationService } from './notificationService';
 import { canSendDM } from './entitlementService';
 import { trackLinkButtons } from './linkTrackingService';
 import { upsertConversationMessage } from './conversationUpsert';
+import { isAccessLost } from '../lib/instagramErrors';
 import { logger } from '../lib/logger';
 import type { LinkButton, PostbackButton } from '../types/instagram';
 
@@ -166,32 +167,6 @@ export async function sendAutomationReply(
     });
   }
 
-  const publicReplyTemplate = pickPublicReply(automation);
-  if (publicReplyTemplate) {
-    const publicReply = renderTemplate(publicReplyTemplate, {
-      username: comment.commenterUsername,
-      reelTitle: reelTitle(automation),
-    });
-    try {
-      const token = decryptAccountToken(account);
-      await instagramService.replyToComment(comment.instagramCommentId, publicReply, token);
-    } catch (err) {
-      const errorMessage = (err as Error).message || 'Unknown error';
-      logger.warn(
-        { err: errorMessage, commentId: comment.id },
-        'Public comment reply failed, continuing to DM',
-      );
-      // Previously silent — the DM below still sends, but the user had no way to find out the
-      // public reply never posted short of checking server logs they don't have access to.
-      await notificationService.create(
-        automation.userId,
-        NotificationType.DM_FAILED,
-        'Public reply failed',
-        `Could not post a public reply for "${automation.name}" — ${errorMessage}. The DM was still sent.`,
-      );
-    }
-  }
-
   const message = await prisma.message.create({
     data: {
       userId: automation.userId,
@@ -202,6 +177,8 @@ export async function sendAutomationReply(
       recipientUsername: comment.commenterUsername,
       content,
       status: MessageStatus.PENDING,
+      publicReplyPending:
+        automation.publicReplyEnabled && automation.publicReplyMessages.length > 0,
     },
   });
 
@@ -306,8 +283,66 @@ async function failForQuota(message: Message): Promise<void> {
   );
 }
 
+/**
+ * Posts the public reply under the comment. Tried once: a refusal is reported and the DM still goes
+ * out. Throws only if Instagram no longer accepts the account's token.
+ */
+async function postPublicReply(message: SendableMessage): Promise<void> {
+  const { automation, comment, instagramAccount } = message;
+  const template = pickPublicReply(automation);
+  if (template) {
+    const publicReply = renderTemplate(template, {
+      username: comment.commenterUsername,
+      reelTitle: reelTitle(automation),
+    });
+    try {
+      const token = decryptAccountToken(instagramAccount);
+      await instagramService.replyToComment(comment.instagramCommentId, publicReply, token);
+    } catch (err) {
+      if (isAccessLost(err)) throw err;
+      const errorMessage = (err as Error).message || 'Unknown error';
+      logger.warn(
+        { err: errorMessage, commentId: comment.id },
+        'Public comment reply failed, continuing to DM',
+      );
+      await notificationService.create(
+        automation.userId,
+        NotificationType.DM_FAILED,
+        'Public reply failed',
+        `Could not post a public reply for "${automation.name}" — ${errorMessage}. The DM is sent separately.`,
+      );
+    }
+  }
+  await prisma.message.update({
+    where: { id: message.id },
+    data: { publicReplyPending: false },
+  });
+}
+
+/** Keeps the message until the account is reconnected, without using up its retries. */
+async function waitForReconnect(message: SendableMessage, err: unknown): Promise<void> {
+  await prisma.message.update({
+    where: { id: message.id },
+    data: {
+      status: MessageStatus.RETRYING,
+      nextRetryAt: null,
+      errorMessage: (err as Error).message,
+    },
+  });
+  await recordAccessLost(message.instagramAccount);
+}
+
 /** Sends the DM for a comment. Used for the first attempt, scheduled retries and manual retries. */
 export async function attemptSend(message: SendableMessage): Promise<void> {
+  if (message.publicReplyPending) {
+    try {
+      await postPublicReply(message);
+    } catch (err) {
+      await waitForReconnect(message, err);
+      return;
+    }
+  }
+
   // Checked right before every send attempt (including retries) rather than only once at queue
   // time - usage can cross the monthly limit between when a message was queued and when a retry
   // finally runs, and the limit itself can change (plan downgrade) in between too.
@@ -329,6 +364,10 @@ export async function attemptSend(message: SendableMessage): Promise<void> {
     );
     externalMessageId = sent.externalMessageId;
   } catch (err) {
+    if (isAccessLost(err)) {
+      await waitForReconnect(message, err);
+      return;
+    }
     const errorMessage = (err as Error).message || 'Unknown error sending DM';
     const retryCount = message.retryCount + 1;
     const canRetry = retryCount < MAX_DM_RETRY_ATTEMPTS;
@@ -418,6 +457,7 @@ export async function sendDirectMessage(input: DirectMessageInput): Promise<Mess
     );
     externalMessageId = sent.externalMessageId;
   } catch (err) {
+    if (isAccessLost(err)) await recordAccessLost(account);
     const errorMessage = (err as Error).message || 'Unknown error sending DM';
     logger.warn({ err: errorMessage, messageId: message.id }, 'Direct message send failed');
     await prisma.message.update({

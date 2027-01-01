@@ -1,7 +1,8 @@
 import { InstagramAccountStatus } from '@prisma/client';
 import { prisma } from '../lib/prisma';
 import { encryptSecret } from '../lib/crypto';
-import { decryptAccountToken } from '../services/instagramConnectService';
+import { isAccessLost } from '../lib/instagramErrors';
+import { decryptAccountToken, recordAccessLost } from '../services/instagramConnectService';
 import { instagramService } from '../services/instagramService';
 import { logger } from '../lib/logger';
 
@@ -21,6 +22,7 @@ async function resubscribeConnectedAccounts(): Promise<void> {
         decryptAccountToken(account),
       );
     } catch (err) {
+      if (isAccessLost(err)) await recordAccessLost(account);
       logger.warn({ err, accountId: account.id }, 'Failed to renew webhook subscription');
     }
   }
@@ -48,10 +50,8 @@ export async function runRefreshExpiringTokens(): Promise<void> {
       refreshed += 1;
     } catch (err) {
       logger.error({ err, accountId: account.id }, 'Failed to refresh Instagram token');
-      await prisma.instagramAccount.update({
-        where: { id: account.id },
-        data: { status: InstagramAccountStatus.EXPIRED },
-      });
+      // Anything else is worth another try tomorrow: the token is still good for days.
+      if (isAccessLost(err)) await recordAccessLost(account);
     }
   }
   await resubscribeConnectedAccounts();
